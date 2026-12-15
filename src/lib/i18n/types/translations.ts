@@ -20,6 +20,7 @@ export interface Translations {
     resources: string;
     contact: string;
     team: string;
+    sponsors: string;
     login: string;
     logout: string;
     joinClub: string;

@@ -158,6 +158,7 @@ export const zhTranslations: Translations = {
     resources: '资源',
     contact: '联系我们',
     team: '团队',
+    sponsors: '赞助案例',
     login: '登录',
     logout: '退出',
     joinClub: '加入俱乐部',
@@ -595,7 +596,7 @@ export const zhTranslations: Translations = {
         name: '开源之夏',
         role: 'Gold Sponsor - ¥12,000',
         bio: '中国科学院软件研究所、华为技术有限公司、中科南京软件技术研究院联合主办的开源活动。',
-        image: 'https://raw.githubusercontent.com/Darrenpig/Energy-Coder-Club-Website/main/src/image/sponsor/开源之夏Logo.png',
+        image: '/image/sponsor/开源之夏Logo.png',
         tags: ['开源软件', '供应链点亮', '学生项目', '技术孵化', '创新推动', '人才培养'],
         github: 'https://summer-ospp.ac.cn/'
       },
@@ -603,7 +604,7 @@ export const zhTranslations: Translations = {
         name: '立创开源硬件平台',
         role: 'Silver Sponsor - ¥8,000',
         bio: '专业的开源硬件开发平台，提供丰富的开发板和技术资源。',
-        image: 'https://raw.githubusercontent.com/Darrenpig/Energy-Coder-Club-Website/main/src/image/sponsor/立创开源广场.png',
+        image: '/image/sponsor/立创开源广场.png',
         tags: ['开源硬件', '开发板', '技术资源', '硬件开发', '创客平台', '技术支持'],
         github: 'https://oshwhub.com/explore'
       }

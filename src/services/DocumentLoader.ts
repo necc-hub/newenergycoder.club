@@ -50,11 +50,18 @@ export class DocumentLoader {
         ? `/docs/${category}/${subcategory}/${slug}/index.md`
         : `/docs/${category}/${slug}/index.md`;
       
+      const isMarkdownResponse = (res: Response) => {
+        if (!res.ok) return false
+        const type = res.headers.get('content-type') || ''
+        // SPA 路由会把缺失的 .md 回退成 index.html，需要识别掉
+        return !type.includes('text/html')
+      }
+
       let response = await fetch(indexPath);
       let finalPath = indexPath;
       
       // 如果index.md文件不存在，尝试加载直接的.md文件
-      if (!response.ok) {
+      if (!isMarkdownResponse(response)) {
         const docPath = subcategory
           ? `/docs/${category}/${subcategory}/${slug}.md`
           : `/docs/${category}/${slug}.md`;
@@ -63,7 +70,7 @@ export class DocumentLoader {
         finalPath = docPath;
       }
       
-      if (!response.ok) {
+      if (!isMarkdownResponse(response)) {
         throw new Error(`文档未找到: ${finalPath}`);
       }
       

@@ -26,6 +26,12 @@
       "title": "资源中心",
       "description": "学习资源和参考资料",
       "order": 4
+    },
+    {
+      "slug": "brand",
+      "title": "品牌规范",
+      "description": "色板、排版、几何与物料落地",
+      "order": 5
     }
   ]
 }

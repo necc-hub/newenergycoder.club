@@ -33,72 +33,90 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;
-    --foreground: 222 84% 4.9%;
+    /* NEC 品牌原始色板 */
+    --nec-bg-void: #070A1D;
+    --nec-bg-ink: #0B1033;
+    --nec-bg-navy: #141B5E;
+    --nec-border: #1E285E;
+    --nec-royal: #1A2FA0;
+    --nec-cyan: #1FA9E8;
+    --nec-cyan-hover: #4FC3F7;
+    --nec-text-primary: #FFFFFF;
+    --nec-text-strong: #E2E8F0;
+    --nec-text-body: #CBD5E1;
+    --nec-text-secondary: #94A3B8;
+    --nec-text-muted: #5A6472;
+
+    /* 浅色工作端：雾灰蓝纸面 + NEC 蓝主色 + 破晓青交互 */
+    --background: 220 33% 97%;
+    --foreground: 231 61% 7%;
     --card: 0 0% 100%;
-    --card-foreground: 222 84% 4.9%;
+    --card-foreground: 231 61% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 84% 4.9%;
-    --primary: 142 76% 36%;
-    --primary-foreground: 355 100% 97%;
-    --secondary: 210 40% 94%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 94%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 174 62% 47%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 214 32% 91%;
-    --input: 214 32% 91%;
-    --ring: 142 76% 36%;
-    --chart-1: 142 76% 36%;
-    --chart-2: 174 62% 47%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 160 84% 39%;
-    --chart-5: 88 50% 60%;
+    --popover-foreground: 231 61% 7%;
+    --primary: 231 72% 36%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 33% 94%;
+    --secondary-foreground: 232 60% 16%;
+    --muted: 220 33% 94%;
+    --muted-foreground: 215 12% 40%;
+    --accent: 199 81% 52%;
+    --accent-foreground: 232 65% 10%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 24% 89%;
+    --input: 220 24% 89%;
+    --ring: 199 81% 52%;
+    --chart-1: 231 72% 36%;
+    --chart-2: 199 81% 52%;
+    --chart-3: 232 65% 12%;
+    --chart-4: 199 70% 70%;
+    --chart-5: 231 45% 55%;
     --radius: 0.75rem;
-    --sidebar-background: 210 40% 98%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 142 76% 36%;
-    --sidebar-primary-foreground: 355 100% 97%;
-    --sidebar-accent: 210 40% 94%;
-    --sidebar-accent-foreground: 222 47% 11%;
-    --sidebar-border: 214 32% 91%;
-    --sidebar-ring: 142 76% 36%;}
+    --sidebar-background: 220 33% 97%;
+    --sidebar-foreground: 231 61% 7%;
+    --sidebar-primary: 231 72% 36%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 33% 94%;
+    --sidebar-accent-foreground: 232 60% 16%;
+    --sidebar-border: 220 24% 89%;
+    --sidebar-ring: 199 81% 52%;
+  }
   .dark {
-    --background: 222 84% 4.9%;
+    /* 暗色展示端：墨青底 + 藏青表面 + 破晓青锋芒 */
+    --background: 231 61% 7%;
     --foreground: 210 40% 98%;
-    --card: 222 84% 4.9%;
+    --card: 232 65% 12%;
     --card-foreground: 210 40% 98%;
-    --popover: 222 84% 4.9%;
+    --popover: 232 65% 12%;
     --popover-foreground: 210 40% 98%;
-    --primary: 142 76% 36%;
-    --primary-foreground: 355 100% 97%;
-    --secondary: 217 32% 17%;
+    --primary: 199 81% 52%;
+    --primary-foreground: 232 65% 8%;
+    --secondary: 234 53% 22%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 32% 17%;
+    --muted: 232 65% 12%;
     --muted-foreground: 215 20% 65%;
-    --accent: 174 62% 47%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
+    --accent: 199 81% 52%;
+    --accent-foreground: 232 65% 8%;
+    --destructive: 0 62.8% 40%;
     --destructive-foreground: 0 0% 98%;
-    --border: 217 32% 17%;
-    --input: 217 32% 17%;
-    --ring: 142 76% 36%;
-    --chart-1: 142 76% 36%;
-    --chart-2: 174 62% 47%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 160 84% 39%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 222 84% 4.9%;
+    --border: 231 52% 24%;
+    --input: 231 52% 24%;
+    --ring: 199 81% 52%;
+    --chart-1: 199 81% 52%;
+    --chart-2: 231 72% 36%;
+    --chart-3: 199 70% 70%;
+    --chart-4: 234 53% 40%;
+    --chart-5: 215 20% 65%;
+    --sidebar-background: 232 65% 12%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 142 76% 36%;
-    --sidebar-primary-foreground: 355 100% 97%;
-    --sidebar-accent: 217 32% 17%;
+    --sidebar-primary: 199 81% 52%;
+    --sidebar-primary-foreground: 232 65% 8%;
+    --sidebar-accent: 234 53% 22%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 217 32% 17%;
-    --sidebar-ring: 142 76% 36%;}
+    --sidebar-border: 231 52% 24%;
+    --sidebar-ring: 199 81% 52%;
+  }
 }
 @layer base {
   * {

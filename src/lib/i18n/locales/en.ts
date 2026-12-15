@@ -79,6 +79,7 @@ export const enTranslations: Translations = {
   nav: {
     home: 'Home',
     team: 'Team',
+    sponsors: 'Sponsorship Cases',
     projects: 'Projects',
     innovation: 'Innovation Results',
     events: 'Events',

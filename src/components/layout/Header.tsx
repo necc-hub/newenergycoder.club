@@ -1,21 +1,20 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Menu, X, Zap, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useIsMobile } from '@/hooks/use-mobile'
-import { cn } from '@/lib/utils'
 import { LoginButton } from '@/components/auth/LoginModal'
 import { UserMenu } from '@/components/auth/UserMenu'
 import { useAuthStore } from '@/store/auth-store'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { useTranslation } from '@/contexts/LanguageContext'
+import { cn } from '@/lib/utils'
 
 // Navigation items will be translated dynamically
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const isMobile = useIsMobile()
   const { isAuthenticated } = useAuthStore()
+  const { pathname } = useLocation()
   const t = useTranslation()
   
   // 定义导航菜单项数组
@@ -36,7 +35,13 @@ export function Header() {
     { label: t.nav.contact, href: '/contact' },
   ]
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/90 backdrop-blur-sm">
+    <header
+      className={cn(
+        'sticky top-0 z-50 w-full border-b bg-background/90 text-foreground backdrop-blur-sm',
+        // 赞助案例页是固定暗色编辑版，让顶栏跟随页面保持同一暗色体系
+        pathname.startsWith('/sponsors') && 'dark bg-background',
+      )}
+    >
       <div className="container flex h-16 items-center gap-8">
         <Link to="/" className="flex items-center gap-2">
           <Zap className="h-6 w-6 text-primary" />
@@ -45,49 +50,52 @@ export function Header() {
           </span>
         </Link>
         
-        {isMobile ? (
-          <div className="flex items-center gap-2 ml-auto">
-            <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
-          </div>
-        ) : (
-          <nav className="flex items-center gap-6">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                to={item.href}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {item.label}
+        <nav className="ml-auto hidden items-center gap-6 xl:flex">
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              to={item.href}
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="flex items-center gap-2">
+            <Button variant="ghost" size="sm" className="gap-2" asChild>
+              <Link to="/getting-started">
+                <BookOpen className="h-4 w-4" />
+                <span className="hidden sm:inline">入门文档</span>
               </Link>
-            ))}
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" className="gap-2" asChild>
-                <Link to="/getting-started">
-                  <BookOpen className="h-4 w-4" />
-                  <span className="hidden sm:inline">入门文档</span>
-                </Link>
-              </Button>
-              <LanguageSwitcher />
-              {isAuthenticated ? (
-                <UserMenu />
-              ) : (
-                <>
-                  <LoginButton className="text-sm">{t.nav.login}</LoginButton>
-                  <Button size="sm" asChild>
-                    <Link to="/join">{t.nav.joinClub}</Link>
-                  </Button>
-                </>
-              )}
-            </div>
-          </nav>
-        )}
+            </Button>
+            <LanguageSwitcher />
+            {isAuthenticated ? (
+              <UserMenu />
+            ) : (
+              <>
+                <LoginButton className="text-sm">{t.nav.login}</LoginButton>
+                <Button size="sm" asChild>
+                  <Link to="/join">{t.nav.joinClub}</Link>
+                </Button>
+              </>
+            )}
+          </div>
+        </nav>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="ml-auto xl:hidden"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label={mobileMenuOpen ? '关闭菜单' : '打开菜单'}
+          aria-expanded={mobileMenuOpen}
+        >
+          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </Button>
       </div>
       
       {/* Mobile menu */}
-      {isMobile && mobileMenuOpen && (
-        <div className="container py-4 flex flex-col gap-4 pb-6 border-t bg-background">
+      {mobileMenuOpen && (
+        <div className="container flex flex-col gap-4 border-t bg-background py-4 pb-6 xl:hidden">
           {navItems.map((item) => (
             <Link
               key={item.href}

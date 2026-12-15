@@ -24,12 +24,9 @@ import TeamPhoto5 from '@/image/合照3.jpg?url'
 import TeamPhoto6 from '@/image/合照4.jpg?url'
 import RoboconTraining from '@/image/2026ROBOCON技术培训（常州工NEC）_01.png?url'
 import RCBBActivity from '@/image/2601罗马车圈活动.jpg?url'
-import MettaLogo from '@/image/sponsor/麦塔智能.png?url'
-import AmassLogo from '@/image/sponsor/Amass.png?url'
-import BenqLogo from '@/image/sponsor/benq-logo.png?url'
-import YibainaLogo from '@/image/sponsor/易百纳.png?url'
-import GPUFreeLogo from '@/assets/logo_GPU_Free.png?url'
 import RCBBLogo from '@/RCBB.png?url'
+import { Link } from 'react-router-dom'
+import { SPONSOR_CASES } from '@/data/sponsorCases'
 // 已移除Three.js，保留GIF版本动画组件
 import GifAnimation from '@/components/ui/GifAnimation'
 
@@ -291,9 +288,9 @@ export function TeamPage() {
         const core = hasPeriod ? t.replace(/。$/, "") : t;
         return (
           <>
-            <span className="text-green-600 dark:text-green-400 font-bold">{"{ "}</span>
-            <span className="text-green-600 dark:text-green-400 font-bold">{core}</span>
-            <span className="text-green-600 dark:text-green-400 font-bold">{" }"}</span>
+            <span className="text-primary dark:text-accent font-bold">{"{ "}</span>
+            <span className="text-primary dark:text-accent font-bold">{core}</span>
+            <span className="text-primary dark:text-accent font-bold">{" }"}</span>
             {hasPeriod && <span>。</span>}
           </>
         );
@@ -326,7 +323,7 @@ export function TeamPage() {
       }
       // 用户要求：“我们，是一个行动动词。” 改为主题色的加粗文字
       if (/^我们，是一个行动动词/.test(s)) {
-        cls = "mt-2 leading-relaxed tracking-wide font-bold text-green-600 dark:text-green-400"
+        cls = "mt-2 leading-relaxed tracking-wide font-bold text-primary dark:text-accent"
       }
       // 英文版本：将 “Yet we are the same — we believe in technology for good, in the power of youth, and that sustainability is not a choice but a necessity.” 这句加粗
       if (/^Yet we are the same — we believe in technology for good/.test(s)) {
@@ -556,69 +553,40 @@ export function TeamPage() {
             <p className="text-lg text-muted-foreground dark:text-gray-300 max-w-2xl mx-auto mb-6">
               麦塔科技 艾迈斯 易百纳社区 明基 算力自由
             </p>
-            <div className="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full shadow-sm"></div>
+            <div className="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full shadow-sm mb-6"></div>
+            <Button variant="outline" size="sm" asChild className="border-primary/50 hover:bg-primary/10 hover:border-primary transition-all duration-300">
+              <Link to="/sponsors">查看赞助案例</Link>
+            </Button>
           </div>
           
           {/* Sponsors Grid */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-8 mb-12">
-            {[
-              { name: '麦塔科技', logo: MettaLogo, website: 'https://www.myactuator.cn/' },
-              { name: '艾迈斯', logo: AmassLogo, website: 'https://www.china-amass.com/' },
-              { name: '易百纳社区', logo: YibainaLogo, website: 'https://www.ebaina.com/' },
-              { name: '明基', logo: BenqLogo, website: 'https://www.benq.com.cn/' },
-              { name: 'GPUfree 算力自由', logo: GPUFreeLogo, website: 'https://gpufree.org/' }
-            ].map((sponsor, index) => (
-              <div key={index} className="group">
-                {sponsor.website ? (
-                  <a href={sponsor.website} target="_blank" rel="noopener noreferrer" className="block" aria-label={`${sponsor.name} 官网`}>
-                    <Card className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:scale-105 p-6">
-                      <div className="flex flex-col items-center space-y-3">
-                        <div className="w-16 h-16 rounded-lg overflow-hidden bg-white/10 flex items-center justify-center">
-                          {sponsor.logo ? (
-                            <img
-                              src={sponsor.logo}
-                              alt={`${sponsor.name} logo`}
-                              className="w-12 h-12 object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300"
-                            />
-                          ) : (
-                            <span className="text-sm font-medium text-center text-muted-foreground group-hover:text-foreground transition-colors">
-                              {sponsor.name}
-                            </span>
-                          )}
-                        </div>
-                        {sponsor.logo && (
-                          <span className="text-sm font-medium text-center text-muted-foreground group-hover:text-foreground transition-colors">
-                            {sponsor.name}
-                          </span>
-                        )}
-                      </div>
-                    </Card>
-                  </a>
-                ) : (
-                  <Card className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:scale-105 p-6">
-                    <div className="flex flex-col items-center space-y-3">
-                      <div className="w-16 h-16 rounded-lg overflow-hidden bg-white/10 flex items-center justify-center">
-                        {sponsor.logo ? (
-                          <img
-                            src={sponsor.logo}
-                            alt={`${sponsor.name} logo`}
-                            className="w-12 h-12 object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300"
-                          />
-                        ) : (
-                          <span className="text-sm font-medium text-center text-muted-foreground group-hover:text-foreground transition-colors">
-                            {sponsor.name}
-                          </span>
-                        )}
-                      </div>
-                      {sponsor.logo && (
-                        <span className="text-sm font-medium text-center text-muted-foreground group-hover:text-foreground transition-colors">
-                          {sponsor.name}
-                        </span>
-                      )}
+            {SPONSOR_CASES.map((sponsor) => (
+              <Link
+                key={sponsor.id}
+                to={`/sponsors#${sponsor.id}`}
+                className="group block"
+                aria-label={`${sponsor.name} 赞助案例`}
+              >
+                <Card className="bg-card/50 backdrop-blur-sm border-primary/20 hover:border-primary/40 transition-all duration-300 hover:shadow-lg hover:scale-105 p-6 h-full">
+                  <div className="flex flex-col items-center space-y-3">
+                    <div className="w-16 h-16 rounded-lg overflow-hidden bg-white/10 flex items-center justify-center">
+                      <img
+                        src={sponsor.logo}
+                        alt={`${sponsor.name} logo`}
+                        className="w-12 h-12 object-contain filter grayscale group-hover:grayscale-0 transition-all duration-300"
+                        loading="lazy"
+                      />
                     </div>
-                  </Card>
-                )}
-              </div>
+                    <span className="text-sm font-medium text-center text-muted-foreground group-hover:text-foreground transition-colors">
+                      {sponsor.name}
+                    </span>
+                    <span className="text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                      查看案例 →
+                    </span>
+                  </div>
+                </Card>
+              </Link>
             ))}
           </div>
 
