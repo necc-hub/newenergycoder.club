@@ -1,0 +1,14 @@
+{
+  "title": "品牌规范",
+  "description": "NEC 品牌视觉规范：色板、排版、几何与物料落地",
+  "order": 5,
+  "items": [
+    {
+      "slug": "visual-system",
+      "title": "蓝黑工业版视觉规范",
+      "description": "色板 token、双模式规则、组件用法与印前参考",
+      "order": 1
+    }
+  ],
+  "subcategories": []
+}

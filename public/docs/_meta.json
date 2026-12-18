@@ -32,6 +32,12 @@
       "title": "赛事活动",
       "description": "NEC 参与的竞赛、工作坊与社区活动资料",
       "order": 5
+    },
+    {
+      "slug": "brand",
+      "title": "品牌规范",
+      "description": "色板、排版、几何与物料落地",
+      "order": 6
     }
   ]
 }

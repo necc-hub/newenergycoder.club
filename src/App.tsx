@@ -17,6 +17,7 @@ const RecruitRosterPage = React.lazy(() => import("@/pages/RecruitRosterPage"));
 const MemberProfilePage = React.lazy(() => import("@/pages/MemberProfilePage").then(module => ({ default: module.MemberProfilePage })));
 const GalleryPage = React.lazy(() => import("@/pages/GalleryPage").then(module => ({ default: module.GalleryPage })));
 const InnovationShowcasePage = React.lazy(() => import("@/pages/InnovationShowcasePage").then(module => ({ default: module.InnovationShowcasePage })));
+const SponsorsPage = React.lazy(() => import("@/pages/SponsorsPage").then(module => ({ default: module.SponsorsPage })));
 const AdminDashboard = React.lazy(() => import("@/pages/AdminDashboard"));
 const MarkdownViewer = React.lazy(() => import("@/pages/MarkdownViewer").then(module => ({ default: module.MarkdownViewer })));
 const DocumentPage = React.lazy(() => import("@/components/DocumentPage").then(module => ({ default: module.DocumentPage })));
@@ -65,6 +66,7 @@ function App() {
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/team/member/:memberId" element={<MemberProfilePage />} />
             <Route path="/team" element={<TeamPage />} />
+            <Route path="/sponsors" element={<PageLayout><SponsorsPage /></PageLayout>} />
             <Route path="/team/roster" element={<PageLayout><RecruitRosterPage /></PageLayout>} />
             <Route path="/gallery" element={<PageLayout><GalleryPage /></PageLayout>} />
             <Route path="/innovation" element={<PageLayout><InnovationShowcasePage /></PageLayout>} />

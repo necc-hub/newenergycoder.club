@@ -22,6 +22,22 @@ export default {
 			colors: {
 				background: 'hsl(var(--background))',
 				foreground: 'hsl(var(--foreground))',
+				nec: {
+					void: 'var(--nec-bg-void)',
+					ink: 'var(--nec-bg-ink)',
+					navy: 'var(--nec-bg-navy)',
+					line: 'var(--nec-border)',
+					royal: 'var(--nec-royal)',
+					cyan: {
+						DEFAULT: 'var(--nec-cyan)',
+						hover: 'var(--nec-cyan-hover)'
+					},
+					fg: 'var(--nec-text-primary)',
+					strong: 'var(--nec-text-strong)',
+					body: 'var(--nec-text-body)',
+					sub: 'var(--nec-text-secondary)',
+					mute: 'var(--nec-text-muted)'
+				},
 				card: {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
