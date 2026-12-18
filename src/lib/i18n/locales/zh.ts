@@ -166,6 +166,7 @@ export const zhTranslations: Translations = {
     resources: '资源',
     contact: '合作',
     team: '团队',
+    sponsors: '赞助案例',
     gallery: '照片墙',
     login: '登录',
     logout: '退出',

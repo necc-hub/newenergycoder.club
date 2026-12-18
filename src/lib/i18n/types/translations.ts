@@ -28,6 +28,7 @@ export interface Translations {
     resources: string;
     contact: string;
     team: string;
+    sponsors: string;
     gallery: string;
     login: string;
     logout: string;
