@@ -704,6 +704,8 @@ export const enTranslations: Translations = {
   resources: {
     title: 'Learning Resources',
     description: 'Access curated resources for sustainable technology development',
+    officialTitle: 'Key NEC Assets',
+    officialDescription: 'Projects, docs, team and media channels — direct access to NEC official entries.',
     filterTitle: 'Filter Resources',
     expandFilters: 'Expand Filters',
     collapseFilters: 'Collapse Filters',
