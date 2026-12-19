@@ -45,7 +45,7 @@ export function Footer() {
             <a href="#" className="text-muted-foreground hover:text-foreground">
               <img src={wechatImg} alt="WeChat" className="h-5 w-auto object-contain" />
             </a>
-            <a href="mailto:22230635@czu.cn" className="text-muted-foreground hover:text-foreground">
+            <a href="mailto:community@newenergycoder.club" className="text-muted-foreground hover:text-foreground">
               <Mail className="h-5 w-5" />
             </a>
           </div>
@@ -92,7 +92,7 @@ export function Footer() {
             </div>
             <div className="flex items-start gap-2">
               <Mail className="h-4 w-4 mt-0.5 shrink-0" />
-              <span className="font-mono tabular-nums">22230635@czu.cn</span>
+              <span className="font-mono tabular-nums">community@newenergycoder.club</span>
             </div>
             <div className="flex items-start gap-2 mt-2">
               <span className="font-mono tabular-nums">Tel: +86 158 96000818</span>

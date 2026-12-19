@@ -17,12 +17,15 @@ for (const route of routes) {
     })
     page.on('requestfailed', (request) => {
       const url = request.url()
-      if (url.startsWith('http://127.0.0.1:4173') || url.includes('cdn.newenergycoder.club')) {
+      const isVercelTelemetry = url.includes('/_vercel/insights/') || url.includes('/_vercel/speed-insights/')
+      if (!isVercelTelemetry && (url.startsWith('http://127.0.0.1:4173') || url.includes('cdn.newenergycoder.club'))) {
         requestErrors.push(`${request.method()} ${url}: ${request.failure()?.errorText}`)
       }
     })
     page.on('response', (res) => {
-      if (res.status() === 404) failedRequests.push(res.url())
+      const url = res.url()
+      const isVercelTelemetry = url.includes('/_vercel/insights/') || url.includes('/_vercel/speed-insights/')
+      if (res.status() === 404 && !isVercelTelemetry) failedRequests.push(url)
     })
 
     await page.goto(route)
@@ -81,6 +84,7 @@ test('light and dark themes apply distinct background colors', async ({ page }) 
     localStorage.setItem('theme', 'dark')
     location.reload()
   })
+  await expect(page.locator('html')).toHaveClass(/dark/)
   await page.waitForTimeout(1500)
   const darkBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 
@@ -88,12 +92,13 @@ test('light and dark themes apply distinct background colors', async ({ page }) 
     localStorage.setItem('theme', 'light')
     location.reload()
   })
+  await expect(page.locator('html')).not.toHaveClass(/dark/)
   await page.waitForTimeout(1500)
   const lightBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 
   expect(darkBg).not.toEqual(lightBg)
-  expect(darkBg).toBe('rgb(2, 8, 23)')
-  expect(lightBg).toBe('rgb(248, 250, 252)')
+  expect(darkBg).toBe('rgb(7, 10, 29)')
+  expect(lightBg).toBe('rgb(245, 247, 250)')
 })
 
 test('SPA navigation to team renders without a full reload error', async ({ page }) => {

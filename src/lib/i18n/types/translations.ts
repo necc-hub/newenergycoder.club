@@ -658,6 +658,25 @@ export interface Translations {
       wechat: string;
       email: string;
     };
+    businessOperations: {
+      title: string;
+      description: string;
+      business: {
+        label: string;
+        role: string;
+        email: string;
+        phone: string;
+      };
+      operations: {
+        label: string;
+        role: string;
+        email: string;
+      };
+      community: {
+        label: string;
+        email: string;
+      };
+    };
     application: {
       title: string;
       description: string;

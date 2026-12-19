@@ -769,7 +769,7 @@ export const enTranslations: Translations = {
     info: {
       address: 'No. 666, Liaohai Road, Xinbei District, Changzhou City, Jiangsu Province',
       phone: '+86 15896000818',
-      email: '22230635@czu.cn',
+      email: 'community@newenergycoder.club',
       hours: 'Monday - Friday: 9AM - 6PM'
     },
     infoLabels: {
@@ -782,6 +782,25 @@ export const enTranslations: Translations = {
       gitee: 'Gitee',
       wechat: 'WeChat',
       email: 'Email'
+    },
+    businessOperations: {
+      title: 'Business & Operations',
+      description: 'For sponsorships and community matters, please contact the relevant coordinator.',
+      business: {
+        label: 'Business & Sponsorship',
+        role: 'Huang Yi · NEC-2027 ROBOCON Vice Captain / Business Liaison',
+        email: 'yi.huang@newenergycoder.club',
+        phone: '+86 19851680404'
+      },
+      operations: {
+        label: 'Operations & Lab',
+        role: 'Chong Yao · Events & Laboratory Coordination',
+        email: 'chongyao@newenergycoder.club'
+      },
+      community: {
+        label: 'Community Email',
+        email: 'community@newenergycoder.club'
+      }
     },
     application: {
       title: 'NEC Site Listing Application',
