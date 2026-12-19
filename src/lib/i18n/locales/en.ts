@@ -681,8 +681,8 @@ export const enTranslations: Translations = {
     viewAllProjects: 'View all projects'
   },
   events: {
-    title: 'Future / 未来',
-    description: 'Join our upcoming events and workshops on sustainable technology',
+    title: 'NEC Daily / 活动日常',
+    description: 'The everyday rhythm of NEC: A416 stand-ups, bench tests, season prep and race-day notes — only sourced, verifiable team records.',
     filterTitle: 'Filter Events',
     expandFilters: 'Expand Filters',
     collapseFilters: 'Collapse Filters',
@@ -702,7 +702,9 @@ export const enTranslations: Translations = {
     filterHackathon: 'Hackathon',
     filterSeminar: 'Seminar',
     filterCompetition: 'Competition',
-    filterNetworking: 'Networking'
+    filterNetworking: 'Networking',
+    necDailyNote: 'A416 lab routine',
+    necRecordNote: 'NEC season record'
   },
   resources: {
     title: 'Learning Resources',
