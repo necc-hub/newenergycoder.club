@@ -1,4 +1,6 @@
 import { TeamMember } from '../types/translations';
+import djiLogo from '@/image/sponsor/dji.svg?url';
+import unitreeLogo from '@/image/sponsor/unitree.svg?url';
 
 export type SponsorLevel = 'strategic' | 'gold' | 'silver' | 'bronze' | 'partner';
 
@@ -669,6 +671,50 @@ export const sponsorMetas: SponsorMeta[] = [
     level: 'silver',
     image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/萝卜小酱.png',
     website: '#'
+  },
+  // 以下为 2026-12 整理的往期赞助记录：材料明确区分「已签协议 / 实物有据 / 申请接触中」。
+  // 仅将已签或实物有据方列入赞助等级；申请/接触中的大疆、宇树作为跟踪对象加入 partner。
+  {
+    id: 'amass',
+    name: '艾迈斯 Amass',
+    level: 'silver',
+    image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/Amass.png',
+    website: 'https://www.china-amass.com/'
+  },
+  {
+    id: 'jlc',
+    name: '嘉立创 JLC',
+    level: 'bronze',
+    image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/立创开源广场.png',
+    website: 'https://oshwhub.com/explore'
+  },
+  {
+    id: 'ebaina',
+    name: '易百纳 EBaina',
+    level: 'partner',
+    image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/易百纳.png',
+    website: 'https://www.ebaina.com/'
+  },
+  {
+    id: 'benq',
+    name: '明基 BenQ',
+    level: 'partner',
+    image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/benq-logo.png',
+    website: 'https://www.benq.com.cn/'
+  },
+  {
+    id: 'dji',
+    name: '大疆 DJI（申请中）',
+    level: 'partner',
+    image: djiLogo,
+    website: 'https://www.dji.com/cn'
+  },
+  {
+    id: 'unitree',
+    name: '宇树 Unitree（接触中）',
+    level: 'partner',
+    image: unitreeLogo,
+    website: 'https://www.unitree.com/cn/'
   },
 ];
 
