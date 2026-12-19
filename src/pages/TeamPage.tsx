@@ -1110,7 +1110,7 @@ export function TeamPage() {
                   <p className="text-sm text-muted-foreground">{t.team.sponsorSection.ctaDescription}</p>
                 </div>
                 <Button asChild>
-                  <a href="mailto:22230635@czu.cn">
+                  <a href="mailto:community@newenergycoder.club">
                     <Heart className="h-4 w-4 mr-2" />
                     {t.team.sponsorSection.ctaButton}
                   </a>

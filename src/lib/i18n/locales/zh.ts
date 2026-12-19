@@ -698,7 +698,7 @@ export const zhTranslations: Translations = {
     info: {
       address: '新北区辽河路666号，东一门，玉衡楼 A416',
       phone: '+86 158 9600 0818',
-      email: '22230635@czu.cn',
+      email: 'community@newenergycoder.club',
       hours: '周一至周五：上午9点 - 下午6点'
     },
     infoLabels: {
@@ -711,6 +711,25 @@ export const zhTranslations: Translations = {
       gitee: 'Gitee',
       wechat: '微信',
       email: '邮箱'
+    },
+    businessOperations: {
+      title: '商务与运营联系',
+      description: '赞助合作与社区事务请按事项联系对应负责人。',
+      business: {
+        label: '商务合作',
+        role: '黄奕 · NEC-2027 ROBOCON 副队长 / 商务对接',
+        email: 'yi.huang@newenergycoder.club',
+        phone: '+86 19851680404'
+      },
+      operations: {
+        label: '运营与场务',
+        role: '崇瑶 · 活动与实验室协同',
+        email: 'chongyao@newenergycoder.club'
+      },
+      community: {
+        label: '社区邮箱',
+        email: 'community@newenergycoder.club'
+      }
     },
     application: {
       title: 'NEC官网上线申请',

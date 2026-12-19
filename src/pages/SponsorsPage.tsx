@@ -430,9 +430,9 @@ export function SponsorsPage() {
               className="rounded-[2px] bg-nec-cyan font-bold text-nec-ink hover:bg-nec-cyan-hover"
               style={CUT_CORNER}
             >
-              <a href="mailto:22230635@czu.cn">
+              <a href="mailto:community@newenergycoder.club">
                 <Mail className="mr-2 h-4 w-4" />
-                22230635@czu.cn
+                community@newenergycoder.club
               </a>
             </Button>
             <Button
