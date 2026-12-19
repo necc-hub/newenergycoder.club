@@ -1,4 +1,4 @@
-import { maintainers, developers, designers, contributors } from '@/lib/i18n/constants/team'
+import { maintainers, sigMaintainers, earlyFounders, developers, designers, contributors } from '@/lib/i18n/constants/team'
 import type { Translations, TeamMember } from '@/lib/i18n/types/translations'
 import { deriveDirectionIds } from './tech-modules'
 
@@ -20,7 +20,7 @@ export function memberProfilePath(member: Pick<TeamMember, 'id'>): string {
   return `/team/member/${encodeURIComponent(member.id)}`
 }
 
-export type MemberGroup = 'maintainers' | 'developers' | 'designers' | 'contributors'
+export type MemberGroup = 'maintainers' | 'sigMaintainers' | 'earlyFounders' | 'developers' | 'designers' | 'contributors'
 
 export interface MemberRecord extends TeamMember {
   group: MemberGroup
@@ -32,6 +32,8 @@ type TeamCopy = Pick<Translations['team'], MemberGroup>
 
 const GROUPS: { group: MemberGroup; members: TeamMember[] }[] = [
   { group: 'maintainers', members: maintainers },
+  { group: 'sigMaintainers', members: sigMaintainers },
+  { group: 'earlyFounders', members: earlyFounders },
   { group: 'contributors', members: contributors },
   { group: 'developers', members: developers },
   { group: 'designers', members: designers },

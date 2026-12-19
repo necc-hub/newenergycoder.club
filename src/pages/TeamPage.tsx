@@ -11,6 +11,7 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { ImageProxy } from '@/components/ui/image-proxy'
 import { memberProfilePath } from '@/lib/team/members'
 import { Header } from '@/components/layout/Header'
+import { Footer } from '@/components/layout/Footer'
 import { cn } from '@/lib/utils'
 import teamGiteeStats from '@/data/team-gitee-stats.json'
 const TeamPhoto1 = 'https://cdn.newenergycoder.club/images/src/image/校门合照.jpg'
@@ -318,9 +319,11 @@ interface TeamSectionProps {
   members: TeamMemberType[]
   selectedRatio?: AspectRatio
   variant?: 'featured' | 'compact'
+  /** 品牌规范 v1.0 双语工程编号，如 "01 // CORE" */
+  code?: string
 }
 
-function TeamSection({ title, members, selectedRatio, variant = 'compact' }: TeamSectionProps) {
+function TeamSection({ title, members, selectedRatio, variant = 'compact', code }: TeamSectionProps) {
   const navigate = useNavigate()
   const isFeatured = variant === 'featured'
   const sectionRef = useRef<HTMLElement>(null)
@@ -398,7 +401,10 @@ function TeamSection({ title, members, selectedRatio, variant = 'compact' }: Tea
   return (
     <section ref={sectionRef} className="mb-16" style={{ perspective: '1200px' }}>
       <div className="text-center mb-8">
-        <h2 className="text-3xl font-bold tracking-tight mb-2 text-foreground drop-shadow-lg dark:text-white dark:drop-shadow-2xl">{title}</h2>
+        <h2 className="text-3xl font-bold tracking-tight mb-2 text-foreground drop-shadow-lg dark:text-white dark:drop-shadow-2xl">
+          {code && <span className="font-mono tabular-nums text-primary text-xl md:text-2xl mr-3">{code}</span>}
+          {title}
+        </h2>
         <div className="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full shadow-sm"></div>
       </div>
       <div
@@ -465,7 +471,7 @@ function StatCard({ title, count, description, icon: Icon }: StatCardProps) {
         <Icon className="h-4 w-4 text-muted-foreground" />
       </CardHeader>
       <CardContent>
-        <div className="text-2xl font-bold">{count}</div>
+        <div className="text-2xl font-bold font-mono tabular-nums">{count}</div>
         <p className="text-xs text-muted-foreground">{description}</p>
       </CardContent>
     </Card>
@@ -753,15 +759,22 @@ export function TeamPage() {
     return { counts, percentages, total }
   }, [t.team.maintainers, t.team.sigMaintainers, t.team.earlyFounders, t.team.developers, t.team.designers, t.team.contributors])
 
-  // 所有成员合并（用于顶部成员条）
-  const allMembers = useMemo(() => [
-    ...t.team.maintainers,
-    ...t.team.sigMaintainers,
-    ...t.team.earlyFounders,
-    ...t.team.developers,
-    ...t.team.designers,
-    ...t.team.contributors
-  ], [t.team.maintainers, t.team.sigMaintainers, t.team.earlyFounders, t.team.developers, t.team.designers, t.team.contributors])
+  // 所有成员合并（用于顶部成员条）——按 id 去重，防止同一人跨分组重复出现
+  const allMembers = useMemo(() => {
+    const seen = new Set<string>()
+    return [
+      ...t.team.maintainers,
+      ...t.team.sigMaintainers,
+      ...t.team.earlyFounders,
+      ...t.team.developers,
+      ...t.team.designers,
+      ...t.team.contributors
+    ].filter(member => {
+      if (seen.has(member.id)) return false
+      seen.add(member.id)
+      return true
+    })
+  }, [t.team.maintainers, t.team.sigMaintainers, t.team.earlyFounders, t.team.developers, t.team.designers, t.team.contributors])
 
   // 合并 sponsorMetas（不可译） + t.team.sponsors（可译） 得到完整 Sponsor 列表
   const sponsors = useMemo<Sponsor[]>(() => {
@@ -829,7 +842,7 @@ export function TeamPage() {
             <Button
               type="button"
               variant="default"
-              className="rounded-full bg-primary text-primary-foreground px-4 py-2 text-xl md:text-2xl font-bold shadow hover:glow-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="rounded-lg bg-primary text-primary-foreground px-4 py-2 text-xl md:text-2xl font-bold shadow hover:glow-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label={`{ ${t.about.title} }`}
             >
               {`{ ${t.about.title} }`}
@@ -847,11 +860,11 @@ export function TeamPage() {
           <MemberStrip members={allMembers} />
         </div>
 
-        {/* Team Title */}
+        {/* Team Title —— 页面唯一 h1 */}
         <div className="text-center mb-8">
-          <h2 className="text-3xl font-bold tracking-tight mb-4 text-foreground drop-shadow-lg dark:text-white dark:drop-shadow-2xl">
+          <h1 className="text-3xl font-bold tracking-tight mb-4 text-foreground drop-shadow-lg dark:text-white dark:drop-shadow-2xl">
             {t.team.title}
-          </h2>
+          </h1>
           <div className="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full shadow-sm"></div>
         </div>
 
@@ -863,9 +876,9 @@ export function TeamPage() {
               variant={filter === category ? 'default' : 'outline'}
               size="sm"
               className={`
-                filter-button relative overflow-hidden rounded-full px-5 transition-all duration-300
+                filter-button relative overflow-hidden rounded-lg px-5 transition-all duration-300
                 ${filter === category
-                  ? 'bg-primary text-primary-foreground shadow-[0_0_20px_hsl(var(--primary)/0.4)]'
+                  ? 'bg-primary text-primary-foreground border border-primary'
                   : 'border-primary/30 hover:border-primary/60 hover:bg-primary/10'
                 }
               `}
@@ -877,12 +890,12 @@ export function TeamPage() {
         </div>
 
         {/* Team Sections —— 入场动画由 TeamSection 内部 useGSAP 自管理（仅首次播放），筛选切换时由 Flip 接管 */}
-        <TeamSection title={t.team.maintainerTitle} members={filteredMembers.maintainers} selectedRatio={selectedRatio} variant="featured" />
-        <TeamSection title={t.team.sigMaintainerTitle} members={filteredMembers.sigMaintainers} selectedRatio={selectedRatio} variant="featured" />
-        <TeamSection title={t.team.earlyFounderTitle} members={filteredMembers.earlyFounders} selectedRatio={selectedRatio} variant="featured" />
-        <TeamSection title={t.team.developerTitle} members={filteredMembers.developers} selectedRatio={selectedRatio} variant="compact" />
-        <TeamSection title={t.team.designerTitle} members={filteredMembers.designers} selectedRatio={selectedRatio} variant="compact" />
-        <TeamSection title={t.team.contributorTitle} members={filteredMembers.contributors} selectedRatio={selectedRatio} variant="compact" />
+        <TeamSection code="01 // CORE" title={t.team.maintainerTitle} members={filteredMembers.maintainers} selectedRatio={selectedRatio} variant="featured" />
+        <TeamSection code="02 // SIG" title={t.team.sigMaintainerTitle} members={filteredMembers.sigMaintainers} selectedRatio={selectedRatio} variant="featured" />
+        <TeamSection code="03 // ORIGIN" title={t.team.earlyFounderTitle} members={filteredMembers.earlyFounders} selectedRatio={selectedRatio} variant="featured" />
+        <TeamSection code="04 // DEV" title={t.team.developerTitle} members={filteredMembers.developers} selectedRatio={selectedRatio} variant="compact" />
+        <TeamSection code="05 // DESIGN" title={t.team.designerTitle} members={filteredMembers.designers} selectedRatio={selectedRatio} variant="compact" />
+        <TeamSection code="06 // CONTRIBUTORS" title={t.team.contributorTitle} members={filteredMembers.contributors} selectedRatio={selectedRatio} variant="compact" />
 
         {/* Team Analytics Section */}
         <div className="mt-16 mb-12">
@@ -890,6 +903,7 @@ export function TeamPage() {
             <div className="flex items-center justify-center gap-2 mb-4">
               <BarChart3 className="h-8 w-8 text-primary" />
               <h2 className="text-3xl font-bold tracking-tight text-foreground drop-shadow-lg dark:text-white dark:drop-shadow-2xl">
+                <span className="font-mono tabular-nums text-primary text-xl md:text-2xl mr-3">07 // METRICS</span>
                 {t.team.analytics.title}
               </h2>
             </div>
@@ -899,7 +913,7 @@ export function TeamPage() {
             <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">
               {t.team.analytics.giteeReference}
             </p>
-            <p className="text-xs text-gray-400 dark:text-gray-500 mb-4">
+            <p className="text-xs text-gray-400 dark:text-gray-500 mb-4 font-mono tabular-nums">
               {t.team.analytics.lastUpdated}: {new Date(teamGiteeStats.generatedAt).toLocaleDateString('zh-CN')}
             </p>
             <div className="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full shadow-sm"></div>
@@ -934,38 +948,38 @@ export function TeamPage() {
                 <TableBody>
                   <TableRow>
                     <TableCell className="font-medium">{t.team.statsLabels.maintainers}</TableCell>
-                    <TableCell className="text-center">{teamStats.counts.maintainers}</TableCell>
-                    <TableCell className="text-center">{teamStats.percentages.maintainers}%</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.counts.maintainers}</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.percentages.maintainers}%</TableCell>
                     <TableCell>{t.team.analytics.maintainerResponsibilities}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">{t.team.statsLabels.sigMaintainers}</TableCell>
-                    <TableCell className="text-center">{teamStats.counts.sigMaintainers}</TableCell>
-                    <TableCell className="text-center">{teamStats.percentages.sigMaintainers}%</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.counts.sigMaintainers}</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.percentages.sigMaintainers}%</TableCell>
                     <TableCell>{t.team.analytics.sigMaintainerResponsibilities}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">{t.team.statsLabels.earlyFounders}</TableCell>
-                    <TableCell className="text-center">{teamStats.counts.earlyFounders}</TableCell>
-                    <TableCell className="text-center">{teamStats.percentages.earlyFounders}%</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.counts.earlyFounders}</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.percentages.earlyFounders}%</TableCell>
                     <TableCell>{t.team.analytics.earlyFounderResponsibilities}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">{t.team.statsLabels.developers}</TableCell>
-                    <TableCell className="text-center">{teamStats.counts.developers}</TableCell>
-                    <TableCell className="text-center">{teamStats.percentages.developers}%</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.counts.developers}</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.percentages.developers}%</TableCell>
                     <TableCell>{t.team.analytics.developerResponsibilities}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">{t.team.statsLabels.designers}</TableCell>
-                    <TableCell className="text-center">{teamStats.counts.designers}</TableCell>
-                    <TableCell className="text-center">{teamStats.percentages.designers}%</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.counts.designers}</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.percentages.designers}%</TableCell>
                     <TableCell>{t.team.analytics.designerResponsibilities}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell className="font-medium">{t.team.statsLabels.contributors}</TableCell>
-                    <TableCell className="text-center">{teamStats.counts.contributors}</TableCell>
-                    <TableCell className="text-center">{teamStats.percentages.contributors}%</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.counts.contributors}</TableCell>
+                    <TableCell className="text-center font-mono tabular-nums">{teamStats.percentages.contributors}%</TableCell>
                     <TableCell>{t.team.analytics.contributorResponsibilities}</TableCell>
                   </TableRow>
                 </TableBody>
@@ -1026,7 +1040,10 @@ export function TeamPage() {
             <div className="text-center mb-10">
               <div className="inline-flex items-center gap-2 mb-3">
                 <Building2 className="h-6 w-6 text-primary" />
-                <h2 className="text-2xl font-bold">{t.team.sponsorSection.title}</h2>
+                <h2 className="text-2xl font-bold">
+                  <span className="font-mono tabular-nums text-primary text-lg md:text-xl mr-3">08 // SPONSORS</span>
+                  {t.team.sponsorSection.title}
+                </h2>
               </div>
               <p className="text-muted-foreground max-w-xl mx-auto">
                 {t.team.sponsorSection.subtitle}
@@ -1169,6 +1186,7 @@ export function TeamPage() {
         </div>
       </div>
     </div>
+      <Footer />
     </div>
   )
 }
