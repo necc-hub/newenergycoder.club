@@ -3,9 +3,9 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
+import { Link } from 'react-router-dom'
 import {
   ExternalLink,
-  Download,
   Search,
   Star,
   BookOpen,
@@ -13,12 +13,20 @@ import {
   Wrench,
   GraduationCap,
   FileText,
+  Globe2,
+  GitBranch,
+  Box,
+  Users,
+  Video,
+  Sparkles,
+  Palette,
 } from 'lucide-react'
-import { useTranslation } from '@/contexts/LanguageContext'
+import { useLanguage, useTranslation } from '@/contexts/LanguageContext'
 import { PageLayout } from '@/components/layout/PageLayout'
 import SEO from '@/components/SEO'
 import { type AspectRatio } from '@/components/ui/floating-controls'
 import { siteResources } from '@/data/siteResources'
+import { officialAssets, type OfficialAsset } from '@/data/officialAssets'
 import type {
   SiteResourceAccess as ResourceType,
   SiteResourceCategory as ResourceCategory,
@@ -32,6 +40,17 @@ const categoryFilters = [
   { key: 'courses' as ResourceCategory, labelKey: 'filterCourses', icon: GraduationCap },
   { key: 'documentation' as ResourceCategory, labelKey: 'filterDocumentation', icon: Code }
 ]
+
+const assetIcons = {
+  globe: Globe2,
+  github: GitBranch,
+  book: BookOpen,
+  box: Box,
+  users: Users,
+  media: Video,
+  sparkles: Sparkles,
+  palette: Palette,
+} as const
 
 const getDifficultyColor = (difficulty: ResourceDifficulty) => {
   const colors = {
@@ -61,6 +80,8 @@ export function ResourcesPage() {
   // 筛选框显示/隐藏状态管理
   const [, setIsFilterVisible] = useState(true)
   const [lastScrollY, setLastScrollY] = useState(0)
+  const { language } = useLanguage()
+  const isZh = language === 'zh'
   const t = useTranslation()
 
   const filteredResources = siteResources
@@ -148,19 +169,39 @@ export function ResourcesPage() {
     }
   }, [lastScrollY])
 
-  const renderStars = (rating: number) => {
-    return Array.from({ length: 5 }, (_, i) => (
-      <Star
-        key={i}
-        className={`h-4 w-4 ${
-          i < Math.floor(rating) 
-            ? 'text-yellow-400 fill-yellow-400' 
-            : i < rating 
-            ? 'text-yellow-400 fill-yellow-400/50'
-            : 'text-gray-300'
-        }`}
-      />
-    ))
+  const renderAssetCard = (asset: OfficialAsset) => {
+    const Icon = assetIcons[asset.icon]
+    return (
+      <Link
+        key={asset.id}
+        to={asset.url}
+        target={asset.url.startsWith('http') ? '_blank' : undefined}
+        rel={asset.url.startsWith('http') ? 'noopener noreferrer' : undefined}
+        className={`glass-card group relative flex min-h-[164px] flex-col justify-between overflow-hidden rounded-2xl border bg-gradient-to-br p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${asset.color}`}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-background/70 text-primary">
+            <Icon className="h-5 w-5" />
+          </div>
+          <ExternalLink className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
+        </div>
+        <div className="mt-4">
+          <h3 className="font-bold text-base text-foreground group-hover:text-primary transition-colors">
+            {isZh ? asset.label : asset.labelEn}
+          </h3>
+          <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+            {isZh ? asset.description : asset.descriptionEn}
+          </p>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {asset.tags.map((tag) => (
+            <span key={tag} className="rounded-full border border-border/60 bg-background/50 px-2 py-0.5 text-[11px] text-muted-foreground">
+              {tag}
+            </span>
+          ))}
+        </div>
+      </Link>
+    )
   }
 
   return (
@@ -186,6 +227,20 @@ export function ResourcesPage() {
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               {t.resources.description}
             </p>
+          </div>
+        </section>
+
+        {/* NEC Official Assets */}
+        <section className="container -mt-8 pb-8 relative z-10">
+          <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-foreground">{t.resources.officialTitle}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">{t.resources.officialDescription}</p>
+            </div>
+            <Badge variant="outline" className="w-fit text-xs">NEC • OFFICIAL</Badge>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {officialAssets.map(renderAssetCard)}
           </div>
         </section>
 
@@ -283,8 +338,8 @@ export function ResourcesPage() {
                         <div className="flex-1 min-w-0">
                           <div className="font-medium text-sm truncate">{resource.author}</div>
                           <div className="flex items-center gap-1 mt-1">
-                            {renderStars(resource.rating)}
-                            <span className="text-muted-foreground text-xs ml-1">({resource.rating})</span>
+                            <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                            <span className="text-muted-foreground text-xs ml-1">{resource.rating}</span>
                           </div>
                         </div>
                         
@@ -300,19 +355,7 @@ export function ResourcesPage() {
                             }}
                           >
                             <ExternalLink className="h-3 w-3 mr-1" />
-                            查看
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant="ghost" 
-                            className="h-8 px-3 opacity-60 hover:opacity-100 text-xs"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              window.open(resource.downloadUrl || resource.url, '_blank')
-                            }}
-                          >
-                            <Download className="h-3 w-3 mr-1" />
-                            下载
+                            {t.resources.viewResource}
                           </Button>
                         </div>
                       </div>

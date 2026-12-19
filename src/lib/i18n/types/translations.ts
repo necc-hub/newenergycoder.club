@@ -552,6 +552,8 @@ export interface Translations {
   resources: {
     title: string;
     description: string;
+    officialTitle: string;
+    officialDescription: string;
     filterTitle: string;
     expandFilters: string;
     collapseFilters: string;
