@@ -62,6 +62,9 @@ export function Footer() {
             <li><Link to="/" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.home}</Link></li>
             <li><Link to="/team" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.team}</Link></li>
             <li><Link to="/sponsors" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.sponsors}</Link></li>
+            <li><Link to="/alumni" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.alumni}</Link></li>
+            <li><Link to="/timeline" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.timeline}</Link></li>
+            <li><Link to="/engineering" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.engineering}</Link></li>
             <li><Link to="/projects" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.projects}</Link></li>
             <li><Link to="/events" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.events}</Link></li>
             <li><Link to="/gallery" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.gallery}</Link></li>
