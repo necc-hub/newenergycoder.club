@@ -33,6 +33,7 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import PerformanceMonitor from "@/components/PerformanceMonitor";
 import RoutePreloader from "@/components/RoutePreloader";
+import ChristmasAmbience from "@/components/seasonal/ChristmasAmbience";
 import { initFontOptimization } from "@/utils/fontOptimization";
 import './styles/LinkDetection.css'
 
@@ -55,6 +56,7 @@ function App() {
             <RoutePreloader />
             {/* AI 助手悬浮入口已按品牌规范 v1.0 下线（角落悬浮按钮不符合入口规范）。
                 恢复方式：重新挂载 @/components/AssistantWidget，或改用可自绘样式的 Dify provider。 */}
+            <ChristmasAmbience />
           <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div></div>}>
           <Routes>
             <Route path="/" element={<HomePage />} />

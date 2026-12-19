@@ -287,3 +287,25 @@
     image-rendering: pixelated;
   }
 }
+/* ===================== 圣诞季氛围（12/1 – 1/6） ===================== */
+/* 顶部彩灯：红/金/绿/青四色灯泡，闪烁由 keyframes 驱动，颜色由内联 style 指定 */
+.xmas-bulb {
+  width: 6px;
+  height: 6px;
+  margin-top: 1px;
+  border-radius: 9999px;
+  box-shadow: 0 0 6px 1px currentColor;
+  animation: xmas-bulb-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes xmas-bulb-glow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb {
+    animation: none;
+    opacity: 0.8;
+  }
+}
