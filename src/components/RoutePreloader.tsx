@@ -5,8 +5,11 @@ import { useLocation } from 'react-router-dom';
 const ROUTE_PRELOAD_MAP: Record<string, string[]> = {
   '/': ['/projects', '/contact', '/team'], // 首页预加载常用页面
   '/projects': ['/contact', '/team'], // 项目页预加载相关页面
-  '/team': ['/contact', '/join'], // 团队页预加载联系方式
-  '/contact': ['/join', '/projects'] // 联系页预加载相关页面
+  '/team': ['/contact', '/join', '/alumni', '/timeline', '/engineering'], // 团队页预加载相关页面
+  '/contact': ['/join', '/projects'], // 联系页预加载相关页面
+  '/alumni': ['/team', '/engineering'], // 校友墙预加载团队与工程落地
+  '/timeline': ['/projects', '/engineering'], // 时间线预加载项目与工程落地
+  '/engineering': ['/join', '/sponsors'] // 工程落地预加载加入与赞助
 };
 
 // 预加载资源类型
@@ -76,6 +79,15 @@ const preloadRoute = async (path: string) => {
         break;
       case '/resources':
         await import('@/pages/ResourcesPage');
+        break;
+      case '/alumni':
+        await import('@/pages/AlumniPage');
+        break;
+      case '/timeline':
+        await import('@/pages/TimelinePage');
+        break;
+      case '/engineering':
+        await import('@/pages/EngineeringPage');
         break;
       case '/dashboard':
         await import('@/pages/DashboardPage');
