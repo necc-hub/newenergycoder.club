@@ -1,6 +1,7 @@
 import { maintainers, sigMaintainers, earlyFounders, developers, designers, contributors } from '../constants/team';
 import { Translations } from '../types/translations';
 import { learningTranslations } from '../constants/learning';
+import { enSponsorCasesTranslations } from '../constants/sponsorCasesEn';
 
 export const enTranslations: Translations = {
   join: {
@@ -323,8 +324,67 @@ export const enTranslations: Translations = {
           { item: 'Soldering tool kits' },
           { item: 'Repair workbenches' }
         ]
+      },
+      {
+        role: 'Connector Partner · Signed Agreement',
+        bio: 'High-current connector and wiring brand. The November 2024 agreement covered RMB 600 of free connectors; two 2026 requirement rounds ordered 971 pieces for RMB 994.28 at guide price, with fitted photos and a ten-item copy sheet delivered.',
+        tags: ['Connectors', 'Signed Agreement', 'Fitted Photos'],
+        supports: [
+          { item: 'RMB 600 free connector support', quantity: 'Nov 2024 agreement' },
+          { item: 'Two guide-price procurement rounds', quantity: '971 pcs / RMB 994.28' },
+          { item: 'XT30 / MR30 fitting photos and copy sheet' }
+        ]
+      },
+      {
+        role: 'PCB Prototyping Partner · In-kind with Invoice',
+        bio: 'A subsidiary open-hardware community of JLC providing EDA tools, PCB prototyping and component supply. NEC control and driver boards were fabricated and assembled through it, with hardware files published open-source.',
+        tags: ['PCB Prototyping', 'Open Hardware', 'Invoice on File'],
+        supports: [
+          { item: 'Control and driver board prototyping' },
+          { item: 'Education-priced fabrication', quantity: 'RMB 840.88 invoice, Jun 2026' },
+          { item: 'Open hardware project showcase' }
+        ]
+      },
+      {
+        role: 'Technical Community Partner',
+        bio: 'Embedded and domestic SoC community. A NearLink development car arrived in April 2025 through the openEuler community fabrication budget; a NearLink working group was formed and controller joint debugging completed.',
+        tags: ['NearLink Dev Board', 'Tech Community', 'In-kind'],
+        supports: [
+          { item: 'NearLink development car' },
+          { item: 'Development docs and community Q&A' },
+          { item: 'Controller joint debugging' }
+        ]
+      },
+      {
+        role: 'Equipment Partner',
+        bio: 'Display brand used for visual debugging, event showcase and team presentations. Specific support items and laboratory use still need confirmation.',
+        tags: ['Displays', 'Debugging & Showcase', 'Public Partner Listing'],
+        supports: [
+          { item: 'Displays for debugging and showcase' },
+          { item: 'Colour and display calibration advice' }
+        ]
+      },
+      {
+        role: 'Application Stage · Not Counted as Confirmed Support',
+        bio: 'An application was submitted under the 2026 team sponsorship guide for motor education pricing and competition-desk coordination. No decision has been recorded; listed only for tracking, not as received support.',
+        tags: ['Application Stage', 'Motors', 'Education Pricing'],
+        supports: [
+          { item: '2026 sponsorship application submitted' },
+          { item: 'Motor education discount enquiry' }
+        ]
+      },
+      {
+        role: 'Contact Stage · Not Counted as Confirmed Support',
+        bio: 'Marketing desk contacted with proposals for robot, jersey, banner placement and a technical write-up; one brand note was published. The team separately bought one 8010 joint motor; no product support was confirmed.',
+        tags: ['Contact Stage', 'Joint Motors', 'Brand Note'],
+        supports: [
+          { item: 'Xiaohongshu brand note', quantity: 'Published' },
+          { item: 'Education pricing / sample discussion' },
+          { item: 'Jersey and banner placement proposal' }
+        ]
       }
     ],
+    sponsorCases: enSponsorCasesTranslations,
     sponsorSection: {
       title: 'Partners & Sponsors',
       subtitle: 'Thanks to these organizations for technical support and resource sponsorship',
@@ -644,6 +704,8 @@ export const enTranslations: Translations = {
   resources: {
     title: 'Learning Resources',
     description: 'Access curated resources for sustainable technology development',
+    officialTitle: 'Key NEC Assets',
+    officialDescription: 'Projects, docs, team and media channels — direct access to NEC official entries.',
     filterTitle: 'Filter Resources',
     expandFilters: 'Expand Filters',
     collapseFilters: 'Collapse Filters',

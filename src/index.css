@@ -24,6 +24,9 @@
  * =====================================
  */
 
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/700.css";
 @import "./styles/markdown.css";
 @import "./styles/filter-animations.css";
 @import "tailwindcss";
@@ -46,6 +49,18 @@
     --nec-text-secondary: #94A3B8;
     --nec-text-muted: #5A6472;
 
+    /* 品牌规范 v1.0 共享 Token（审计命名，与规范文档一一对应） */
+    --nec-bg-canvas: var(--nec-bg-void);
+    --nec-bg-surface: var(--nec-bg-ink);
+    --nec-accent: var(--nec-cyan);
+    --nec-accent-hover: var(--nec-cyan-hover);
+    --nec-accent-fg: var(--nec-bg-void);
+    /* 四部门 Tool-Finder 功能色标：仅用于 3px 左侧色条或微徽章，禁止大面积背景 */
+    --nec-dept-mech: #F5C518;
+    --nec-dept-elec: #1FA9E8;
+    --nec-dept-vision: #00CFA0;
+    --nec-dept-ops: #FF5E1A;
+
     /* 浅色工作端：雾灰蓝纸面 + NEC 蓝主色 + 破晓青交互 */
     --background: 220 33% 97%;
     --foreground: 231 61% 7%;
@@ -53,33 +68,35 @@
     --card-foreground: 231 61% 7%;
     --popover: 0 0% 100%;
     --popover-foreground: 231 61% 7%;
-    --primary: 231 72% 36%;
+    /* NEC 蓝 #1A2FA0 的精确 HSL */
+    --primary: 230.6 72% 36.5%;
     --primary-foreground: 0 0% 100%;
     --secondary: 220 33% 94%;
     --secondary-foreground: 232 60% 16%;
     --muted: 220 33% 94%;
     --muted-foreground: 215 12% 40%;
-    --accent: 199 81% 52%;
+    --accent: 198.8 81.4% 51.6%;
     --accent-foreground: 232 65% 10%;
     --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
     --border: 220 24% 89%;
     --input: 220 24% 89%;
-    --ring: 199 81% 52%;
-    --chart-1: 231 72% 36%;
-    --chart-2: 199 81% 52%;
+    --ring: 198.8 81.4% 51.6%;
+    --chart-1: 230.6 72% 36.5%;
+    --chart-2: 198.8 81.4% 51.6%;
     --chart-3: 232 65% 12%;
     --chart-4: 199 70% 70%;
     --chart-5: 231 45% 55%;
-    --radius: 0.75rem;
+    /* 品牌规范 v1.0：全局基础圆角压至 2px（rounded-md/sm 依 calc 收敛为 0） */
+    --radius: 2px;
     --sidebar-background: 220 33% 97%;
     --sidebar-foreground: 231 61% 7%;
-    --sidebar-primary: 231 72% 36%;
+    --sidebar-primary: 230.6 72% 36.5%;
     --sidebar-primary-foreground: 0 0% 100%;
     --sidebar-accent: 220 33% 94%;
     --sidebar-accent-foreground: 232 60% 16%;
     --sidebar-border: 220 24% 89%;
-    --sidebar-ring: 199 81% 52%;
+    --sidebar-ring: 198.8 81.4% 51.6%;
   }
   .dark {
     /* 暗色展示端：墨青底 + 藏青表面 + 破晓青锋芒 */
@@ -89,32 +106,32 @@
     --card-foreground: 210 40% 98%;
     --popover: 232 65% 12%;
     --popover-foreground: 210 40% 98%;
-    --primary: 199 81% 52%;
+    --primary: 198.8 81.4% 51.6%;
     --primary-foreground: 232 65% 8%;
     --secondary: 234 53% 22%;
     --secondary-foreground: 210 40% 98%;
     --muted: 232 65% 12%;
     --muted-foreground: 215 20% 65%;
-    --accent: 199 81% 52%;
+    --accent: 198.8 81.4% 51.6%;
     --accent-foreground: 232 65% 8%;
     --destructive: 0 62.8% 40%;
     --destructive-foreground: 0 0% 98%;
-    --border: 231 52% 24%;
-    --input: 231 52% 24%;
-    --ring: 199 81% 52%;
-    --chart-1: 199 81% 52%;
-    --chart-2: 231 72% 36%;
+    --border: 230.6 51.6% 24.3%;
+    --input: 230.6 51.6% 24.3%;
+    --ring: 198.8 81.4% 51.6%;
+    --chart-1: 198.8 81.4% 51.6%;
+    --chart-2: 230.6 72% 36.5%;
     --chart-3: 199 70% 70%;
     --chart-4: 234 53% 40%;
     --chart-5: 215 20% 65%;
     --sidebar-background: 232 65% 12%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 199 81% 52%;
+    --sidebar-primary: 198.8 81.4% 51.6%;
     --sidebar-primary-foreground: 232 65% 8%;
     --sidebar-accent: 234 53% 22%;
     --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 231 52% 24%;
-    --sidebar-ring: 199 81% 52%;
+    --sidebar-border: 230.6 51.6% 24.3%;
+    --sidebar-ring: 198.8 81.4% 51.6%;
   }
 }
 @layer base {
@@ -268,5 +285,27 @@
   .avatar-bilevel {
     filter: grayscale(100%) contrast(6) brightness(1.1);
     image-rendering: pixelated;
+  }
+}
+/* ===================== 圣诞季氛围（12/1 – 1/6） ===================== */
+/* 顶部彩灯：红/金/绿/青四色灯泡，闪烁由 keyframes 驱动，颜色由内联 style 指定 */
+.xmas-bulb {
+  width: 6px;
+  height: 6px;
+  margin-top: 1px;
+  border-radius: 9999px;
+  box-shadow: 0 0 6px 1px currentColor;
+  animation: xmas-bulb-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes xmas-bulb-glow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-bulb {
+    animation: none;
+    opacity: 0.8;
   }
 }

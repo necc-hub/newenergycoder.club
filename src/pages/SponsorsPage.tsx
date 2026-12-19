@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Mail, Phone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { CHANNELS, CLIPS, PLATFORM_LABELS, PRESS_ITEMS } from '@/data/mediaCoverage'
+import { SPONSOR_CASES } from '@/data/sponsorCases'
 import { useTranslation } from '@/contexts/LanguageContext'
 import { sponsorMetas } from '@/lib/i18n/constants/team'
 import HeroPhoto from '@/image/横向项目合照.jpg?url'
@@ -71,11 +72,11 @@ export function SponsorsPage() {
     [sponsors],
   )
 
-  // 团队页的赞助商链接会带 #<id> 跳转过来，需要定位到对应案例
+  // 团队页的赞助商链接可能带 #<id> 跳转过来，需要定位到对应案例
   useEffect(() => {
     if (!location.hash) return
     const id = decodeURIComponent(location.hash.slice(1))
-    if (!sponsorMetas.some((meta) => meta.id === id)) return
+    if (!sponsorMetas.some((meta) => meta.id === id) && !SPONSOR_CASES.some((item) => item.id === id)) return
 
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [location.hash])
@@ -290,10 +291,112 @@ export function SponsorsPage() {
         </figure>
       </section>
 
+      {/* 本地案例收集 */}
+      <section className="container py-16">
+        <div className="mb-12 flex flex-col gap-4 pb-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <SectionLabel index="03" tag="LOCAL CASES" title={t.team.sponsorCases.title} />
+            <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+              {t.team.sponsorCases.title}
+            </h2>
+            <p className="mt-3 max-w-3xl text-sm leading-relaxed text-nec-body">
+              {t.team.sponsorCases.description}
+            </p>
+          </div>
+          <p className="font-mono text-xs tracking-[0.14em] text-nec-sub">
+            {t.team.sponsorCases.countLabel.replace('{count}', String(SPONSOR_CASES.length))}
+          </p>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {SPONSOR_CASES.map((item, index) => {
+            const translation = t.team.sponsorCases.items[index]
+            return (
+              <article
+                key={item.id}
+                id={item.id}
+                className="flex scroll-mt-24 flex-col border border-nec-line bg-nec-ink/60 p-6 transition-colors hover:border-nec-cyan/60"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex h-14 w-24 items-center justify-center rounded-[2px] border border-nec-line bg-white p-2">
+                    <img
+                      src={item.logo}
+                      alt={`${translation?.name ?? item.name} logo`}
+                      className="max-h-10 w-full object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+                  <span className="font-mono text-xs tabular-nums text-nec-cyan">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                </div>
+
+                <h3 className="mt-5 text-xl font-bold tracking-tight">
+                  {translation?.name ?? item.name}
+                </h3>
+                <p className="mt-2 text-sm font-semibold text-nec-cyan">
+                  {translation?.tier ?? item.tier}
+                </p>
+                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-nec-mute">
+                  {t.team.sponsorCases.categories[item.category]}
+                </p>
+
+                <p className="mt-5 text-sm leading-relaxed text-nec-body">
+                  {translation?.intro ?? item.intro}
+                </p>
+
+                <h4 className="mt-6 font-mono text-[11px] uppercase tracking-[0.22em] text-nec-sub">
+                  {t.team.sponsorCases.supportLabel}
+                </h4>
+                <ul className="mt-3 space-y-2">
+                  {(translation?.support ?? item.support).map((line) => (
+                    <li key={line} className="flex gap-2 text-sm leading-relaxed text-nec-body">
+                      <span aria-hidden className="mt-2 h-px w-4 shrink-0 bg-nec-cyan" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <h4 className="mt-6 font-mono text-[11px] uppercase tracking-[0.22em] text-nec-sub">
+                  {t.team.sponsorCases.landingLabel}
+                </h4>
+                <p className="mt-3 text-sm leading-relaxed text-nec-sub">
+                  {translation?.landing ?? item.landing}
+                </p>
+
+                <div className="mt-auto flex flex-wrap gap-x-4 gap-y-2 pt-6">
+                  <a
+                    href={item.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-sm text-nec-cyan transition-colors hover:text-nec-cyan-hover"
+                  >
+                    {t.team.sponsorCases.viewWebsite}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                  {(translation?.links ?? []).map((link, linkIndex) => (
+                    <a
+                      key={`${item.id}-${linkIndex}`}
+                      href={item.links?.[linkIndex]?.url ?? item.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-sm text-nec-sub transition-colors hover:text-nec-cyan-hover"
+                    >
+                      {link.label}
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  ))}
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      </section>
+
       {/* 媒体报道与视频 */}
       <section className="container py-16">
         <div className="mb-10">
-          <SectionLabel index="03" tag="ARCHIVE" />
+          <SectionLabel index="04" tag="ARCHIVE" />
           <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">媒体报道与视频</h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-nec-body">
             赞助与支持带来的成果，也会出现在赛场、报道和公开视频里。这一节保留外部出处，方便赞助方核对。
@@ -377,7 +480,7 @@ export function SponsorsPage() {
       {/* 合作方式 */}
       <section className="border-y border-nec-line bg-nec-ink">
         <div className="container py-16">
-          <SectionLabel index="04" tag="HOW" />
+          <SectionLabel index="05" tag="HOW" />
           <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">合作方式</h2>
           <p className="mt-3 max-w-2xl text-nec-sub">
             从一次沟通到长期合作，流程尽量简单，权益写清楚。
@@ -416,7 +519,7 @@ export function SponsorsPage() {
       {/* 结尾 CTA */}
       <section className="container py-20">
         <div className="border border-nec-line bg-nec-navy p-8 sm:p-12">
-          <p className="font-mono text-xs tracking-[0.22em] text-nec-cyan">05 // CONTACT</p>
+          <p className="font-mono text-xs tracking-[0.22em] text-nec-cyan">06 // CONTACT</p>
           <h2 className="mt-5 max-w-3xl text-3xl font-black leading-tight tracking-tight sm:text-4xl">
             如果您的企业或组织，愿意把资源投给一群还在上课的工程师
           </h2>

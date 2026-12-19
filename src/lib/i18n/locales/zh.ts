@@ -1,6 +1,7 @@
 import { maintainers, sigMaintainers, earlyFounders, developers, designers, contributors } from '../constants/team';
 import { Translations } from '../types/translations';
 import { learningTranslations } from '../constants/learning';
+import { zhSponsorCasesTranslations } from '../constants/sponsorCases';
 
 export const zhTranslations: Translations = {
   joinPage: {
@@ -295,9 +296,14 @@ export const zhTranslations: Translations = {
       contributorResponsibilities: '文档编写、测试反馈、社区支持'
     },
     teamPhotoDescription: '团队成员在项目开发过程中的珍贵合影，记录了我们共同努力和协作的美好时光。',
-    maintainers: [...maintainers, ...sigMaintainers, ...earlyFounders].map(member =>
+    // 仅包含现任维护者本人——SIG 维护者与早期发起者在各自分组独立展示，不重复计入
+    maintainers: maintainers.map(member =>
       member.id === 'darrenpig'
-        ? { ...member, role: '实验室创始人 & BSP 嵌软工程师' }
+        ? {
+            ...member,
+            role: '实验室创始人 & BSP 嵌软工程师',
+            bio: '专注于 AI 在能源优化中应用的可再生能源研究者，NEC 实验室发起人。',
+          }
         : member,
     ),
     sigMaintainers,
@@ -397,8 +403,67 @@ export const zhTranslations: Translations = {
           { item: '焊接工具套件' },
           { item: '维修工作台' }
         ]
+      },
+      {
+        role: '连接器合作伙伴 · 已签协议',
+        bio: '高电流连接器与线束品牌。2024 年 11 月协议提供 600 元免费连接器，2026 年两轮按指导价采购 971 件、994.28 元，装机照片与致谢文案已交付。',
+        tags: ['连接器', '已签协议', '装机实拍'],
+        supports: [
+          { item: '600 元免费连接器额度', quantity: '2024-11 协议' },
+          { item: '两轮指导价采购', quantity: '971 件 / 994.28 元' },
+          { item: 'XT30 / MR30 系列装机与文案' }
+        ]
+      },
+      {
+        role: 'PCB 打样合作伙伴 · 实物有据',
+        bio: '嘉立创旗下开源硬件社区提供 EDA、PCB 打样与元器件供应链，团队控制板与驱动板在此完成打样和装配，硬件文件开源。',
+        tags: ['PCB 打样', '开源硬件', '实物有据'],
+        supports: [
+          { item: '控制板与驱动板打样' },
+          { item: '教育价打样服务', quantity: '2026-06 发票 840.88 元' },
+          { item: '开源广场项目展示' }
+        ]
+      },
+      {
+        role: '技术社区伙伴',
+        bio: '嵌入式与国产 SoC 技术社区。2025 年星闪开发小车经 openEuler 社区打板经费落地，团队成立星闪工作小组并完成手柄联调。',
+        tags: ['星闪开发板', '技术社区', '实物有据'],
+        supports: [
+          { item: '星闪开发小车' },
+          { item: '开发资料与社区问答' },
+          { item: '手柄联合调试' }
+        ]
+      },
+      {
+        role: '设备支持伙伴',
+        bio: '显示设备品牌，用于视觉调试、赛场展示与团队宣讲的图像核对。具体支持物品和使用场景仍待双方补充说明。',
+        tags: ['显示设备', '调试展示', '官网公开合作方'],
+        supports: [
+          { item: '调试与展示用显示设备' },
+          { item: '色彩与显示效果调校建议' }
+        ]
+      },
+      {
+        role: '申请中 · 未计入已获赞助',
+        bio: '已按 2026 队赞助权益指南提交申请，咨询电机教育折扣与赛务对接，目前尚无结果；仅作合作跟踪，不计入已获赞助。',
+        tags: ['申请中', '电机', '教育折扣'],
+        supports: [
+          { item: '2026 赞助权益申请已提交' },
+          { item: '电机教育折扣咨询' }
+        ]
+      },
+      {
+        role: '接触中 · 未计入已获赞助',
+        bio: '已对接市场部提出本体、队服、展板露出与技术复盘方案，并发布一条品牌笔记；团队另自费购买 8010 关节电机，未确认产品支持。',
+        tags: ['接触中', '关节电机', '品牌笔记'],
+        supports: [
+          { item: '小红书品牌笔记', quantity: '已发布' },
+          { item: '教育价或样品支持洽谈' },
+          { item: '队服与展板露出方案' }
+        ]
       }
     ],
+    sponsorCases: zhSponsorCasesTranslations,
     sponsorSection: {
       title: '合作伙伴 & 赞助商',
       subtitle: '感谢以下组织为 NEC 社区提供的技术支持与资源赞助',
@@ -422,8 +487,8 @@ export const zhTranslations: Translations = {
       maintainers: '现任维护者',
       sigMaintainers: 'SIG 维护者',
       earlyFounders: '早期发起者',
-      developers: '开发设计',
-      designers: 'UI/UX',
+      developers: '开发者',
+      designers: '设计师',
       contributors: '贡献者'
     },
     statsLabels: {
@@ -638,6 +703,8 @@ export const zhTranslations: Translations = {
   resources: {
     title: '学习资源',
     description: '获取可持续技术开发的精选资源',
+    officialTitle: 'NEC 重要资产',
+    officialDescription: '项目、文档、团队与媒体矩阵——从资源中心直达 NEC 官方入口。',
     filterTitle: '筛选资源',
     expandFilters: '展开筛选',
     collapseFilters: '收起筛选',

@@ -3,7 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f172a" />
+    <meta name="theme-color" content="#070A1D" />
+    <script>
+      // 品牌规范 v1.0：对外官网默认暗黑工业模式。首帧前应用主题，避免浅色闪烁。
+      // 仅当用户明确保存过 light，或选择"跟随系统"且系统为浅色时才使用浅色。
+      (function () {
+        try {
+          var theme = localStorage.getItem('theme');
+          var useLight =
+            theme === 'light' ||
+            (theme === 'system' && !window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (!useLight) document.documentElement.classList.add('dark');
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
 
     <!-- 百度搜索资源平台站点验证 -->
     <meta name="baidu-site-verification" content="codeva-WgPfCBsWQi" />
