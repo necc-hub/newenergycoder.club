@@ -31,6 +31,10 @@ export function Header() {
     { label: t.nav.resources, href: '/resources' },
     // 活动页面导航项
     { label: t.nav.events, href: '/events' },
+    // 里程碑时间线导航项
+    { label: t.nav.timeline, href: '/timeline' },
+    // 工程落地导航项（赞助致谢 / 招新任务 / BOM 目录）
+    { label: t.nav.engineering, href: '/engineering' },
     // 照片墙页面导航项
     { label: t.nav.gallery, href: '/gallery' },
     // 联系我们页面导航项
@@ -41,7 +45,12 @@ export function Header() {
       className={cn(
         'sticky top-0 z-50 w-full border-b bg-background/90 text-foreground backdrop-blur-sm',
         // 赞助案例页是固定暗色编辑版，让顶栏跟随页面保持同一暗色体系
-        pathname.startsWith('/sponsors') && 'dark bg-background',
+        pathname.startsWith('/sponsors') ||
+        pathname.startsWith('/alumni') ||
+        pathname.startsWith('/timeline') ||
+        pathname.startsWith('/engineering')
+          ? 'dark bg-background'
+          : '',
       )}
     >
       <div className="container flex h-16 items-center gap-8">

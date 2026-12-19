@@ -14,6 +14,10 @@ export default {
 			}
 		},
 		extend: {
+			fontFamily: {
+				/* 品牌规范 v1.0：编号、时间戳、邮箱、路径、统计数字强制 JetBrains Mono */
+				mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+			},
 			borderRadius: {
 				lg: 'var(--radius)',
 				md: 'calc(var(--radius) - 2px)',

@@ -62,6 +62,9 @@ export function Footer() {
             <li><Link to="/" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.home}</Link></li>
             <li><Link to="/team" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.team}</Link></li>
             <li><Link to="/sponsors" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.sponsors}</Link></li>
+            <li><Link to="/alumni" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.alumni}</Link></li>
+            <li><Link to="/timeline" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.timeline}</Link></li>
+            <li><Link to="/engineering" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.engineering}</Link></li>
             <li><Link to="/projects" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.projects}</Link></li>
             <li><Link to="/events" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.events}</Link></li>
             <li><Link to="/gallery" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.gallery}</Link></li>
@@ -89,10 +92,10 @@ export function Footer() {
             </div>
             <div className="flex items-start gap-2">
               <Mail className="h-4 w-4 mt-0.5 shrink-0" />
-              <span>22230635@czu.cn</span>
+              <span className="font-mono tabular-nums">22230635@czu.cn</span>
             </div>
             <div className="flex items-start gap-2 mt-2">
-              <span>Tel: +86 158 96000818</span>
+              <span className="font-mono tabular-nums">Tel: +86 158 96000818</span>
             </div>
             <div className="flex items-start gap-2 mt-2">
               <img src={wechatImg} alt="WeChat" className="h-4 w-auto object-contain mt-0.5 shrink-0" />
@@ -106,7 +109,7 @@ export function Footer() {
       <div className="container mt-10 pt-6 border-t border-border">
         <div className="text-center text-sm text-muted-foreground">
           <p>© 2025 New Energy Coder Club. All rights reserved.</p>
-          <p>苏ICP备2025187096号-1X</p>
+          <p className="font-mono tabular-nums">苏ICP备2025187096号-1X</p>
         </div>
       </div>
     </footer>

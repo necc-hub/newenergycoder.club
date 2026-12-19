@@ -18,6 +18,9 @@ const MemberProfilePage = React.lazy(() => import("@/pages/MemberProfilePage").t
 const GalleryPage = React.lazy(() => import("@/pages/GalleryPage").then(module => ({ default: module.GalleryPage })));
 const InnovationShowcasePage = React.lazy(() => import("@/pages/InnovationShowcasePage").then(module => ({ default: module.InnovationShowcasePage })));
 const SponsorsPage = React.lazy(() => import("@/pages/SponsorsPage").then(module => ({ default: module.SponsorsPage })));
+const AlumniPage = React.lazy(() => import("@/pages/AlumniPage").then(module => ({ default: module.AlumniPage })));
+const TimelinePage = React.lazy(() => import("@/pages/TimelinePage").then(module => ({ default: module.TimelinePage })));
+const EngineeringPage = React.lazy(() => import("@/pages/EngineeringPage").then(module => ({ default: module.EngineeringPage })));
 const AdminDashboard = React.lazy(() => import("@/pages/AdminDashboard"));
 const MarkdownViewer = React.lazy(() => import("@/pages/MarkdownViewer").then(module => ({ default: module.MarkdownViewer })));
 const DocumentPage = React.lazy(() => import("@/components/DocumentPage").then(module => ({ default: module.DocumentPage })));
@@ -31,9 +34,9 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import AssistantWidget from "@/components/AssistantWidget";
 import PerformanceMonitor from "@/components/PerformanceMonitor";
 import RoutePreloader from "@/components/RoutePreloader";
+import ChristmasAmbience from "@/components/seasonal/ChristmasAmbience";
 import { initFontOptimization } from "@/utils/fontOptimization";
 import './styles/LinkDetection.css'
 
@@ -54,7 +57,9 @@ function App() {
           <TooltipProvider>
           <BrowserRouter>
             <RoutePreloader />
-            <AssistantWidget />
+            {/* AI 助手悬浮入口已按品牌规范 v1.0 下线（角落悬浮按钮不符合入口规范）。
+                恢复方式：重新挂载 @/components/AssistantWidget，或改用可自绘样式的 Dify provider。 */}
+            <ChristmasAmbience />
           <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div></div>}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -67,6 +72,9 @@ function App() {
             <Route path="/team/member/:memberId" element={<MemberProfilePage />} />
             <Route path="/team" element={<TeamPage />} />
             <Route path="/sponsors" element={<PageLayout><SponsorsPage /></PageLayout>} />
+            <Route path="/alumni" element={<PageLayout><AlumniPage /></PageLayout>} />
+            <Route path="/timeline" element={<PageLayout><TimelinePage /></PageLayout>} />
+            <Route path="/engineering" element={<PageLayout><EngineeringPage /></PageLayout>} />
             <Route path="/team/roster" element={<PageLayout><RecruitRosterPage /></PageLayout>} />
             <Route path="/gallery" element={<PageLayout><GalleryPage /></PageLayout>} />
             <Route path="/innovation" element={<PageLayout><InnovationShowcasePage /></PageLayout>} />

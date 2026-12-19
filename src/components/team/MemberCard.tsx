@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import type { TeamMember } from '@/lib/i18n/types/translations'
 import type { AspectRatio } from '@/types/ui'
 import { MemberContactLinks } from './MemberContactLinks'
+import { deriveDepartment } from '@/lib/team/departments'
 
 export type MemberCardVariant = 'featured' | 'compact'
 
@@ -34,6 +35,8 @@ function MemberAvatar({
   priority?: boolean
 }) {
   const [hasError, setHasError] = useState(false);
+  // 占位首字母 SVG（非真实照片）用 contain 展示，避免 object-cover 把竖版卡片里的文字切边
+  const isPlaceholderAvatar = member.image.includes('dicebear.com')
 
   return (
     <div className={cn('relative overflow-hidden bg-muted/40 dark:bg-muted/20', aspectRatio)}>
@@ -42,7 +45,10 @@ function MemberAvatar({
           src={member.image}
           alt={member.name}
           className={cn(
-            'w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500',
+            'w-full h-full object-center transition-transform duration-500',
+            isPlaceholderAvatar
+              ? 'object-contain p-[12%] group-hover:scale-105'
+              : 'object-cover group-hover:scale-105',
             member.avatarStyle === 'bilevel' && 'avatar-bilevel'
           )}
           fallbackSrc={`https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(member.name)}`}
@@ -87,13 +93,16 @@ export function MemberCard({
 }: MemberCardProps) {
   const isFeatured = variant === 'featured'
   const hasPublicContact = Boolean(member.gitee || member.github || member.bonjour || member.linkedin || member.email)
+  // 品牌规范 v1.0 四部门 Tool-Finder 色标：仅 3px 左侧色条，不做大面积背景
+  const department = deriveDepartment(member)
 
   // hover 动画由 index.css 中的 .team-card / .member-avatar-zoom 规则驱动，
   // 不再为每张卡挂 GSAP timeline + 监听器（页面上几十张卡时开销可观）
 
   return (
     <Card
-      className={cn(CARD_BASE_STYLES, onClick && 'cursor-pointer', className)}
+      className={cn(CARD_BASE_STYLES, department && 'border-l-[3px]', onClick && 'cursor-pointer', className)}
+      style={department ? { borderLeftColor: department.colorVar } : undefined}
       onClick={(e) => {
         const target = e.target as HTMLElement
         if (target.closest('a, button')) return
@@ -137,7 +146,7 @@ export function MemberCard({
 
       {isFeatured && (
         <CardContent className="px-4 pb-4 pt-0">
-          <p className="text-sm text-muted-foreground dark:text-gray-200 text-center mb-4 leading-relaxed drop-shadow-sm line-clamp-3">
+          <p className="text-sm text-muted-foreground dark:text-gray-200 text-center mb-4 leading-relaxed drop-shadow-sm">
             {member.bio}
           </p>
 
