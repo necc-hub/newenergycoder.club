@@ -175,6 +175,26 @@ export const earlyFounders: TeamMember[] = [
     image: 'https://cdn.newenergycoder.club/images/src/image/developers/闻志伟.jpg',
     tags: ['早期发起', '技术赞助', '项目支持', '社区建设', '人才培养']
   },
+  {
+    // 唯一身份：早期发起者，曾短暂合并到贡献者组，现按团队结构放回 Early Founders
+    id: 'zhang-wangwang',
+    name: '张旺旺',
+    role: '早期发起者 · 机器人运行时工程师',
+    bio: '负责项目的核心技术攻坚，保障电控系统的稳定运行。',
+    image: 'https://cdn.newenergycoder.club/images/src/image/maintainer/张旺旺.png',
+    tags: ['早期发起', '电控系统', '运行时', 'ROBOCON', '嵌入式', '系统稳定性'],
+    skills: [
+      { name: '电控系统', level: 93 },
+      { name: '运行时', level: 91 },
+      { name: '嵌入式', level: 87 },
+      { name: '系统稳定性', level: 92 }
+    ],
+    projects: [
+      { id: '3', name: '20241201人形机器人主线', role: '电控/运行时', url: '/whitepapers/NEC新能源开发者社区-机器人.pdf' },
+      { id: '4', name: '20241115飞控通讯', role: '飞控通讯开发', url: 'https://gitee.com/darrenpig/new_energy_coder_club/tree/master/projects/robotics/飞控通讯' }
+    ],
+    github: 'https://github.com/zhangwangwang'
+  },
 ];
 
 export const developers: TeamMember[] = [
@@ -247,8 +267,6 @@ export const designers: TeamMember[] = [
     image: 'https://cdn.newenergycoder.club/images/src/image/designer/ikkOoOo.jpg',
     tags: ['创意设计', '视觉表达', '设计创新', '艺术指导', '品牌设计', '视觉传达']
   },
-  { id: 'yin-shuyao', name: '印书瑶', role: '工业/产品设计师', bio: 'solidworks建模', image: 'https://cdn.newenergycoder.club/images/src/image/designers/印书瑶.jpg' },
-  { id: 'sun-wenyan', name: '孙雯艳', role: '工业/产品设计师', bio: '对机械方面了解较多，熟练sw建模参加过3d设计大赛和农业智能装备大赛，目前在准备机创赛，自学单片机', image: 'https://cdn.newenergycoder.club/images/src/image/designers/孙雯艳.jpg' },
   {
     id: 'zhang-yanhao',
     name: '张岩皓',
@@ -297,6 +315,8 @@ export const designers: TeamMember[] = [
     image: 'https://cdn.newenergycoder.club/images/src/image/designers/韦彩日.jpeg',
     tags: ['工业设计', '产品设计', '需求对接', '设计解决方案', '用户体验', '产品规划']
   },
+  { id: 'yin-shuyao', name: '印书瑶', role: '工业/产品设计师', bio: 'solidworks建模', image: 'https://cdn.newenergycoder.club/images/src/image/designers/印书瑶.jpg', tags: ['实习生'] },
+  { id: 'sun-wenyan', name: '孙雯艳', role: '工业/产品设计师', bio: '对机械方面了解较多，熟练sw建模参加过3d设计大赛和农业智能装备大赛，目前在准备机创赛，自学单片机', image: 'https://cdn.newenergycoder.club/images/src/image/designers/孙雯艳.jpg', tags: ['实习生'] },
 ];
 
 export const contributors: TeamMember[] = [
@@ -308,14 +328,6 @@ export const contributors: TeamMember[] = [
     image: 'https://api.dicebear.com/7.x/initials/svg?seed=%E5%A4%8F%E6%B1%AA%E7%A6%A7',
     tags: ['仓库维护', '嵌入式', 'ROBOCON', '基线工程'],
     gitee: 'https://gitee.com/xia-wangxi'
-  },
-  {
-    id: 'liu-xiaoyu',
-    name: '刘小榆',
-    role: '贡献者',
-    bio: 'AI agent skill 开源，基于 stm32 开发等',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/刘小榆.jpg',
-    tags: ['AI Agent', 'STM32', '嵌入式', '开源']
   },
   {
     id: 'cai-ruijie',
@@ -397,26 +409,6 @@ export const contributors: TeamMember[] = [
     github: 'https://github.com/sunrujie'
   },
   { id: 'yue-tianjun', name: '岳添俊', role: 'C 语言贡献者', bio: 'c语言', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/岳添俊.jpg' },
-  {
-    // 唯一身份：曾同时存在“现任维护者（机器人运行时工程师）”记录，经确认主职务为新能源运维工程师，已合并为单条
-    id: 'zhang-wangwang-contributor',
-    name: '张旺旺',
-    role: '新能源运维工程师',
-    bio: '负责核心项目的真机部署和运维工作，保障系统的稳定运行。',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributer/张旺旺.jpg',
-    tags: ['运维部署', 'Linux', '服务器管理', '监控告警', '故障排查', '系统优化', 'ROBOCON'],
-    skills: [
-      { name: '电控系统', level: 93 },
-      { name: '运行时', level: 91 },
-      { name: '嵌入式', level: 87 },
-      { name: '系统稳定性', level: 92 }
-    ],
-    projects: [
-      { id: '3', name: '20241201人形机器人主线', role: '电控/运行时', url: '/whitepapers/NEC新能源开发者社区-机器人.pdf' },
-      { id: '4', name: '20241115飞控通讯', role: '飞控通讯开发', url: 'https://gitee.com/darrenpig/new_energy_coder_club/tree/master/projects/robotics/飞控通讯' }
-    ],
-    github: 'https://github.com/zhangwangwang'
-  },
   {
     id: 'cui-zhengyang',
     name: '崔正阳',
@@ -536,8 +528,6 @@ export const contributors: TeamMember[] = [
     tags: ['数据分析', '数据处理', '统计分析', '数据可视化', '业务分析'],
     github: 'https://gitee.com/han-qiran'
   },
-  { id: 'gu-jiaxin', name: '顾佳欣', role: '贡献者', bio: '数据库与unity传导', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/顾佳欣.jpg' },
-  { id: 'wei-pengcheng', name: '魏鹏程', role: '研究生贡献者', bio: '正在参与rc赛事', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/魏鹏程.jpeg' },
   { id: 'huang-yuwen', name: '黄宇雯', role: '三维建模贡献者', bio: '运用三维建模软件进行机构设计、动画演示', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/黄宇雯.jpg' },
   {
     id: 'han-yitong',
@@ -603,6 +593,16 @@ export const contributors: TeamMember[] = [
     image: 'https://api.dicebear.com/7.x/initials/svg?seed=%E5%8F%B2%E6%AD%A3%E6%B8%85',
     tags: ['SolidWorks', '机器人竞赛', '贡献者', 'NEC社区']
   },
+  {
+    id: 'liu-xiaoyu',
+    name: '刘小榆',
+    role: '贡献者',
+    bio: 'AI agent skill 开源，基于 stm32 开发等',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/刘小榆.jpg',
+    tags: ['AI Agent', 'STM32', '嵌入式', '开源', '实习生']
+  },
+  { id: 'gu-jiaxin', name: '顾佳欣', role: '贡献者', bio: '数据库与unity传导', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/顾佳欣.jpg', tags: ['实习生'] },
+  { id: 'wei-pengcheng', name: '魏鹏程', role: '研究生贡献者', bio: '正在参与rc赛事', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/魏鹏程.jpeg', tags: ['实习生'] },
 ];
 
 // 赞助商元数据 —— 仅保留不可译字段。显示文案（role/bio/tags/supports）见 zh.ts / en.ts 中的 team.sponsors
