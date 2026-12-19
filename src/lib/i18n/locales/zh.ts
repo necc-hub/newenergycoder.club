@@ -1,6 +1,7 @@
 import { maintainers, sigMaintainers, earlyFounders, developers, designers, contributors } from '../constants/team';
 import { Translations } from '../types/translations';
 import { learningTranslations } from '../constants/learning';
+import { zhSponsorCasesTranslations } from '../constants/sponsorCases';
 
 export const zhTranslations: Translations = {
   joinPage: {
@@ -462,6 +463,7 @@ export const zhTranslations: Translations = {
         ]
       }
     ],
+    sponsorCases: zhSponsorCasesTranslations,
     sponsorSection: {
       title: '合作伙伴 & 赞助商',
       subtitle: '感谢以下组织为 NEC 社区提供的技术支持与资源赞助',
@@ -701,6 +703,8 @@ export const zhTranslations: Translations = {
   resources: {
     title: '学习资源',
     description: '获取可持续技术开发的精选资源',
+    officialTitle: 'NEC 重要资产',
+    officialDescription: '项目、文档、团队与媒体矩阵——从资源中心直达 NEC 官方入口。',
     filterTitle: '筛选资源',
     expandFilters: '展开筛选',
     collapseFilters: '收起筛选',

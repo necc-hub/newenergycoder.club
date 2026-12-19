@@ -1,6 +1,7 @@
 import { maintainers, sigMaintainers, earlyFounders, developers, designers, contributors } from '../constants/team';
 import { Translations } from '../types/translations';
 import { learningTranslations } from '../constants/learning';
+import { enSponsorCasesTranslations } from '../constants/sponsorCasesEn';
 
 export const enTranslations: Translations = {
   join: {
@@ -383,6 +384,7 @@ export const enTranslations: Translations = {
         ]
       }
     ],
+    sponsorCases: enSponsorCasesTranslations,
     sponsorSection: {
       title: 'Partners & Sponsors',
       subtitle: 'Thanks to these organizations for technical support and resource sponsorship',
@@ -702,6 +704,8 @@ export const enTranslations: Translations = {
   resources: {
     title: 'Learning Resources',
     description: 'Access curated resources for sustainable technology development',
+    officialTitle: 'Key NEC Assets',
+    officialDescription: 'Projects, docs, team and media channels — direct access to NEC official entries.',
     filterTitle: 'Filter Resources',
     expandFilters: 'Expand Filters',
     collapseFilters: 'Collapse Filters',

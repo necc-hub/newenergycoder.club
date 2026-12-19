@@ -83,7 +83,7 @@ export const sigMaintainers: TeamMember[] = [
     name: '毕卫亭',
     role: 'SIG 维护者 · 机械 SIG',
     bio: 'NEC 机械组成员，参与机械图纸评审与场地搭建。',
-    image: 'https://api.dicebear.com/7.x/initials/svg?seed=%E6%AF%95%E5%8D%AB%E4%BA%AD',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/毕卫亭.jpg',
     tags: ['机械 SIG', '机械设计', '图纸评审', '场地搭建']
   },
   {
@@ -327,7 +327,7 @@ export const contributors: TeamMember[] = [
     name: '夏汪禧',
     role: '仓库早期维护者',
     bio: '仓库早期维护者，2024-2025 期间深度参与基线工程与竞赛资料整理',
-    image: 'https://api.dicebear.com/7.x/initials/svg?seed=%E5%A4%8F%E6%B1%AA%E7%A6%A7',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/夏汪禧.jpeg',
     tags: ['仓库维护', '嵌入式', 'ROBOCON', '基线工程'],
     gitee: 'https://gitee.com/xia-wangxi'
   },
@@ -584,7 +584,7 @@ export const contributors: TeamMember[] = [
     name: '蒋骋娇',
     role: '机械组贡献者',
     bio: '绘图，采购，装配',
-    image: 'https://api.dicebear.com/7.x/initials/svg?seed=%E8%92%8B%E9%AA%8B%E5%A8%87',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/蒋骋娇.jpeg',
     tags: ['机械设计', '绘图', '采购选型', '装配', '气动']
   },
   {
@@ -592,7 +592,7 @@ export const contributors: TeamMember[] = [
     name: '史正清',
     role: '贡献者',
     bio: '大一，初步学习了solid work，对竞赛很有兴趣',
-    image: 'https://api.dicebear.com/7.x/initials/svg?seed=%E5%8F%B2%E6%AD%A3%E6%B8%85',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/史正清.jpeg',
     tags: ['SolidWorks', '机器人竞赛', '贡献者', 'NEC社区']
   },
   {
