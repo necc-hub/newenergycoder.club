@@ -295,9 +295,14 @@ export const zhTranslations: Translations = {
       contributorResponsibilities: '文档编写、测试反馈、社区支持'
     },
     teamPhotoDescription: '团队成员在项目开发过程中的珍贵合影，记录了我们共同努力和协作的美好时光。',
-    maintainers: [...maintainers, ...sigMaintainers, ...earlyFounders].map(member =>
+    // 仅包含现任维护者本人——SIG 维护者与早期发起者在各自分组独立展示，不重复计入
+    maintainers: maintainers.map(member =>
       member.id === 'darrenpig'
-        ? { ...member, role: '实验室创始人 & BSP 嵌软工程师' }
+        ? {
+            ...member,
+            role: '实验室创始人 & BSP 嵌软工程师',
+            bio: '专注于 AI 在能源优化中应用的可再生能源研究者，NEC 实验室发起人。',
+          }
         : member,
     ),
     sigMaintainers,
@@ -422,8 +427,8 @@ export const zhTranslations: Translations = {
       maintainers: '现任维护者',
       sigMaintainers: 'SIG 维护者',
       earlyFounders: '早期发起者',
-      developers: '开发设计',
-      designers: 'UI/UX',
+      developers: '开发者',
+      designers: '设计师',
       contributors: '贡献者'
     },
     statsLabels: {

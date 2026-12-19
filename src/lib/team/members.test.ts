@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { assertUniqueMemberIds, buildMemberDirectory, findMember, memberProfilePath } from './members'
-import { maintainers, developers, designers, contributors } from '@/lib/i18n/constants/team'
+import { maintainers, sigMaintainers, earlyFounders, developers, designers, contributors } from '@/lib/i18n/constants/team'
 import { translations } from '@/lib/i18n'
 import type { TeamMember } from '@/lib/i18n/types/translations'
 
@@ -24,28 +24,40 @@ describe('member identity', () => {
 
 describe('member constants', () => {
   it('has unique, valid ids across all groups', () => {
-    const all = [...maintainers, ...developers, ...designers, ...contributors]
+    const all = [...maintainers, ...sigMaintainers, ...earlyFounders, ...developers, ...designers, ...contributors]
     expect(all.length).toBeGreaterThanOrEqual(70)
     assertUniqueMemberIds(all)
     expect(new Set(all.map(m => m.id)).size).toBe(all.length)
   })
 
-  it('keeps the two 张旺旺 records as separate identities', () => {
-    const all = [...maintainers, ...developers, ...designers, ...contributors]
+  it('keeps a single merged identity for 张旺旺', () => {
+    const all = [...maintainers, ...sigMaintainers, ...earlyFounders, ...developers, ...designers, ...contributors]
     const zhangs = all.filter(m => m.name === '张旺旺')
-    expect(zhangs.map(m => m.id)).toEqual([
-      'zhang-wangwang-maintainer',
-      'zhang-wangwang-contributor',
-    ])
+    expect(zhangs.map(m => m.id)).toEqual(['zhang-wangwang-contributor'])
+    expect(zhangs[0].role).toBe('新能源运维工程师')
+  })
+
+  it('keeps 卢永杰 only in the vision SIG group', () => {
+    const all = [...maintainers, ...sigMaintainers, ...earlyFounders, ...developers, ...designers, ...contributors]
+    const lus = all.filter(m => m.name === '卢永杰')
+    expect(lus.map(m => m.id)).toEqual(['lu-yongjie'])
+    expect(sigMaintainers.some(m => m.id === 'lu-yongjie')).toBe(true)
+    expect(developers.some(m => m.id === 'lu-yongjie')).toBe(false)
   })
 })
 
 describe('localized member directory', () => {
   it('contains every unique member record built from constants', () => {
     const english = buildMemberDirectory(translations.en.team)
-    const expectedCount = [...maintainers, ...developers, ...designers, ...contributors].length
+    const expectedCount = [...maintainers, ...sigMaintainers, ...earlyFounders, ...developers, ...designers, ...contributors].length
     expect(english).toHaveLength(expectedCount)
     expect(new Set(english.map(m => m.id)).size).toBe(expectedCount)
+  })
+
+  it('resolves profile records for SIG maintainers and early founders', () => {
+    const chinese = buildMemberDirectory(translations.zh.team)
+    expect(findMember(chinese, 'bi-weiting')?.group).toBe('sigMaintainers')
+    expect(findMember(chinese, 'yin-tongchuang')?.group).toBe('earlyFounders')
   })
 
   it('keeps identity and projects stable when Chinese text changes', () => {
@@ -66,12 +78,9 @@ describe('localized member directory', () => {
     expect(member?.projects?.length).toBeGreaterThan(0)
   })
 
-  it('does not conflate same-name members', () => {
+  it('keeps exactly one record per person after deduplication', () => {
     const chinese = buildMemberDirectory(translations.zh.team)
-    const zhangs = chinese.filter(m => m.name === '张旺旺')
-    expect(zhangs.map(m => m.id).sort()).toEqual([
-      'zhang-wangwang-contributor',
-      'zhang-wangwang-maintainer',
-    ])
+    expect(chinese.filter(m => m.name === '张旺旺').map(m => m.id)).toEqual(['zhang-wangwang-contributor'])
+    expect(chinese.filter(m => m.name === '卢永杰').map(m => m.id)).toEqual(['lu-yongjie'])
   })
 })
