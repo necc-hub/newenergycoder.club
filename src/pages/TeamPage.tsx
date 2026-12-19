@@ -1100,6 +1100,27 @@ export function TeamPage() {
                   </div>
                 </div>
               )}
+              {/* Partner / 社区与技术伙伴 */}
+              {sponsorsByLevel.partner.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-semibold mb-4 text-center">
+                    <span className="inline-block px-4 py-1 rounded-full bg-gradient-to-r from-teal-500 to-cyan-500 text-white text-sm">
+                      {t.team.sponsorSection.levelNames.partner}
+                    </span>
+                  </h3>
+                  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                    {sponsorsByLevel.partner.map((sponsor, idx) => (
+                      <SponsorCard
+                        key={idx}
+                        sponsor={sponsor}
+                        levelName={t.team.sponsorSection.levelNames[sponsor.level]}
+                        supportLabel={t.team.sponsorSection.supportLabel}
+                        visitWebsiteLabel={t.team.sponsorSection.visitWebsite}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* 成为赞助商 CTA */}
