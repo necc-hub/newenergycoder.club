@@ -5,9 +5,10 @@ type Theme = 'dark' | 'light' | 'system'
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window !== 'undefined') {
-      return (localStorage.getItem('theme') as Theme) || 'system'
+      // 品牌规范 v1.0：对外官网默认暗黑工业模式，用户可在主题切换器里改浅色/跟随系统
+      return (localStorage.getItem('theme') as Theme) || 'dark'
     }
-    return 'system'
+    return 'dark'
   })
 
   useEffect(() => {
