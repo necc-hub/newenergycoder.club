@@ -179,6 +179,31 @@ export interface Translations {
       tags: string[];
       supports: Array<{ item: string; quantity?: string }>;
     }>;
+    /** 赞助案例页的本地收集案例与静态文案 */
+    sponsorCases: {
+      eyebrow: string;
+      title: string;
+      description: string;
+      countLabel: string;
+      supportLabel: string;
+      landingLabel: string;
+      linksLabel: string;
+      viewWebsite: string;
+      categories: {
+        funding: string;
+        technology: string;
+        platform: string;
+      };
+      /** 顺序与 SPONSOR_CASES 一一对应 */
+      items: Array<{
+        name: string;
+        tier: string;
+        intro: string;
+        support: string[];
+        landing: string;
+        links: Array<{ label: string }>;
+      }>;
+    };
     /** 赞助商区块的 UI 文案 */
     sponsorSection: {
       title: string;

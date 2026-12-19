@@ -1,6 +1,7 @@
 import { maintainers, sigMaintainers, earlyFounders, developers, designers, contributors } from '../constants/team';
 import { Translations } from '../types/translations';
 import { learningTranslations } from '../constants/learning';
+import { zhSponsorCasesTranslations } from '../constants/sponsorCases';
 
 export const zhTranslations: Translations = {
   joinPage: {
@@ -462,6 +463,7 @@ export const zhTranslations: Translations = {
         ]
       }
     ],
+    sponsorCases: zhSponsorCasesTranslations,
     sponsorSection: {
       title: '合作伙伴 & 赞助商',
       subtitle: '感谢以下组织为 NEC 社区提供的技术支持与资源赞助',

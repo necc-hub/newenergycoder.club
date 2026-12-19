@@ -1,0 +1,114 @@
+import { SPONSOR_CASES, type SponsorCategory } from '../../../data/sponsorCases';
+
+const EN_CATEGORY_LABELS: Record<SponsorCategory, string> = {
+  funding: 'Funding',
+  technology: 'Technology & Materials',
+  platform: 'Compute & Platforms',
+};
+
+const EN_CASE_TRANSLATIONS: Array<{
+  name: string;
+  tier: string;
+  intro: string;
+  support: string[];
+  landing: string;
+  links: Array<{ label: string }>;
+}> = SPONSOR_CASES.map((item, index) => ({
+  name: [
+    'OSPP (Summer of Open Source)',
+    'OSHWHUB (LCSC Open Source Hardware)',
+    'GPUfree Compute',
+    'MyActuator',
+    'AMASS',
+    'Ebaina Community',
+    'BenQ',
+  ][index] ?? item.name,
+  tier: [
+    'Gold Sponsor · ¥12,000',
+    'Silver Sponsor · ¥8,000',
+    'Compute Partner',
+    'Technology & Materials Support',
+    'Technology & Materials Support',
+    'Platform & Community Support',
+    'Equipment Support',
+  ][index] ?? item.tier,
+  intro: [
+    'A joint open-source program by ISCAS, Huawei, and Nanjing Institute of Software Technology, offering real open-source project experience to university students.',
+    'An open-source hardware community under LCSC, providing EDA tools, PCB prototyping, component sourcing, and a platform for publishing and sharing hardware projects.',
+    'A GPU compute platform for universities and research teams, supporting model training and inference for student projects.',
+    'A robotics joint and actuator provider integrating brushless motors, drivers, and gearboxes for collaborative, quadruped, and mobile robots.',
+    'A high-current connector and wiring brand serving RC, robotics, and new-energy equipment applications.',
+    'An embedded and domestic SoC community with development-board documentation, tutorials, project notes, and technical support.',
+    'A display brand covering professional monitors, projectors, and interactive display solutions.',
+  ][index] ?? item.intro,
+  support: [
+    [
+      'Funding of ¥12,000 for student open-source projects and competition preparation',
+      'Open-source project channels and community mentor resources',
+      'Completion records that strengthen members’ engineering portfolios',
+    ],
+    [
+      'Funding of ¥8,000 for hardware prototyping iterations',
+      'PCB prototyping and component sourcing channels',
+      'Publishing and featured placement for open-source hardware projects',
+    ],
+    [
+      'Free GPU compute credits',
+      'Model training and inference environments',
+      'Compute support programs for student teams',
+    ],
+    [
+      'Robotics joint and actuator selection support',
+      'Motor and driver samples with debugging support',
+      'Control protocol integration and parameter tuning advice',
+    ],
+    [
+      'High-current connectors and plugs',
+      'Wiring harness and power distribution advice',
+      'Safe component selection for high-current circuits',
+    ],
+    [
+      'Embedded development boards and technical documentation',
+      'Community tutorials and technical Q&A resources',
+      'Domestic SoC solution discussion channels',
+    ],
+    [
+      'Display equipment for debugging and presentations',
+      'Color and display calibration advice',
+    ],
+  ][index] ?? item.support,
+  landing: [
+    'Members submitted project proposals to OSPP as students and completed development under mentor guidance. Funds were staged by project milestone into boards, prototypes, and integration materials.',
+    'Our circuit boards follow the LCSC ecosystem from design to prototyping: schematics and PCBs are built in EasyEDA, validated as samples, then reusable board documentation is published to OSHWHUB.',
+    'When local compute is insufficient for visual recognition and algorithm tuning, GPUfree credits run model training and verification, compressing the path from data to deployable model into the competition schedule.',
+    'Robot joints impose hard constraints on size, torque, and response. During selection and integration, we worked with MyActuator to fold actuator parameters into mechanical and electrical design, shortening prototype iterations.',
+    'Robot chassis and main power rails require stable high-current connections. We adopted AMASS connectors in power distribution to reduce contact resistance and unplug failures, enabling fast maintenance before matches.',
+    'While selecting vision and host-computer solutions, we used Ebaina board documentation and field notes; community Q&A shortened driver adaptation and peripheral debugging.',
+    'Visual tuning, venue presentations, and team talks all need stable display output. BenQ displays were used for image review and on-site presentation, reducing color drift between devices.',
+  ][index] ?? item.landing,
+  links: item.links?.map((link, linkIndex) => ({
+    label: [
+      'OSPP website',
+      'OSHWHUB',
+      'GPUfree website',
+      'MyActuator website',
+      'AMASS website',
+      'Ebaina Community',
+      'BenQ website',
+    ][linkIndex] ?? link.label,
+  })) ?? [],
+}));
+
+export const enSponsorCasesTranslations = {
+  eyebrow: '03 // LOCAL CASES',
+  title: 'Locally Collected Cases',
+  description:
+    'Sponsorship cases compiled from local cooperation records: support delivered, how it was used, and external references—kept for partner verification and for the next team to pick up.',
+  countLabel: '{count} partners · team-page logos link to these cases',
+  supportLabel: 'Support provided',
+  landingLabel: 'How it was used',
+  linksLabel: 'Related links',
+  viewWebsite: 'Visit website',
+  categories: EN_CATEGORY_LABELS,
+  items: EN_CASE_TRANSLATIONS,
+};
