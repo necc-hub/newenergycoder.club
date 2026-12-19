@@ -30,11 +30,27 @@ describe('member constants', () => {
     expect(new Set(all.map(m => m.id)).size).toBe(all.length)
   })
 
-  it('keeps a single merged identity for 张旺旺', () => {
+  it('keeps a single merged identity for 张旺旺 in Early Founders', () => {
     const all = [...maintainers, ...sigMaintainers, ...earlyFounders, ...developers, ...designers, ...contributors]
     const zhangs = all.filter(m => m.name === '张旺旺')
-    expect(zhangs.map(m => m.id)).toEqual(['zhang-wangwang-contributor'])
-    expect(zhangs[0].role).toBe('新能源运维工程师')
+    expect(zhangs.map(m => m.id)).toEqual(['zhang-wangwang'])
+    expect(zhangs[0].role).toBe('早期发起者 · 机器人运行时工程师')
+    expect(earlyFounders.some(m => m.id === 'zhang-wangwang')).toBe(true)
+  })
+
+  it('places adjusted members at the end of their groups with intern tags', () => {
+    const tail = (group: TeamMember[], names: string[]) => {
+      const lastIndex = group.length - names.length
+      expect(group.slice(lastIndex).map(m => m.name)).toEqual(names)
+      for (const member of group.slice(lastIndex)) {
+        expect(member.tags).toContain('实习生')
+      }
+    }
+
+    expect(earlyFounders.at(-1)?.name).toBe('张旺旺')
+    expect(earlyFounders.at(-1)?.github).toBe('https://github.com/zhangwangwang')
+    tail(designers, ['印书瑶', '孙雯艳'])
+    tail(contributors, ['刘小榆', '顾佳欣', '魏鹏程'])
   })
 
   it('keeps 卢永杰 only in the vision SIG group', () => {
@@ -80,7 +96,7 @@ describe('localized member directory', () => {
 
   it('keeps exactly one record per person after deduplication', () => {
     const chinese = buildMemberDirectory(translations.zh.team)
-    expect(chinese.filter(m => m.name === '张旺旺').map(m => m.id)).toEqual(['zhang-wangwang-contributor'])
+    expect(chinese.filter(m => m.name === '张旺旺').map(m => m.id)).toEqual(['zhang-wangwang'])
     expect(chinese.filter(m => m.name === '卢永杰').map(m => m.id)).toEqual(['lu-yongjie'])
   })
 })
