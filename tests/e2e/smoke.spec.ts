@@ -17,12 +17,16 @@ for (const route of routes) {
     })
     page.on('requestfailed', (request) => {
       const url = request.url()
+      // @vercel/analytics 与 @vercel/speed-insights 注入的 /_vercel/* 脚本只在
+      // Vercel 运行时存在，本地 preview / CI 中必然 404（ERR_ABORTED），不属于故障
+      if (url.includes('/_vercel/')) return
       if (url.startsWith('http://127.0.0.1:4173') || url.includes('cdn.newenergycoder.club')) {
         requestErrors.push(`${request.method()} ${url}: ${request.failure()?.errorText}`)
       }
     })
     page.on('response', (res) => {
-      if (res.status() === 404) failedRequests.push(res.url())
+      // 同上：Vercel 注入脚本在非 Vercel 环境的 404 不计入
+      if (res.status() === 404 && !res.url().includes('/_vercel/')) failedRequests.push(res.url())
     })
 
     await page.goto(route)
@@ -92,8 +96,9 @@ test('light and dark themes apply distinct background colors', async ({ page }) 
   const lightBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor)
 
   expect(darkBg).not.toEqual(lightBg)
-  expect(darkBg).toBe('rgb(2, 8, 23)')
-  expect(lightBg).toBe('rgb(248, 250, 252)')
+  // 品牌规范 v1.0：暗黑端深墨青 #070A1D，浅色端雾灰蓝 hsl(220 33% 97%)
+  expect(darkBg).toBe('rgb(7, 10, 29)')
+  expect(lightBg).toBe('rgb(245, 247, 250)')
 })
 
 test('SPA navigation to team renders without a full reload error', async ({ page }) => {
