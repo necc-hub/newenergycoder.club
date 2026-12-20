@@ -23,6 +23,7 @@ const TeamPhoto6 = 'https://cdn.newenergycoder.club/images/src/image/合照4.jpg
 const RCBBLogo = 'https://cdn.newenergycoder.club/images/src/RCBB.png'
 import GifAnimation from '@/components/ui/GifAnimation'
 import SEO from '@/components/SEO'
+import '@/lib/gsapSetup'
 import { gsap } from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { SplitText } from 'gsap/SplitText'

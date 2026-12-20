@@ -3,6 +3,7 @@ import { ChevronRight, Code, Lightbulb, Zap, Bot, Settings } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Link } from 'react-router-dom'
 import { useTranslation } from '@/contexts/LanguageContext'
+import '@/lib/gsapSetup'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { SplitText } from 'gsap/SplitText'
@@ -566,8 +567,11 @@ export function HeroSection() {
               className="group flex items-center gap-4 rounded-2xl border border-primary/15 bg-card/50 px-5 py-3 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/10"
             >
               <img
-                src="/images/wechat-qr-new-member-square.jpg"
+                src="/images/wechat-qr-new-member-square-128.webp"
                 alt="WeChat QR code for new members"
+                width={64}
+                height={64}
+                decoding="async"
                 className="h-16 w-16 rounded-lg border border-muted object-cover transition-transform duration-300 group-hover:scale-105"
                 loading="lazy"
               />

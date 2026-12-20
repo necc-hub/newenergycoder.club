@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useLanguage, useTranslation } from '@/contexts/LanguageContext'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import '@/lib/gsapSetup'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import { Badge } from '@/components/ui/badge'

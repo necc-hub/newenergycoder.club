@@ -40,17 +40,11 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 import PerformanceMonitor from "@/components/PerformanceMonitor";
 import RoutePreloader from "@/components/RoutePreloader";
 import ChristmasAmbience from "@/components/seasonal/ChristmasAmbience";
-import { initFontOptimization } from "@/utils/fontOptimization";
 import './styles/LinkDetection.css'
 
 
 
 function App() {
-  // 初始化字体优化
-  React.useEffect(() => {
-    initFontOptimization();
-  }, []);
-
   return (
     <ErrorBoundary>
       <PerformanceMonitor />

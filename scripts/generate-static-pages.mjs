@@ -1,17 +1,17 @@
 /**
  * 静态 SEO 页面生成器
  *
- * 在 vite build 之后执行，为每个关键路由在 dist/<route>/index.html
- * 生成一份带完整中文内容 + JSON-LD 的静态 HTML。
+ * 在 vite build 之后执行：以 Vite 产出的 dist/index.html（SPA 壳）为模板，
+ * 为每个关键路由替换 title / description / keywords / canonical / og / JSON-LD，
+ * 并注入该路由专属的 <noscript> 正文，输出到 dist/<route>/index.html。
  *
  * 与 SPA 的关系：
- *   - 真实用户访问 /<route> 时，vercel.json 的 rewrite 会回退到 /index.html（SPA），
- *     所以这些静态文件不会被浏览器加载——它们只为爬虫服务。
- *   - 实际上更稳妥的做法是把静态 HTML 写到 dist/seo-pages/<route>/index.html，
- *     并在 vercel.json 加一条 rewrite 把爬虫 UA 路由过去。
- *     但出于简单性，这里直接写到 dist/<route>/index.html；由于 vercel.json 的
- *     catch-all rewrite 优先级低于实际存在的静态文件，Vercel 会优先返回静态文件。
- *     SPA 用户打开页面后，React 仍能正常 hydrate（因为 main.tsx 的脚本在 <body> 末尾）。
+ *   - Vercel 对实际存在的静态文件优先于 catch-all rewrite，因此 /<route> 直接返回
+ *     这份带正确 head 的 HTML；文件内仍带 <div id="root"> 与 module script，
+ *     真实用户拿到后 React 正常 hydrate，SPA 行为不变。
+ *   - 不执行 JS 的爬虫看到的是该路由专属的标题、描述与正文，而非首页内容。
+ *   - 不再生成 dist/seo/** 重复页（历史上这些页面 index,follow 且进了 sitemap，
+ *     与正式路由构成重复内容）。
  */
 
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
@@ -24,6 +24,10 @@ const distDir = resolve(__dirname, '../dist');
 const SITE_URL = 'https://www.newenergycoder.club';
 const SITE_NAME = '新能源编程俱乐部 NEC';
 const DEFAULT_OG_IMAGE = 'https://cdn.newenergycoder.club/images/public/og-image.svg';
+
+/** 转义注入 HTML 文本节点/属性用的特殊字符（页面元数据均为受控常量，仍防御一层） */
+const escapeHtml = (s) =>
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** 各路由的 SEO 元数据 + 静态内容（中文为主） */
 const PAGES = [
@@ -268,6 +272,40 @@ const PAGES = [
     `,
   },
   {
+    path: '/learning/electronics',
+    title: '电控学习路径',
+    description:
+      'NEC 电控学习路径：从电路基础、单片机最小系统到电机驱动、电源设计与机器人电控实战的完整成长路线。',
+    keywords: '电控学习,电路基础,电机驱动,STM32,机器人电控',
+    heading: '电控学习路径 - NEC',
+    body: `
+      <p>覆盖从电路基础到电机驱动、电源设计与机器人电控实战的完整学习路径。</p>
+      <h2>学习阶段</h2>
+      <ul>
+        <li><strong>入门</strong>：电路基础、万用表使用、焊接与面包板实验</li>
+        <li><strong>进阶</strong>：STM32 最小系统、PWM、ADC、通信接口</li>
+        <li><strong>高级</strong>：电机驱动、电源设计、传感器融合与闭环控制</li>
+        <li><strong>实战</strong>：ROBOCON 机器人电控系统开发</li>
+      </ul>
+    `,
+  },
+  {
+    path: '/learning/electronics/quiz',
+    title: '电控学习测验',
+    description: 'NEC 电控学习路径配套测验，帮助成员巩固电路基础、单片机与电机驱动知识。',
+    keywords: '电控测验,电路基础,单片机,电机驱动',
+    heading: '电控学习测验 - NEC',
+    body: '<p>电控学习路径的配套测验，检验电路基础、单片机与电机驱动知识掌握情况。</p>',
+  },
+  {
+    path: '/updates/electronics-learning',
+    title: '电控学习路径更新',
+    description: 'NEC 电控学习路径的发布记录与更新说明。',
+    keywords: 'NEC更新,电控学习,发布记录',
+    heading: '电控学习路径更新 - NEC',
+    body: '<p>电控学习路径的发布记录与更新说明，包含新增章节与勘误。</p>',
+  },
+  {
     path: '/learning/mechanical',
     title: '机械学习路径',
     description:
@@ -313,7 +351,7 @@ const PAGES = [
   },
 ];
 
-/** 通用 Organization + WebSite JSON-LD */
+/** 通用 Organization + WebPage JSON-LD */
 function baseJsonLd(page) {
   return [
     {
@@ -342,72 +380,79 @@ function baseJsonLd(page) {
   ];
 }
 
-/** 渲染单个静态 HTML 页面 */
-function renderPage(page) {
-  const fullTitle = page.path === '/' ? page.title : `${page.title} | ${SITE_NAME} - New Energy Coder Club`;
+/** 该路由专属 <noscript> 正文（爬虫/无 JS 环境可见） */
+function renderNoscript(page) {
+  return `<noscript>
+      <div style="max-width: 800px; margin: 40px auto; padding: 20px; font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; line-height: 1.8; color: #cbd5e1;">
+        <h1>${page.heading}</h1>
+        ${page.body}
+        <p style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #334155; color: #64748b; font-size: 14px;">
+          本区域为静态保底内容，完整交互体验请启用 JavaScript 访问。
+          LLM 站点说明：<a href="${SITE_URL}/llms.txt" style="color:#1FA9E8">/llms.txt</a> |
+          <a href="${SITE_URL}/llms-full.txt" style="color:#1FA9E8">/llms-full.txt</a>
+        </p>
+      </div>
+    </noscript>`;
+}
+
+/**
+ * 基于 Vite 产出的 SPA index.html 模板，生成某路由的静态 HTML：
+ * 替换 head 元数据与 JSON-LD，并把首页 <noscript> 换成该路由专属正文。
+ */
+function renderRoutePage(page, template) {
+  const fullTitle = `${page.title} | ${SITE_NAME} - New Energy Coder Club`;
+  const pageUrl = `${SITE_URL}${page.path}`;
   const jsonLd = JSON.stringify(baseJsonLd(page));
 
-  return `<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>${fullTitle}</title>
-  <meta name="description" content="${page.description}" />
-  <meta name="keywords" content="${page.keywords}" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
-  <link rel="canonical" href="${SITE_URL}${page.path}" />
-  <meta property="og:title" content="${fullTitle}" />
-  <meta property="og:description" content="${page.description}" />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="${SITE_URL}${page.path}" />
-  <meta property="og:image" content="${DEFAULT_OG_IMAGE}" />
-  <meta property="og:site_name" content="${SITE_NAME}" />
-  <meta property="og:locale" content="zh_CN" />
-  <script type="application/ld+json">${jsonLd}</script>
-  <style>
-    body { max-width: 800px; margin: 40px auto; padding: 20px; font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.8; color: #1e293b; }
-    h1 { font-size: 1.8em; border-bottom: 2px solid #3b82f6; padding-bottom: 12px; }
-    h2 { font-size: 1.3em; margin-top: 32px; color: #1e40af; }
-    a { color: #2563eb; text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    ul, ol { padding-left: 24px; }
-    li { margin: 6px 0; }
-    nav { background: #f1f5f9; padding: 16px 20px; border-radius: 8px; margin-bottom: 32px; }
-    nav a { margin-right: 16px; font-size: 14px; }
-    footer { margin-top: 48px; padding-top: 24px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 14px; }
-  </style>
-</head>
-<body>
-  <nav>
-    <strong>NEC 站点导航:</strong>
-    <a href="${SITE_URL}/">首页</a>
-    <a href="${SITE_URL}/projects">项目</a>
-    <a href="${SITE_URL}/events">活动</a>
-    <a href="${SITE_URL}/team">团队</a>
-    <a href="${SITE_URL}/innovation">创新</a>
-    <a href="${SITE_URL}/join">加入</a>
-    <a href="${SITE_URL}/resources">资源</a>
-    <a href="${SITE_URL}/contact">联系</a>
-  </nav>
-  <main>
-    <h1>${page.heading}</h1>
-    ${page.body}
-  </main>
-  <footer>
-    <p>© 2026 新能源编程俱乐部 (New Energy Coder Club)。本页面为 SEO 静态版本，完整交互体验请访问 <a href="${SITE_URL}${page.path}">${SITE_URL}${page.path}</a>。</p>
-    <p>LLM 站点说明：<a href="${SITE_URL}/llms.txt">/llms.txt</a> | <a href="${SITE_URL}/llms-full.txt">/llms-full.txt</a> | <a href="${SITE_URL}/ai-summary.txt">/ai-summary.txt</a></p>
-  </footer>
-</body>
-</html>`;
+  let html = template;
+
+  // <title>
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(fullTitle)}</title>`);
+
+  // description / keywords
+  html = html.replace(
+    /<meta name="description" content="[^"]*" \/>/,
+    `<meta name="description" content="${escapeHtml(page.description)}" />`
+  );
+  html = html.replace(
+    /<meta name="keywords" content="[^"]*" \/>/,
+    `<meta name="keywords" content="${escapeHtml(page.keywords)}" />`
+  );
+
+  // canonical
+  html = html.replace(
+    /<link rel="canonical" href="[^"]*" \/>/,
+    `<link rel="canonical" href="${pageUrl}" />`
+  );
+
+  // Open Graph
+  html = html.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escapeHtml(fullTitle)}" />`);
+  html = html.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${escapeHtml(page.description)}" />`);
+  html = html.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${pageUrl}" />`);
+
+  // Twitter
+  html = html.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${escapeHtml(fullTitle)}" />`);
+  html = html.replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`);
+
+  // JSON-LD：首页的 @graph（含 FAQPage）只保留在首页，子路由换成 Organization + WebPage
+  html = html.replace(
+    /<script type="application\/ld\+json">[\s\S]*?<\/script>/,
+    `<script type="application/ld+json">${jsonLd}</script>`
+  );
+
+  // noscript：换成该路由专属正文
+  html = html.replace(/<noscript>[\s\S]*?<\/noscript>/, renderNoscript(page));
+
+  return html;
 }
 
 async function main() {
-  console.log('[seo-pages] 开始生成静态 SEO 页面...');
+  console.log('[seo-pages] 开始按路由生成静态页面...');
 
-  // 先读取 SPA 的 index.html 作为参考，确保 dist 存在
+  const templatePath = join(distDir, 'index.html');
+  let template;
   try {
-    await readFile(join(distDir, 'index.html'));
+    template = await readFile(templatePath, 'utf8');
   } catch {
     console.error('[seo-pages] 错误：dist/index.html 不存在，请先运行 vite build');
     process.exit(1);
@@ -415,18 +460,17 @@ async function main() {
 
   let written = 0;
   for (const page of PAGES) {
-    const html = renderPage(page);
-    // 写入 dist/seo/<path>/index.html，避免覆盖 SPA 的 index.html
-    // 部署时通过 vercel.json 的 rewrite 把爬虫路由到这里
-    const targetPath = page.path === '/' ? '/index' : page.path;
-    const filePath = join(distDir, 'seo', targetPath, 'index.html');
+    // 首页保持 Vite 模板原样（head 与 JSON-LD @graph 已是最全版本）
+    if (page.path === '/') continue;
+    const html = renderRoutePage(page, template);
+    const filePath = join(distDir, page.path, 'index.html');
     await mkdir(dirname(filePath), { recursive: true });
     await writeFile(filePath, html, 'utf8');
     written++;
-    console.log(`[seo-pages] ✓ ${page.path} → dist/seo${targetPath}/index.html`);
+    console.log(`[seo-pages] ✓ ${page.path} → dist${page.path}/index.html`);
   }
 
-  console.log(`[seo-pages] 完成，共生成 ${written} 个静态页面`);
+  console.log(`[seo-pages] 完成，共生成 ${written} 个路由静态页面（SPA 可正常 hydrate）`);
 }
 
 main().catch((err) => {

@@ -33,7 +33,8 @@ export function LanguageProvider({ children }: LanguageProviderProps) {
 
   useEffect(() => {
     localStorage.setItem('language', language);
-    document.documentElement.lang = language;
+    // BCP 47 完整区域标记，读屏发音更准确（站内中文为简体）
+    document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
   }, [language]);
 
   const value: LanguageContextType = {

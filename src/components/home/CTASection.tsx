@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { ChevronRight } from 'lucide-react'
 import { useTranslation } from '@/contexts/LanguageContext'
+import '@/lib/gsapSetup'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 

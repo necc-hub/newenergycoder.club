@@ -28,6 +28,8 @@
     <meta name="bytedance-verification-code" content="RdSw0aS+szT+UKKpRsbi" />
     <link rel="icon" type="image/svg+xml" href="https://cdn.newenergycoder.club/images/public/og-image.svg" />
     <link rel="manifest" href="/manifest.json" />
+    <!-- 首屏关键字体：拉丁子集可变字体 ~48KB，预加载消除运行时注入造成的延迟 -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/inter-latin-var.woff2" crossorigin="anonymous" />
 
     <!-- 基础元数据（中英双语，利于国内 AI 检索） -->
     <title>新能源编程俱乐部 NEC - 机器人×新能源开源社区 | New Energy Coder Club</title>
@@ -95,15 +97,7 @@
           "alternateName": "New Energy Coder Club",
           "description": "机器人×新能源开源社区",
           "publisher": { "@id": "https://www.newenergycoder.club/#organization" },
-          "inLanguage": "zh-CN",
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": {
-              "@type": "EntryPoint",
-              "urlTemplate": "https://www.newenergycoder.club/search?q={search_term_string}"
-            },
-            "query-input": "required name=search_term_string"
-          }
+          "inLanguage": "zh-CN"
         },
         {
           "@type": "FAQPage",

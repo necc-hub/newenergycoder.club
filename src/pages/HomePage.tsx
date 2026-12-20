@@ -1,5 +1,5 @@
 import { PageLayout } from '@/components/layout/PageLayout'
-import SEO, { orgAndWebsiteJsonLd } from '@/components/SEO'
+import SEO from '@/components/SEO'
 import { HeroSection } from '@/components/home/HeroSection'
 import { AboutSection } from '@/components/home/AboutSection'
 import { ManifestoSection } from '@/components/home/ManifestoSection'
@@ -25,10 +25,11 @@ function HomePage() {
       aspectRatio={selectedRatio}
       onAspectRatioChange={setSelectedRatio}
     >
+      {/* JSON-LD 不在此处重复输出：index.html 的静态 @graph 是唯一权威来源，
+          避免同 @id 的 Organization/WebSite 双份不一致 */}
       <SEO
         fullTitle="新能源编程俱乐部 | New Energy Coder Club - 连接新能源领域开发者"
         path="/"
-        jsonLd={orgAndWebsiteJsonLd()}
       />
       <HeroSection />
       <AboutSection />
