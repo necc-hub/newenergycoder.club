@@ -12,6 +12,9 @@ const EventsPage = React.lazy(() => import("@/pages/EventsPage").then(module => 
 const ResourcesPage = React.lazy(() => import("@/pages/ResourcesPage").then(module => ({ default: module.ResourcesPage })));
 const ContactPage = React.lazy(() => import("@/pages/ContactPage").then(module => ({ default: module.ContactPage })));
 const LearningDetailPage = React.lazy(() => import("@/pages/LearningDetailPage"));
+const ElectronicsBasicsPage = React.lazy(() => import("@/pages/ElectronicsBasicsPage"));
+const ElectronicsQuizPage = React.lazy(() => import("@/pages/ElectronicsQuizPage"));
+const UpdateLearningPage = React.lazy(() => import("@/pages/UpdateLearningPage"));
 const TeamPage = React.lazy(() => import("@/pages/TeamPage").then(module => ({ default: module.TeamPage })));
 const RecruitRosterPage = React.lazy(() => import("@/pages/RecruitRosterPage"));
 const MemberProfilePage = React.lazy(() => import("@/pages/MemberProfilePage").then(module => ({ default: module.MemberProfilePage })));
@@ -79,6 +82,9 @@ function App() {
             <Route path="/gallery" element={<PageLayout><GalleryPage /></PageLayout>} />
             <Route path="/innovation" element={<PageLayout><InnovationShowcasePage /></PageLayout>} />
             <Route path="/learning" element={<Navigate to="/learning/embedded" replace />} />
+            <Route path="/learning/electronics" element={<PageLayout><ElectronicsBasicsPage /></PageLayout>} />
+            <Route path="/learning/electronics/quiz" element={<PageLayout><ElectronicsQuizPage /></PageLayout>} />
+            <Route path="/updates/electronics-learning" element={<PageLayout><UpdateLearningPage /></PageLayout>} />
             <Route path="/learning/:slug" element={<PageLayout><LearningDetailPage /></PageLayout>} />
             
             {/* Document Routes */}

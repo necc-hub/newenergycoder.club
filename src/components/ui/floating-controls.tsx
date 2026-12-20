@@ -492,6 +492,7 @@ export function FloatingControls({
               "bg-background/80 backdrop-blur-sm border border-primary/20 hover:border-primary/40 hover:scale-110"
             )}
             size="icon"
+            aria-label={language === 'en' ? 'Back to top' : '回到顶部'}
           >
             <ArrowUp className="h-5 w-5 text-primary" />
           </Button>
@@ -507,6 +508,7 @@ export function FloatingControls({
                 size="sm"
                 onClick={handleToggleExpanded}
                 className="h-6 w-6 p-0"
+                aria-label="关闭控制面板"
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -629,6 +631,8 @@ export function FloatingControls({
             isExpanded && "bg-primary/10 border-primary/40"
           )}
           size="icon"
+          aria-label={isExpanded ? '收起显示设置' : '打开显示设置'}
+          aria-expanded={isExpanded}
         >
           <Settings className={cn(
             "h-6 w-6 text-primary transition-transform duration-300",

@@ -38,6 +38,7 @@ export interface Translations {
     joinClub: string;
     dashboard: string;
     innovation: string;
+    learning: string;
   };
 
   // Gallery Page
@@ -728,6 +729,9 @@ export interface Translations {
     resources: string;
     contact: string;
     learningMaterials: string;
+    electronicsBasics: string;
+    electronicsQuiz: string;
+    releaseNotes: string;
     joinClub: string;
     gettingStarted: string;
     techRoadmap: {

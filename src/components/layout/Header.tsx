@@ -29,6 +29,8 @@ export function Header() {
     { label: t.nav.projects, href: '/projects' },
     // 学习资源页面导航项
     { label: t.nav.resources, href: '/resources' },
+    // 电控基础知识点与刷题
+    { label: t.nav.learning, href: '/learning/electronics' },
     // 活动页面导航项
     { label: t.nav.events, href: '/events' },
     // 里程碑时间线导航项
@@ -40,6 +42,9 @@ export function Header() {
     // 联系我们页面导航项
     { label: t.nav.contact, href: '/contact' },
   ]
+
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
   return (
     <header
       className={cn(
@@ -111,7 +116,11 @@ export function Header() {
             <Link
               key={item.href}
               to={item.href}
-              className="text-sm font-medium py-2 text-muted-foreground transition-colors hover:text-foreground"
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              className={cn(
+                'rounded-sm py-2 text-sm font-medium transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                isActive(item.href) ? 'font-semibold text-primary' : 'text-muted-foreground'
+              )}
               onClick={() => setMobileMenuOpen(false)}
             >
               {item.label}

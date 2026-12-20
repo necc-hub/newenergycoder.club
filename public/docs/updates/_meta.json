@@ -1,0 +1,14 @@
+{
+  "title": "更新日志",
+  "description": "学习区与站点功能的版本更新摘要",
+  "order": 6,
+  "items": [
+    {
+      "slug": "2026-12-electronics-learning",
+      "title": "电控基础：从端子辨认到三环整定",
+      "description": "学习区 v1.0：13 个知识点与 45 道题，含三渠道发布文案",
+      "order": 1
+    }
+  ],
+  "subcategories": []
+}
