@@ -114,8 +114,8 @@ function App() {
           </Suspense>
           </BrowserRouter>
           <Toaster />
-          <Analytics />
-          {typeof window !== 'undefined' && <SpeedInsights />}
+          {typeof window !== 'undefined' && window.location.hostname === 'www.newenergycoder.club' && <Analytics />}
+          {typeof window !== 'undefined' && window.location.hostname === 'www.newenergycoder.club' && <SpeedInsights />}
           </TooltipProvider>
         ) : (
           <BrowserRouter>

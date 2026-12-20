@@ -48,7 +48,7 @@ export const maintainers: TeamMember[] = [
     gitee: 'https://gitee.com/darrenpig',
     github: 'https://github.com/Darrenpig',
     bonjour: 'https://bonjour.bio/darrenpig',
-    email: '22230635@czu.cn'
+    email: 'darrenpig@newenergycoder.club'
   },
   {
     id: 'lu-wangchun',

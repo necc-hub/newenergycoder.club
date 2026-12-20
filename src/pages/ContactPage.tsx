@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/hooks/use-toast'
-import { MapPin, Phone, Mail, Clock, Send } from 'lucide-react'
+import { MapPin, Phone, Mail, Clock, Send, Briefcase, Settings2, Users } from 'lucide-react'
 import { useTranslation } from '@/contexts/LanguageContext'
 const wechatImg = 'https://cdn.newenergycoder.club/images/src/assets/wechat.png'
 import { PageLayout } from '@/components/layout/PageLayout'
@@ -37,7 +37,7 @@ const WechatIcon = ({ className }: { className?: string }) => (
 const socialLinks = [
   { icon: GiteeIcon, href: 'https://gitee.com/darrenpig/new_energy_coder_club', label: 'Gitee' },
   { icon: WechatIcon, href: '#', label: 'WeChat' },
-  { icon: Mail, href: 'mailto:22230635@czu.cn', label: 'Email' }
+  { icon: Mail, href: 'mailto:community@newenergycoder.club', label: 'Email' }
 ]
 
 export function ContactPage() {
@@ -283,6 +283,56 @@ export function ContactPage() {
                       <div>
                         <h3 className="font-semibold mb-1">{t.contact.infoLabels.hours}</h3>
                         <p className="text-muted-foreground">{t.contact.info.hours}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                {/* Business & Operations Card */}
+                <Card className="glass-card">
+                  <CardHeader>
+                    <h2 className="text-2xl font-bold mb-2">{t.contact.businessOperations.title}</h2>
+                    <p className="text-muted-foreground">
+                      {t.contact.businessOperations.description}
+                    </p>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="flex items-start gap-4">
+                      <div className="bg-primary/10 p-3 rounded-lg">
+                        <Briefcase className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold mb-1">{t.contact.businessOperations.business.label}</h3>
+                        <p className="text-muted-foreground">{t.contact.businessOperations.business.role}</p>
+                        <a href={`mailto:${t.contact.businessOperations.business.email}`} className="text-muted-foreground hover:text-foreground">
+                          {t.contact.businessOperations.business.email}
+                        </a>
+                        <p className="text-muted-foreground">{t.contact.businessOperations.business.phone}</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-4">
+                      <div className="bg-primary/10 p-3 rounded-lg">
+                        <Settings2 className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold mb-1">{t.contact.businessOperations.operations.label}</h3>
+                        <p className="text-muted-foreground">{t.contact.businessOperations.operations.role}</p>
+                        <a href={`mailto:${t.contact.businessOperations.operations.email}`} className="text-muted-foreground hover:text-foreground">
+                          {t.contact.businessOperations.operations.email}
+                        </a>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-4">
+                      <div className="bg-primary/10 p-3 rounded-lg">
+                        <Users className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold mb-1">{t.contact.businessOperations.community.label}</h3>
+                        <a href={`mailto:${t.contact.businessOperations.community.email}`} className="text-muted-foreground hover:text-foreground">
+                          {t.contact.businessOperations.community.email}
+                        </a>
                       </div>
                     </div>
                   </CardContent>
