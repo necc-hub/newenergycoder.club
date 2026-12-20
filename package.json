@@ -13,6 +13,7 @@
     "test": "node --test build/*.test.mjs && vitest run",
     "test:e2e": "playwright test",
     "preview": "vite preview",
+    "generate:avatar-thumbnails": "node scripts/generate-avatar-thumbnails.mjs",
     "generate:gallery-thumbnails": "node scripts/generate-gallery-thumbnails.mjs",
     "fetch:gitee-team-stats": "node scripts/fetch-gitee-team-stats.mjs",
     "check:project-links": "node scripts/check-project-links.mjs",

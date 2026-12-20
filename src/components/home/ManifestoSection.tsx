@@ -4,6 +4,19 @@ import '@/lib/gsapSetup'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { SplitText } from 'gsap/SplitText'
+import thumbnails from '@/lib/team/avatarThumbnails.json'
+
+const avatarIds: Record<string, string> = thumbnails
+
+function avatarSources(image: string) {
+  const id = avatarIds[image]
+  if (!id) return { src: image }
+  const base = `/images/avatars/${id}`
+  return {
+    src: `${base}-96.webp`,
+    srcSet: `${base}-96.webp 2x, ${base}-144.webp 3x`,
+  }
+}
 
 /**
  * 社区宣言 + 成员滚动墙
@@ -202,7 +215,12 @@ export function ManifestoSection() {
                   className="flex w-52 flex-shrink-0 items-center gap-3 rounded-2xl border border-border/50 bg-card/40 p-3 backdrop-blur-sm transition-colors hover:border-primary/40"
                 >
                   <img
-                    src={member.image}
+                    {...avatarSources(member.image)}
+                    onError={({ currentTarget }) => {
+                      if (!currentTarget.hasAttribute('srcset')) return
+                      currentTarget.removeAttribute('srcset')
+                      currentTarget.src = member.image
+                    }}
                     alt={member.name}
                     width={48}
                     height={48}
