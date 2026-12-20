@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { Zap, Mail, MapPin } from 'lucide-react'
 import { useLanguage } from '../../contexts/LanguageContext'
 import bonjourIcon from '../../bonjour.ico'
-import necSignature from '../../assets/nec-signature.png?url'
+import necSignature from '../../assets/nec-signature.webp?url'
 const wechatImg = 'https://cdn.newenergycoder.club/images/src/assets/wechat.png'
 
 // Custom icon components
@@ -120,6 +120,7 @@ export function Footer() {
         >
           <img
             src={necSignature}
+            loading="lazy"
             alt="NEC HUB · KEEP BUILDING — BUILT TO DAWN 为黎明而造，扫码连接 NEC 官网与 Docs 仓"
             className="w-full h-auto rounded-lg border border-nec-line"
             width="2000"

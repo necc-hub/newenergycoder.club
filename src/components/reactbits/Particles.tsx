@@ -41,6 +41,8 @@ export function Particles({
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (connection?.saveData || window.matchMedia('(max-width: 767px)').matches) return
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')

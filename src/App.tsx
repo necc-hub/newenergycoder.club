@@ -1,3 +1,4 @@
+import SEO from "@/components/SEO";
 import React, { Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
@@ -39,7 +40,8 @@ import { SpeedInsights } from "@vercel/speed-insights/react";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import PerformanceMonitor from "@/components/PerformanceMonitor";
 import RoutePreloader from "@/components/RoutePreloader";
-import ChristmasAmbience from "@/components/seasonal/ChristmasAmbience";
+import { isChristmasSeason } from "@/components/seasonal/season";
+const ChristmasAmbience = React.lazy(() => import("@/components/seasonal/ChristmasAmbience"));
 import './styles/LinkDetection.css'
 
 
@@ -47,7 +49,7 @@ import './styles/LinkDetection.css'
 function App() {
   return (
     <ErrorBoundary>
-      <PerformanceMonitor />
+      {import.meta.env.DEV && <PerformanceMonitor />}
       <HelmetProvider>
       <LanguageProvider>
         {typeof window !== 'undefined' ? (
@@ -56,7 +58,7 @@ function App() {
             <RoutePreloader />
             {/* AI 助手悬浮入口已按品牌规范 v1.0 下线（角落悬浮按钮不符合入口规范）。
                 恢复方式：重新挂载 @/components/AssistantWidget，或改用可自绘样式的 Dify provider。 */}
-            <ChristmasAmbience />
+            {isChristmasSeason() && <Suspense fallback={null}><ChristmasAmbience /></Suspense>}
           <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div></div>}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -68,7 +70,10 @@ function App() {
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/team/member/:memberId" element={<MemberProfilePage />} />
             <Route path="/team" element={<TeamPage />} />
-            <Route path="/sponsors" element={<PageLayout><SponsorsPage /></PageLayout>} />
+            <Route path="/sponsors" element={<>
+              <SEO title="赞助案例" description="了解 NEC 社区的赞助伙伴、合作案例与支持方式。" />
+              <PageLayout><SponsorsPage /></PageLayout>
+            </>} />
             <Route path="/alumni" element={<PageLayout><AlumniPage /></PageLayout>} />
             <Route path="/timeline" element={<PageLayout><TimelinePage /></PageLayout>} />
             <Route path="/engineering" element={<PageLayout><EngineeringPage /></PageLayout>} />
@@ -76,13 +81,25 @@ function App() {
             <Route path="/gallery" element={<PageLayout><GalleryPage /></PageLayout>} />
             <Route path="/innovation" element={<PageLayout><InnovationShowcasePage /></PageLayout>} />
             <Route path="/learning" element={<Navigate to="/learning/embedded" replace />} />
-            <Route path="/learning/electronics" element={<PageLayout><ElectronicsBasicsPage /></PageLayout>} />
-            <Route path="/learning/electronics/quiz" element={<PageLayout><ElectronicsQuizPage /></PageLayout>} />
-            <Route path="/updates/electronics-learning" element={<PageLayout><UpdateLearningPage /></PageLayout>} />
+            <Route path="/learning/electronics" element={<>
+              <SEO title="电控学习路径" description="NEC 电控学习路径：从电路基础、单片机最小系统到电机驱动、电源设计与机器人电控实战的完整成长路线。" />
+              <PageLayout><ElectronicsBasicsPage /></PageLayout>
+            </>} />
+            <Route path="/learning/electronics/quiz" element={<>
+              <SEO title="电控学习测验" description="NEC 电控学习路径配套测验，帮助成员巩固电路基础、单片机与电机驱动知识。" />
+              <PageLayout><ElectronicsQuizPage /></PageLayout>
+            </>} />
+            <Route path="/updates/electronics-learning" element={<>
+              <SEO title="电控学习路径更新" description="NEC 电控学习路径的发布记录与更新说明。" />
+              <PageLayout><UpdateLearningPage /></PageLayout>
+            </>} />
             <Route path="/learning/:slug" element={<PageLayout><LearningDetailPage /></PageLayout>} />
             
             {/* Document Routes */}
-            <Route path="/docs/technical" element={<PageLayout><TechnicalDocsLayout /></PageLayout>} />
+            <Route path="/docs/technical" element={<>
+              <SEO title="技术文档" description="查阅 NEC 机器人开发与工程实践技术文档。" />
+              <PageLayout><TechnicalDocsLayout /></PageLayout>
+            </>} />
             <Route path="/docs/technical/:slug" element={<PageLayout><DocumentPage /></PageLayout>} />
             <Route path="/docs/:category/:subcategory/:slug" element={<PageLayout><DocumentPage /></PageLayout>} />
             <Route path="/docs/:category" element={<PageLayout><DocumentPage /></PageLayout>} />
@@ -93,7 +110,10 @@ function App() {
             <Route path="/markdown/editor" element={<PageLayout><MarkdownViewer /></PageLayout>} />
             <Route path="/markdown/viewer" element={<PageLayout><MarkdownViewer /></PageLayout>} />
             <Route path="/join" element={<JoinPage />} />
-            <Route path="/join/form" element={<FeishuJoinFormPage />} />
+            <Route path="/join/form" element={<>
+              <SEO title="加入申请表" description="通过飞书表单提交加入新能源编程俱乐部的申请。" />
+              <FeishuJoinFormPage />
+            </>} />
             
             {/* Protected Routes */}
             <Route path="/dashboard" element={

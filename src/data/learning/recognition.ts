@@ -170,42 +170,42 @@ export const RECOGNITION_QUESTIONS: QuizQuestion[] = [
   {
     id: 'rec-f-03', moduleId: 'rec-fastener', type: 'image', difficulty: 1,
     stem: '图中螺母顶部的蓝色圈提示它属于哪类零件？',
-    image: roboImage('generic-lock-nut.png', '数枚顶部带蓝色非金属圈的六角螺母', 668, 519),
+    image: roboImage('generic-lock-nut.webp', '数枚顶部带蓝色非金属圈的六角螺母', 668, 519),
     options: opts('尼龙防松螺母', '轴肩螺钉', '深沟球轴承', '圆柱齿轮'), answer: ['a'],
     explanation: '蓝色尼龙圈提供锁紧阻力；高温和反复拆装后应检查锁紧性能。', pointId: 'rec-fastener-guide'
   },
   {
     id: 'rec-f-04', moduleId: 'rec-fastener', type: 'image', difficulty: 1,
     stem: '图中有明显光杆段、端部带螺纹的紧固件是？',
-    image: roboImage('generic-shoulder-screw.png', '数枚带长光杆段和端部短螺纹的内六角紧固件', 678, 619),
+    image: roboImage('generic-shoulder-screw.webp', '数枚带长光杆段和端部短螺纹的内六角紧固件', 678, 619),
     options: opts('轴肩螺钉（塞打螺丝）', '普通全螺纹螺钉', '尼龙螺母', '限位开关'), answer: ['a'],
     explanation: '光杆轴肩段是辨识特征，常用于定位、导向或铰接。', pointId: 'rec-fastener-guide'
   },
   {
     id: 'rec-f-05', moduleId: 'rec-fastener', type: 'image', difficulty: 2,
     stem: '在铰接机构中使用图中的轴肩螺钉，主要利用哪个部位作转动定位面？',
-    image: roboImage('generic-shoulder-screw.png', '轴肩螺钉的光杆段和螺纹段对比', 678, 619),
+    image: roboImage('generic-shoulder-screw.webp', '轴肩螺钉的光杆段和螺纹段对比', 678, 619),
     options: opts('光杆轴肩段', '内六角孔', '头部滚花', '螺纹牙顶'), answer: ['a'],
     explanation: '轴肩段提供更稳定的定位与转动表面，螺纹主要负责紧固。', pointId: 'rec-fastener-guide'
   },
   {
     id: 'rec-a-01', moduleId: 'rec-actuator', type: 'image', difficulty: 1,
     stem: '图中带输出法兰和较厚筒状壳体的部件，属于哪一类？',
-    image: roboImage('robstride-rs00.jpg', '带圆形输出法兰、安装孔和筒状壳体的机电部件', 900, 729),
+    image: roboImage('robstride-rs00.webp', '带圆形输出法兰、安装孔和筒状壳体的机电部件', 900, 729),
     options: opts('一体化关节执行器', '机械限位开关', '防松螺母', '普通同步带'), answer: ['a'],
     explanation: '这是一体化关节模组的典型形态，通常集成电机、减速、驱动和反馈。', pointId: 'rec-actuator-guide'
   },
   {
     id: 'rec-a-02', moduleId: 'rec-actuator', type: 'image', difficulty: 3,
     stem: '选用图中的一体化关节时，哪组参数最必须同时核对？',
-    image: roboImage('robstride-rs00.jpg', '一体化关节的输出端与外壳安装界面', 900, 729),
+    image: roboImage('robstride-rs00.webp', '一体化关节的输出端与外壳安装界面', 900, 729),
     options: opts('转矩、转速、电压、机械与通信接口', '只看外壳颜色', '只看包装重量', '只看图片像素'), answer: ['a'],
     explanation: '外形识别只是第一步，机电参数和协议必须共同匹配。', pointId: 'rec-actuator-guide'
   },
   {
     id: 'rec-a-03', moduleId: 'rec-actuator', type: 'image', difficulty: 1,
     stem: '这张图中的部件与上一张属于同一功能类别，其类别是？',
-    image: roboImage('robstride-rs01.jpg', '另一种法兰和中心轴结构的一体化机电关节', 900, 729),
+    image: roboImage('robstride-rs01.webp', '另一种法兰和中心轴结构的一体化机电关节', 900, 729),
     options: opts('一体化关节执行器', '滚动轴承', '轴肩螺钉', '限位开关'), answer: ['a'],
     explanation: '尽管法兰和轴结构不同，它仍是一体化关节执行器。', pointId: 'rec-actuator-guide'
   },

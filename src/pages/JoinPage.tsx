@@ -123,7 +123,7 @@ export function JoinPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div className="flex flex-col items-center gap-3">
                       <img
-                        src="/images/wechat-qr-new-member.jpg"
+                        src="/images/wechat-qr-new-member.webp"
                         alt="WeChat QR code for new members"
                         className="h-56 w-auto rounded-xl border border-muted shadow-sm bg-white p-2"
                         loading="lazy"

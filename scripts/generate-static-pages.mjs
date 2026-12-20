@@ -33,6 +33,7 @@ const escapeHtml = (s) =>
 const PAGES = [
   {
     path: '/',
+    lastmod: '2026-08-12', changefreq: 'weekly', priority: '1.0',
     title: '新能源编程俱乐部 NEC - 机器人×新能源开源社区 | New Energy Coder Club',
     description:
       '新能源编程俱乐部（New Energy Coder Club，简称 NEC）是面向 ROBOCON 等机器人竞赛与真实工程项目的开源开发者社区，提供嵌入式/机械/GUI/算法/设计五大方向的学习路径，拥有 A416 线下实验室与模块化工程基线。',
@@ -73,6 +74,7 @@ const PAGES = [
   },
   {
     path: '/projects',
+    lastmod: '2026-08-12', changefreq: 'weekly', priority: '0.9',
     title: '项目展示',
     description:
       '新能源编程俱乐部成员的开源项目展示：嵌入式系统、机器人、AI 物联网、Web 与移动应用等创新实践。',
@@ -91,6 +93,7 @@ const PAGES = [
   },
   {
     path: '/events',
+    lastmod: '2026-08-12', changefreq: 'weekly', priority: '0.9',
     title: '活动中心',
     description:
       '新能源编程俱乐部活动日历：工作坊、黑客松、技术分享、RoboMaster 等机器人竞赛与开发者线下聚会。',
@@ -109,6 +112,7 @@ const PAGES = [
   },
   {
     path: '/team',
+    lastmod: '2026-08-12', changefreq: 'monthly', priority: '0.8',
     title: '团队介绍',
     description:
       '认识 NEC 新能源编程俱乐部的现任维护者、SIG 维护者、早期发起者与贡献者：硬件组、软件组、算法组、设计组，覆盖机器人全栈开发。',
@@ -128,6 +132,7 @@ const PAGES = [
   },
   {
     path: '/engineering',
+    lastmod: '2026-12-20', changefreq: 'monthly', priority: '0.8',
     title: '赞助致谢 · 招新任务 · 开源硬件目录',
     description:
       'NEC 工程落地页：把赞助资源对应到具体项目，按机械、电控、视觉、运营四部门给出入门任务，提供可检索的开源硬件与模块 BOM 索引。',
@@ -145,6 +150,7 @@ const PAGES = [
   },
   {
     path: '/alumni',
+    lastmod: '2026-12-20', changefreq: 'monthly', priority: '0.7',
     title: '往届成员与校友去向墙',
     description:
       '按届别和方向归档 NEC 往届成员：可核验的贡献记录、代表作与待确认的去向。',
@@ -160,6 +166,7 @@ const PAGES = [
   },
   {
     path: '/timeline',
+    lastmod: '2026-12-20', changefreq: 'monthly', priority: '0.8',
     title: '赛事与技术里程碑时间线',
     description:
       '按时间轴串起 NEC 的 ROBOCON 赛季、开源版本发布、真实项目交付与社区建设节点。',
@@ -175,6 +182,7 @@ const PAGES = [
   },
   {
     path: '/innovation',
+    lastmod: '2026-08-12', changefreq: 'monthly', priority: '0.8',
     title: '创新中心',
     description:
       'NEC 新能源编程俱乐部创新中心：太阳能、风能、储能、电动车、核能等新能源技术与机器人、AI、物联网的交叉探索，开源项目孵化与技术趋势洞察。',
@@ -193,6 +201,7 @@ const PAGES = [
   },
   {
     path: '/join',
+    lastmod: '2026-08-12', changefreq: 'monthly', priority: '0.9',
     title: '加入我们',
     description:
       '加入 NEC 新能源编程俱乐部：面向机器人与新能源方向的学生开发者，提供新手友好贡献路径、mentor 1对1 辅导、A416 线下实验室与真实项目实践。',
@@ -213,6 +222,7 @@ const PAGES = [
   },
   {
     path: '/resources',
+    lastmod: '2026-08-12', changefreq: 'weekly', priority: '0.8',
     title: '学习资源',
     description:
       '新能源编程俱乐部精选学习资源：嵌入式开发、机器人、算法、GUI 与机械设计教程、文档、工具与开源库。',
@@ -231,6 +241,7 @@ const PAGES = [
   },
   {
     path: '/contact',
+    lastmod: '2026-08-12', changefreq: 'yearly', priority: '0.7',
     title: '联系我们',
     description:
       '联系 NEC 新能源编程俱乐部：技术讲座、竞赛赞助、联合孵化、人才推荐等合作洽谈。线上通过 Gitee/微信/邮件，线下 A416 实验室欢迎来访。',
@@ -255,6 +266,7 @@ const PAGES = [
   },
   {
     path: '/learning/embedded',
+    lastmod: '2026-08-12', changefreq: 'monthly', priority: '0.7',
     title: '嵌入式学习路径',
     description:
       'NEC 嵌入式学习路径：从 C 语言基础到 STM32 HAL、RT-Thread 实时操作系统、传感器融合与机器人底层控制的完整成长路线。',
@@ -273,6 +285,7 @@ const PAGES = [
   },
   {
     path: '/learning/electronics',
+    lastmod: '2026-12-20', changefreq: 'monthly', priority: '0.8',
     title: '电控学习路径',
     description:
       'NEC 电控学习路径：从电路基础、单片机最小系统到电机驱动、电源设计与机器人电控实战的完整成长路线。',
@@ -291,6 +304,7 @@ const PAGES = [
   },
   {
     path: '/learning/electronics/quiz',
+    lastmod: '2026-12-20', changefreq: 'monthly', priority: '0.7',
     title: '电控学习测验',
     description: 'NEC 电控学习路径配套测验，帮助成员巩固电路基础、单片机与电机驱动知识。',
     keywords: '电控测验,电路基础,单片机,电机驱动',
@@ -299,6 +313,7 @@ const PAGES = [
   },
   {
     path: '/updates/electronics-learning',
+    lastmod: '2026-12-20', changefreq: 'yearly', priority: '0.6',
     title: '电控学习路径更新',
     description: 'NEC 电控学习路径的发布记录与更新说明。',
     keywords: 'NEC更新,电控学习,发布记录',
@@ -307,6 +322,7 @@ const PAGES = [
   },
   {
     path: '/learning/mechanical',
+    lastmod: '2026-08-12', changefreq: 'monthly', priority: '0.7',
     title: '机械学习路径',
     description:
       'NEC 机械学习路径：SolidWorks 三维建模、3D 打印、结构仿真、传动机构设计与机器人本体开发的完整成长路线。',
@@ -318,6 +334,7 @@ const PAGES = [
   },
   {
     path: '/learning/gui',
+    lastmod: '2026-08-12', changefreq: 'monthly', priority: '0.7',
     title: 'GUI 学习路径',
     description:
       'NEC GUI 学习路径：Qt / React / Flutter 三大主流框架，覆盖机器人上位机、调试工具与可视化大屏的开发。',
@@ -329,6 +346,7 @@ const PAGES = [
   },
   {
     path: '/learning/algorithm',
+    lastmod: '2026-08-12', changefreq: 'monthly', priority: '0.7',
     title: '算法学习路径',
     description:
       'NEC 算法学习路径：ROS / OpenCV / SLAM / 路径规划，覆盖机器人自主导航、视觉识别与决策规划的完整成长路线。',
@@ -340,6 +358,7 @@ const PAGES = [
   },
   {
     path: '/learning/designer',
+    lastmod: '2026-08-12', changefreq: 'monthly', priority: '0.7',
     title: '设计学习路径',
     description:
       'NEC 设计学习路径：Figma、品牌视觉、交互设计，覆盖社区视觉、项目展示与产品原型的完整成长路线。',
@@ -348,6 +367,49 @@ const PAGES = [
     body: `
       <p>覆盖 Figma、品牌视觉、交互设计，适用于社区视觉、项目展示与产品原型开发。</p>
     `,
+  },
+  {
+    path: '/team/roster',
+    title: '新成员名册',
+    description: '认识加入 NEC 的新成员，了解他们的技术方向。',
+    keywords: 'NEC,新能源编程俱乐部,新成员名册',
+    heading: '新成员名册',
+    body: '<p>认识加入 NEC 的新成员，了解他们的技术方向。</p>',
+  },
+  {
+    path: '/sponsors',
+    title: '赞助案例',
+    description: '了解 NEC 社区的赞助伙伴、合作案例与支持方式。',
+    keywords: 'NEC,新能源编程俱乐部,赞助案例',
+    heading: '赞助案例',
+    body: '<p>了解 NEC 社区的赞助伙伴、合作案例与支持方式。</p>',
+  },
+  {
+    path: '/docs/technical',
+    lastmod: '2026-08-12', changefreq: 'weekly', priority: '0.7',
+    title: '技术文档',
+    description: '查阅 NEC 机器人开发与工程实践技术文档。',
+    keywords: 'NEC,新能源编程俱乐部,技术文档',
+    heading: '技术文档',
+    body: '<p>查阅 NEC 机器人开发与工程实践技术文档。</p>',
+  },
+  {
+    path: '/join/form',
+    lastmod: '2026-08-12', changefreq: 'yearly', priority: '0.6',
+    title: '加入申请表',
+    description: '通过飞书表单提交加入新能源编程俱乐部的申请。',
+    keywords: 'NEC,新能源编程俱乐部,加入申请表',
+    heading: '加入申请表',
+    body: '<p>通过飞书表单提交加入新能源编程俱乐部的申请。</p>',
+  },
+  {
+    path: '/gallery',
+    lastmod: '2026-08-12', changefreq: 'monthly', priority: '0.6',
+    title: '社区相册',
+    description: '浏览 NEC 社区活动、比赛与工程实践的影像记录。',
+    keywords: 'NEC,新能源编程俱乐部,社区相册',
+    heading: '社区相册',
+    body: '<p>浏览 NEC 社区活动、比赛与工程实践的影像记录。</p>',
   },
 ];
 
@@ -411,28 +473,28 @@ function renderRoutePage(page, template) {
 
   // description / keywords
   html = html.replace(
-    /<meta name="description" content="[^"]*" \/>/,
+    /<meta name="description" content="[^"]*"\s*\/?>/,
     `<meta name="description" content="${escapeHtml(page.description)}" />`
   );
   html = html.replace(
-    /<meta name="keywords" content="[^"]*" \/>/,
+    /<meta name="keywords" content="[^"]*"\s*\/?>/,
     `<meta name="keywords" content="${escapeHtml(page.keywords)}" />`
   );
 
   // canonical
   html = html.replace(
-    /<link rel="canonical" href="[^"]*" \/>/,
+    /<link rel="canonical" href="[^"]*"\s*\/?>/,
     `<link rel="canonical" href="${pageUrl}" />`
   );
 
   // Open Graph
-  html = html.replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${escapeHtml(fullTitle)}" />`);
-  html = html.replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${escapeHtml(page.description)}" />`);
-  html = html.replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${pageUrl}" />`);
+  html = html.replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${escapeHtml(fullTitle)}" />`);
+  html = html.replace(/<meta property="og:description" content="[^"]*"\s*\/?>/, `<meta property="og:description" content="${escapeHtml(page.description)}" />`);
+  html = html.replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${pageUrl}" />`);
 
   // Twitter
-  html = html.replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${escapeHtml(fullTitle)}" />`);
-  html = html.replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`);
+  html = html.replace(/<meta name="twitter:title" content="[^"]*"\s*\/?>/, `<meta name="twitter:title" content="${escapeHtml(fullTitle)}" />`);
+  html = html.replace(/<meta name="twitter:description" content="[^"]*"\s*\/?>/, `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`);
 
   // JSON-LD：首页的 @graph（含 FAQPage）只保留在首页，子路由换成 Organization + WebPage
   html = html.replace(
@@ -443,10 +505,37 @@ function renderRoutePage(page, template) {
   // noscript：换成该路由专属正文
   html = html.replace(/<noscript>[\s\S]*?<\/noscript>/, renderNoscript(page));
 
+  for (const expected of [
+    `<title>${escapeHtml(fullTitle)}</title>`,
+    `name="description" content="${escapeHtml(page.description)}"`,
+    `rel="canonical" href="${pageUrl}"`,
+    renderNoscript(page),
+  ]) {
+    if (!html.includes(expected)) throw new Error(`SEO 模板未匹配: ${page.path} ${expected.slice(0, 32)}`);
+  }
   return html;
 }
 
+async function writeSitemaps(directory) {
+  for (const toutiao of [false, true]) {
+    const namespace = toutiao ? '' : ' xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"';
+    const lines = ['<?xml version="1.0" encoding="UTF-8"?>', `<urlset${namespace}>`];
+    for (const page of PAGES) {
+      lines.push('  <url>', `    <loc>${SITE_URL}${page.path}</loc>`);
+      for (const key of toutiao ? ['lastmod'] : ['lastmod', 'changefreq', 'priority']) {
+        if (page[key]) lines.push(`    <${key}>${page[key]}</${key}>`);
+      }
+      lines.push('  </url>');
+    }
+    lines.push('</urlset>', '');
+    await writeFile(join(directory, toutiao ? 'sitemap-toutiao.xml' : 'sitemap.xml'), lines.join('\n'));
+  }
+}
+
 async function main() {
+  // 同步 public 快照供 IndexNow 和开发服务器使用；生产构建直接写入 dist。
+  if (process.argv.includes('--sitemap-only')) return writeSitemaps(resolve(__dirname, '../public'));
+  await writeSitemaps(distDir);
   console.log('[seo-pages] 开始按路由生成静态页面...');
 
   const templatePath = join(distDir, 'index.html');

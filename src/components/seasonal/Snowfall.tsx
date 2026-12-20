@@ -53,6 +53,10 @@ export function Snowfall() {
     }
 
     const tick = (now: number) => {
+      if (now - last < 33) {
+        raf = requestAnimationFrame(tick)
+        return
+      }
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
       ctx.clearRect(0, 0, width, height)
@@ -67,6 +71,8 @@ export function Snowfall() {
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2)
         ctx.fillStyle = `rgba(230, 244, 255, ${f.alpha})`
         ctx.fill()
+        ctx.strokeStyle = `rgba(26, 47, 160, ${f.alpha * 0.35})`
+        ctx.stroke()
       }
       raf = requestAnimationFrame(tick)
     }
@@ -96,8 +102,6 @@ export function Snowfall() {
       aria-hidden="true"
       data-testid="xmas-snow"
       className="pointer-events-none fixed inset-0 z-[60]"
-      // 浅色页面上白雪看不清，加一层淡淡的 NEC 蓝描边阴影
-      style={{ filter: 'drop-shadow(0 0 1px rgba(26, 47, 160, 0.35))' }}
     />
   )
 }

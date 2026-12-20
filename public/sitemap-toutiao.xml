@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <urlset>
   <url>
     <loc>https://www.newenergycoder.club/</loc>
@@ -15,6 +15,18 @@
   <url>
     <loc>https://www.newenergycoder.club/team</loc>
     <lastmod>2026-08-12</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newenergycoder.club/engineering</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newenergycoder.club/alumni</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newenergycoder.club/timeline</loc>
+    <lastmod>2026-12-20</lastmod>
   </url>
   <url>
     <loc>https://www.newenergycoder.club/innovation</loc>
@@ -37,6 +49,18 @@
     <lastmod>2026-08-12</lastmod>
   </url>
   <url>
+    <loc>https://www.newenergycoder.club/learning/electronics</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newenergycoder.club/learning/electronics/quiz</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
+    <loc>https://www.newenergycoder.club/updates/electronics-learning</loc>
+    <lastmod>2026-12-20</lastmod>
+  </url>
+  <url>
     <loc>https://www.newenergycoder.club/learning/mechanical</loc>
     <lastmod>2026-08-12</lastmod>
   </url>
@@ -53,39 +77,21 @@
     <lastmod>2026-08-12</lastmod>
   </url>
   <url>
+    <loc>https://www.newenergycoder.club/team/roster</loc>
+  </url>
+  <url>
+    <loc>https://www.newenergycoder.club/sponsors</loc>
+  </url>
+  <url>
     <loc>https://www.newenergycoder.club/docs/technical</loc>
     <lastmod>2026-08-12</lastmod>
   </url>
   <url>
-    <loc>https://www.newenergycoder.club/seo/index/index.html</loc>
+    <loc>https://www.newenergycoder.club/join/form</loc>
     <lastmod>2026-08-12</lastmod>
   </url>
   <url>
-    <loc>https://www.newenergycoder.club/seo/projects/index.html</loc>
-    <lastmod>2026-08-12</lastmod>
-  </url>
-  <url>
-    <loc>https://www.newenergycoder.club/seo/events/index.html</loc>
-    <lastmod>2026-08-12</lastmod>
-  </url>
-  <url>
-    <loc>https://www.newenergycoder.club/seo/team/index.html</loc>
-    <lastmod>2026-08-12</lastmod>
-  </url>
-  <url>
-    <loc>https://www.newenergycoder.club/seo/innovation/index.html</loc>
-    <lastmod>2026-08-12</lastmod>
-  </url>
-  <url>
-    <loc>https://www.newenergycoder.club/seo/join/index.html</loc>
-    <lastmod>2026-08-12</lastmod>
-  </url>
-  <url>
-    <loc>https://www.newenergycoder.club/seo/resources/index.html</loc>
-    <lastmod>2026-08-12</lastmod>
-  </url>
-  <url>
-    <loc>https://www.newenergycoder.club/seo/contact/index.html</loc>
+    <loc>https://www.newenergycoder.club/gallery</loc>
     <lastmod>2026-08-12</lastmod>
   </url>
 </urlset>
