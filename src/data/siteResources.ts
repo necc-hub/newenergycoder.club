@@ -2,7 +2,6 @@ import { trainingCategories } from '@/data/resources'
 import {
   DifficultyLevel,
   ResourceType,
-  type LearningResource,
 } from '@/types/learning'
 import type {
   SiteResource,
@@ -42,28 +41,14 @@ const toSiteCategory = (type: ResourceType): ResourcePageCategory => {
   }
 }
 
-const buildImageUrl = (resource: LearningResource) => {
-  const prompt = encodeURIComponent(
-    [
-      'realistic educational resource cover',
-      resource.title,
-      resource.tags.slice(0, 3).join(', '),
-      'clean editorial layout',
-      'modern learning website hero card',
-      'high detail',
-    ].join(', '),
-  )
-
-  return `https://coresg-normal.trae.ai/api/ide/v1/text_to_image?prompt=${prompt}&image_size=landscape_16_9`
-}
-
 export const siteResources: SiteResource[] = trainingCategories.flatMap(
   (category) =>
     category.resources.map((resource) => ({
       id: resource.id,
       title: resource.title,
       description: resource.description,
-      image: buildImageUrl(resource),
+      // 资源卡片已不渲染图片，留空避免请求外部占位图服务
+      image: '',
       category: toSiteCategory(resource.type),
       difficulty: toSiteDifficulty(resource.difficulty),
       type: resource.isFree ? 'free' : 'paid',

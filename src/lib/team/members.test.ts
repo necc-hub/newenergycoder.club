@@ -49,7 +49,10 @@ describe('member constants', () => {
 
     expect(earlyFounders.at(-1)?.name).toBe('张旺旺')
     expect(earlyFounders.at(-1)?.github).toBe('https://github.com/zhangwangwang')
-    tail(designers, ['印书瑶', '孙雯艳'])
+    // 韩祺冉 ↔ 孙雯艳 跨组交换（2026-12-20 用户确认）：韩祺冉落到设计师组末尾，孙雯艳保留实习生标签移入贡献者组
+    expect(designers.slice(-2).map(m => m.name)).toEqual(['印书瑶', '韩祺冉'])
+    expect(designers.at(-2)?.tags).toContain('实习生')
+    expect(contributors.some(m => m.id === 'sun-wenyan' && m.tags?.includes('实习生'))).toBe(true)
     tail(contributors, ['刘小榆', '顾佳欣', '魏鹏程'])
   })
 

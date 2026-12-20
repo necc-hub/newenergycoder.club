@@ -29,6 +29,9 @@ export interface Translations {
     contact: string;
     team: string;
     sponsors: string;
+    alumni: string;
+    timeline: string;
+    engineering: string;
     gallery: string;
     login: string;
     logout: string;

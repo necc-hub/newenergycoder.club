@@ -318,7 +318,15 @@ export const designers: TeamMember[] = [
     tags: ['工业设计', '产品设计', '需求对接', '设计解决方案', '用户体验', '产品规划']
   },
   { id: 'yin-shuyao', name: '印书瑶', role: '工业/产品设计师', bio: 'solidworks建模', image: 'https://cdn.newenergycoder.club/images/src/image/designers/印书瑶.jpg', tags: ['实习生'] },
-  { id: 'sun-wenyan', name: '孙雯艳', role: '工业/产品设计师', bio: '对机械方面了解较多，熟练sw建模参加过3d设计大赛和农业智能装备大赛，目前在准备机创赛，自学单片机', image: 'https://cdn.newenergycoder.club/images/src/image/designers/孙雯艳.jpg', tags: ['实习生'] },
+  {
+    id: 'han-qiran',
+    name: '韩祺冉',
+    role: '贡献者',
+    bio: '数据分析师',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/韩祺冉.jpg',
+    tags: ['数据分析', '数据处理', '统计分析', '数据可视化', '业务分析'],
+    github: 'https://gitee.com/han-qiran'
+  },
 ];
 
 export const contributors: TeamMember[] = [
@@ -521,15 +529,7 @@ export const contributors: TeamMember[] = [
     github: 'https://github.com/zhengqinwen'
   },
   { id: 'lu-yuhao', name: '陆宇豪', role: '学生', bio: '读研', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/陆宇豪.jpeg' },
-  {
-    id: 'han-qiran',
-    name: '韩祺冉',
-    role: '贡献者',
-    bio: '数据分析师',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/韩祺冉.jpg',
-    tags: ['数据分析', '数据处理', '统计分析', '数据可视化', '业务分析'],
-    github: 'https://gitee.com/han-qiran'
-  },
+  { id: 'sun-wenyan', name: '孙雯艳', role: '工业/产品设计师', bio: '对机械方面了解较多，熟练sw建模参加过3d设计大赛和农业智能装备大赛，目前在准备机创赛，自学单片机', image: 'https://cdn.newenergycoder.club/images/src/image/designers/孙雯艳.jpg', tags: ['实习生'] },
   { id: 'huang-yuwen', name: '黄宇雯', role: '三维建模贡献者', bio: '运用三维建模软件进行机构设计、动画演示', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/黄宇雯.jpg' },
   {
     id: 'han-yitong',
@@ -546,6 +546,14 @@ export const contributors: TeamMember[] = [
     bio: '做视觉',
     image: 'https://cdn.newenergycoder.club/images/src/image/contributors/肖长婷.jpg',
     tags: ['视觉', '贡献者', 'NEC社区']
+  },
+  {
+    id: 'jiang-chengjiao',
+    name: '蒋骋娇',
+    role: '机械组贡献者',
+    bio: '绘图，采购，装配',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/蒋骋娇.jpeg',
+    tags: ['机械设计', '绘图', '采购选型', '装配', '气动']
   },
   {
     id: 'lu-jiahao',
@@ -578,14 +586,6 @@ export const contributors: TeamMember[] = [
     bio: '具备绘图及拼装相关技能。',
     image: 'https://cdn.newenergycoder.club/images/src/image/contributors/张成俊.jpg',
     tags: ['机械设计', '绘图', '装配', 'ROBOCON']
-  },
-  {
-    id: 'jiang-chengjiao',
-    name: '蒋骋娇',
-    role: '机械组贡献者',
-    bio: '绘图，采购，装配',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/蒋骋娇.jpeg',
-    tags: ['机械设计', '绘图', '采购选型', '装配', '气动']
   },
   {
     id: 'shi-zhengqing',

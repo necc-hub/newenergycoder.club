@@ -1,5 +1,5 @@
 // NEC 官方重要资产入口
-// 与学习资源分开维护：这里只收录已验证可达的官网 / 文档 / 项目 / 团队 / 媒体入口。
+// 与学习资源分开维护：站内路由优先走本地路径，外部域名只收录已验证可达的官方子站与仓库。
 
 export interface OfficialAsset {
   id: string
@@ -31,7 +31,7 @@ export const officialAssets: OfficialAsset[] = [
     labelEn: 'Start Here',
     description: '新成员学习路径与社区协作指南。',
     descriptionEn: 'Learning paths and collaboration guide for new members.',
-    url: 'https://docs.newenergycoder.club/start-here',
+    url: '/docs/getting-started',
     icon: 'globe',
     color: 'from-cyan-500/20 to-blue-500/5 border-cyan-500/30',
     tags: ['Onboarding', 'Learning'],
