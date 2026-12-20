@@ -1,55 +1,5 @@
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
 
-// 路由预加载映射
-const ROUTE_PRELOAD_MAP: Record<string, string[]> = {
-  '/': ['/projects', '/contact', '/team'], // 首页预加载常用页面
-  '/projects': ['/contact', '/team'], // 项目页预加载相关页面
-  '/team': ['/contact', '/join', '/alumni', '/timeline', '/engineering'], // 团队页预加载相关页面
-  '/contact': ['/join', '/projects'], // 联系页预加载相关页面
-  '/alumni': ['/team', '/engineering'], // 校友墙预加载团队与工程落地
-  '/timeline': ['/projects', '/engineering'], // 时间线预加载项目与工程落地
-  '/engineering': ['/join', '/sponsors'] // 工程落地预加载加入与赞助
-};
-
-// 预加载资源类型
-interface PreloadResource {
-  href: string;
-  as: 'script' | 'style' | 'image' | 'font' | 'document';
-  crossorigin?: 'anonymous' | 'use-credentials';
-  type?: string;
-}
-
-// 关键资源预加载配置（字体预加载已移至 index.html 静态 <link rel="preload">，此处不再重复）
-const CRITICAL_RESOURCES: PreloadResource[] = [];
-
-// 创建预加载链接
-const createPreloadLink = (resource: PreloadResource): HTMLLinkElement => {
-  const link = document.createElement('link');
-  link.rel = 'preload';
-  link.href = resource.href;
-  link.as = resource.as;
-  
-  if (resource.crossorigin) {
-    link.crossOrigin = resource.crossorigin;
-  }
-  
-  if (resource.type) {
-    link.type = resource.type;
-  }
-  
-  return link;
-};
-
-// 创建预取链接
-const createPrefetchLink = (href: string): HTMLLinkElement => {
-  const link = document.createElement('link');
-  link.rel = 'prefetch';
-  link.href = href;
-  return link;
-};
-
-// 预加载路由组件
 const preloadRoute = async (path: string) => {
   try {
     // 根据路径动态导入对应组件
@@ -84,6 +34,9 @@ const preloadRoute = async (path: string) => {
       case '/dashboard':
         await import('@/pages/DashboardPage');
         break;
+      case '/sponsors':
+        await import('@/pages/SponsorsPage');
+        break;
       default:
         console.log(`No preload configuration for route: ${path}`);
     }
@@ -92,115 +45,27 @@ const preloadRoute = async (path: string) => {
   }
 };
 
-// 智能预加载策略
-const useIntelligentPreload = () => {
+export function RoutePreloader() {
   useEffect(() => {
-    // 检查网络状况
     const connection = (navigator as Navigator & {
       connection?: { effectiveType?: string; saveData?: boolean };
     }).connection;
-    const isSlowConnection = connection && (
-      connection.effectiveType === 'slow-2g' ||
-      connection.effectiveType === '2g' ||
-      connection.saveData
-    );
+    if (connection?.saveData || connection?.effectiveType?.endsWith('2g')) return;
 
-    // 慢网络下跳过预加载
-    if (isSlowConnection) {
-      console.log('Slow connection detected, skipping preload');
-      return;
-    }
-
-    // 预加载关键资源
-    CRITICAL_RESOURCES.forEach(resource => {
-      const link = createPreloadLink(resource);
-      document.head.appendChild(link);
-    });
-
-    // 页面空闲时预加载
-    if ('requestIdleCallback' in window) {
-      requestIdleCallback(() => {
-        // 预加载首页相关路由
-        ROUTE_PRELOAD_MAP['/']?.forEach(route => {
-          // 仅在生产环境插入预取链接，避免开发环境产生404/ERR_ABORTED日志噪音
-          if (import.meta.env.PROD) {
-            const link = createPrefetchLink(route);
-            document.head.appendChild(link);
-          }
-          // 同时预加载组件
-          preloadRoute(route);
-        });
-      });
-    }
-  }, []);
-};
-
-// 基于用户行为的预加载
-const useHoverPreload = () => {
-  useEffect(() => {
-    const handleMouseEnter = (event: MouseEvent) => {
-    const target = event.target as HTMLElement;
-    // 确保target是Element类型且支持closest方法
-    if (!target || typeof target.closest !== 'function') return;
-    
-    const link = target.closest('a[href]') as HTMLAnchorElement;
-      
-      if (link && link.href) {
-        const url = new URL(link.href);
-        if (url.origin === window.location.origin) {
-          // 预加载路由组件
-          preloadRoute(url.pathname);
-          
-          // 仅在生产环境创建预取链接，开发环境依赖动态 import 即可
-          if (import.meta.env.PROD) {
-            const prefetchLink = createPrefetchLink(url.pathname);
-            document.head.appendChild(prefetchLink);
-          }
-        }
-      }
+    const onIntent = (event: Event) => {
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href]');
+      if (!link || link.origin !== location.origin || link.pathname === location.pathname) return;
+      void preloadRoute(link.pathname);
     };
-
-    // 检查是否在浏览器环境中
-    if (typeof document === 'undefined') return;
-    
-    // 安全地添加事件监听器
-    if (document && typeof document.addEventListener === 'function') {
-      document.addEventListener('mouseenter', handleMouseEnter, true);
-    }
-    
+    document.addEventListener('mouseover', onIntent);
+    document.addEventListener('focusin', onIntent);
     return () => {
-      if (document && typeof document.removeEventListener === 'function') {
-        document.removeEventListener('mouseenter', handleMouseEnter, true);
-      }
+      document.removeEventListener('mouseover', onIntent);
+      document.removeEventListener('focusin', onIntent);
     };
   }, []);
-};
-
-// 基于路由的预加载
-const useRouteBasedPreload = () => {
-  const location = useLocation();
-  
-  useEffect(() => {
-    const currentPath = location.pathname;
-    const preloadPaths = ROUTE_PRELOAD_MAP[currentPath];
-    
-    if (preloadPaths) {
-      // 延迟预加载，避免阻塞当前页面
-      setTimeout(() => {
-        preloadPaths.forEach(path => {
-          preloadRoute(path);
-        });
-      }, 1000);
-    }
-  }, [location.pathname]);
-};
-
-export const RoutePreloader: React.FC = () => {
-  useIntelligentPreload();
-  useHoverPreload();
-  useRouteBasedPreload();
-  
-  return null; // 无UI组件
-};
+  return null;
+}
 
 export default RoutePreloader;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useLanguage } from '@/contexts/LanguageContext'
 import { Snowfall } from './Snowfall'
 import { XMAS_STORAGE_KEY, isChristmasSeason } from './season'
@@ -41,13 +41,21 @@ export function ChristmasAmbience() {
   const [reducedMotion] = useState(
     () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
   )
-  const [snowOn, setSnowOn] = useState(
-    () => localStorage.getItem(XMAS_STORAGE_KEY) !== 'off'
-  )
+  const [snowOn, setSnowOn] = useState(() => {
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    try {
+      const setting = localStorage.getItem(XMAS_STORAGE_KEY)
+      if (setting !== null) return setting === 'on'
+    } catch { /* Storage may be disabled in a WebView. */ }
+    return !connection?.saveData
+  })
 
-  useEffect(() => {
-    localStorage.setItem(XMAS_STORAGE_KEY, snowOn ? 'on' : 'off')
-  }, [snowOn])
+  function toggleSnow() {
+    setSnowOn(!snowOn)
+    try {
+      localStorage.setItem(XMAS_STORAGE_KEY, snowOn ? 'off' : 'on')
+    } catch { /* Keep the preference in memory only. */ }
+  }
 
   if (!inSeason) return null
 
@@ -66,7 +74,7 @@ export function ChristmasAmbience() {
       {snowOn && !reducedMotion && <Snowfall />}
       <button
         type="button"
-        onClick={() => setSnowOn((v) => !v)}
+        onClick={toggleSnow}
         aria-pressed={snowOn}
         title={label}
         data-testid="xmas-toggle"

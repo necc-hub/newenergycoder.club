@@ -14,6 +14,7 @@ import { TextMorph } from '@/components/originkit/TextMorph'
 export function HeroSection() {
   const t = useTranslation()
   const sectionRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const gridRef = useRef<HTMLDivElement>(null)
   const badgeRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
@@ -35,11 +36,12 @@ export function HeroSection() {
 
   useGSAP(
     () => {
+      if (reduceMotion) return
       const ctx = gsap.context(() => {
         // ========== 0. Background grid ambient drift ==========
         if (gridRef.current) {
           gsap.to(gridRef.current, {
-            backgroundPosition: '60px 60px',
+            x: 40, y: 40,
             duration: 20,
             repeat: -1,
             ease: 'none',
@@ -439,8 +441,7 @@ export function HeroSection() {
       {/* Animated grid background */}
       <div
         ref={gridRef}
-        className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--primary)/0.06)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--primary)/0.06)_1px,transparent_1px)] bg-[size:40px_40px]"
-        style={{ willChange: 'background-position' }}
+        className="absolute -inset-10 bg-[linear-gradient(to_right,hsl(var(--primary)/0.06)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--primary)/0.06)_1px,transparent_1px)] bg-[size:40px_40px]"
       />
 
       {/* Dynamic gradient glows */}
@@ -448,18 +449,17 @@ export function HeroSection() {
         ref={glowRef}
         className="absolute -top-32 -right-32 h-[500px] w-[500px] rounded-full bg-gradient-to-br from-primary/25 to-accent/15 blur-3xl"
       />
-      <div className="absolute bottom-0 left-0 h-80 w-80 rounded-full bg-gradient-to-tr from-accent/25 to-primary/15 blur-3xl animate-pulse" />
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
 
       {/* ReactBits-style interactive particles layer */}
-      <Particles className="absolute inset-0" particleCount={90} />
+      {!reduceMotion && <Particles className="absolute inset-0" particleCount={90} />}
 
       <div className="container relative z-10">
         <div className="mx-auto max-w-5xl text-center">
           <div className="flex items-center justify-center mb-8">
             <div
               ref={badgeRef}
-              className="inline-flex items-center rounded-full px-5 py-2.5 text-sm bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 backdrop-blur-sm hover-lift glow-hover opacity-0"
+              className="inline-flex items-center rounded-full px-5 py-2.5 text-sm bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 backdrop-blur-sm hover-lift glow-hover opacity-0 motion-reduce:opacity-100"
               style={{ perspective: '1000px' }}
             >
               <Zap className="mr-2 h-4 w-4 text-primary" />
@@ -481,17 +481,17 @@ export function HeroSection() {
 
           <p
             ref={subtitleRef}
-            className="mt-8 text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto opacity-0"
+            className="mt-8 text-lg sm:text-xl text-muted-foreground leading-relaxed max-w-2xl mx-auto opacity-0 motion-reduce:opacity-100"
           >
             {t.hero.description}
           </p>
 
           {/* OriginKit-style morphing keywords */}
-          <div ref={morphRef} className="mt-6 opacity-0">
-            <TextMorph
+          <div ref={morphRef} className="mt-6 opacity-0 motion-reduce:opacity-100">
+            {reduceMotion ? t.hero.morphWords[0] : <TextMorph
               words={t.hero.morphWords}
               className="text-2xl sm:text-3xl font-bold gradient-text"
-            />
+            />}
           </div>
 
           {/* Stats row */}
@@ -502,14 +502,14 @@ export function HeroSection() {
             {stats.map((stat) => (
               <div
                 key={stat.key}
-                className="stat-item flex flex-col items-center rounded-xl border border-primary/10 bg-card/40 px-6 py-4 backdrop-blur-sm opacity-0"
+                className="stat-item flex flex-col items-center rounded-xl border border-primary/10 bg-card/40 px-6 py-4 backdrop-blur-sm opacity-0 motion-reduce:opacity-100"
               >
                 <span
                   className="stat-value text-3xl font-bold tracking-tight gradient-text"
                   data-value={stat.value}
                   data-suffix={stat.suffix}
                 >
-                  0{stat.suffix}
+                  {reduceMotion ? stat.value : 0}{stat.suffix}
                 </span>
                 <span className="text-xs text-muted-foreground uppercase tracking-wider mt-1">
                   {stat.label}
@@ -589,7 +589,7 @@ export function HeroSection() {
           {/* Tech stack marquee */}
           <div
             ref={marqueeRef}
-            className="mt-14 overflow-hidden rounded-full border border-primary/10 bg-card/30 py-3 backdrop-blur-sm opacity-0"
+            className="mt-14 overflow-hidden rounded-full border border-primary/10 bg-card/30 py-3 backdrop-blur-sm opacity-0 motion-reduce:opacity-100"
             onMouseEnter={handleMarqueeEnter}
             onMouseLeave={handleMarqueeLeave}
           >
@@ -612,7 +612,7 @@ export function HeroSection() {
             {features.map((feature, index) => (
               <div
                 key={index}
-                className="group relative flex flex-col items-center rounded-2xl border border-border/50 bg-card/30 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/30 opacity-0"
+                className="group relative flex flex-col items-center rounded-2xl border border-border/50 bg-card/30 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/30 opacity-0 motion-reduce:opacity-100"
               >
                 <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-primary/5 to-accent/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                 <div className="feature-icon relative flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-accent/10 text-primary mb-5 group-hover:scale-110 transition-transform duration-300 glow-hover">
