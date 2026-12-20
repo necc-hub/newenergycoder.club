@@ -20,16 +20,8 @@ interface PreloadResource {
   type?: string;
 }
 
-// 关键资源预加载配置
-const CRITICAL_RESOURCES: PreloadResource[] = [
-  // 预加载关键字体
-  {
-    href: '/fonts/inter-var.woff2',
-    as: 'font',
-    type: 'font/woff2',
-    crossorigin: 'anonymous'
-  }
-];
+// 关键资源预加载配置（字体预加载已移至 index.html 静态 <link rel="preload">，此处不再重复）
+const CRITICAL_RESOURCES: PreloadResource[] = [];
 
 // 创建预加载链接
 const createPreloadLink = (resource: PreloadResource): HTMLLinkElement => {

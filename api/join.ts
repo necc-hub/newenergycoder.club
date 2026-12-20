@@ -36,6 +36,127 @@ interface JoinFormData {
   expectations: string
 }
 
+/** 客户端可能额外携带的蜜罐字段（正常用户不可见、不会填写） */
+interface JoinRequestBody extends Partial<JoinFormData> {
+  website?: string
+}
+
+// ---------------------------------------------------------------------------
+// 输入校验
+// ---------------------------------------------------------------------------
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const PHONE_RE = /^[+\d][\d\s-]{4,19}$/
+
+const FIELD_LIMITS: Record<string, number> = {
+  name: 50,
+  email: 100,
+  phone: 30,
+  organization: 100,
+  role: 50,
+  experience: 2000,
+  motivation: 2000,
+  availability: 500,
+  contribution: 2000,
+  expectations: 2000,
+}
+
+const asString = (v: unknown): string => (typeof v === 'string' ? v.trim() : '')
+
+/**
+ * 校验并规范化请求体。返回错误信息字符串（400）或规范化后的数据。
+ * 错误信息面向用户，不包含任何服务端细节。
+ */
+function validateBody(body: JoinRequestBody): { error?: string; data?: JoinFormData } {
+  const data: JoinFormData = {
+    name: asString(body.name),
+    email: asString(body.email),
+    phone: asString(body.phone),
+    organization: asString(body.organization),
+    role: asString(body.role),
+    techStack: Array.isArray(body.techStack)
+      ? body.techStack.filter((s): s is string => typeof s === 'string').map((s) => s.trim()).filter(Boolean).slice(0, 20)
+      : [],
+    experience: asString(body.experience),
+    motivation: asString(body.motivation),
+    availability: asString(body.availability),
+    contribution: asString(body.contribution),
+    expectations: asString(body.expectations),
+  }
+
+  if (!data.name || !data.email) {
+    return { error: '请填写姓名和邮箱' }
+  }
+  for (const [field, limit] of Object.entries(FIELD_LIMITS)) {
+    const value = data[field as keyof JoinFormData]
+    if (typeof value === 'string' && value.length > limit) {
+      return { error: `字段 ${field} 超出长度限制` }
+    }
+  }
+  if (!EMAIL_RE.test(data.email)) {
+    return { error: '邮箱格式不正确' }
+  }
+  if (data.phone && !PHONE_RE.test(data.phone)) {
+    return { error: '手机号格式不正确' }
+  }
+  return { data }
+}
+
+// ---------------------------------------------------------------------------
+// 限流与去重（实例内存级；serverless 多实例下为尽力而为，足够挡住简单刷接口）
+// ---------------------------------------------------------------------------
+
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000 // 10 分钟
+const RATE_LIMIT_MAX = 5 // 每 IP 每窗口最多 5 次
+const DEDUP_WINDOW_MS = 10 * 60 * 1000 // 同邮箱 10 分钟内去重
+
+const ipHits = new Map<string, number[]>()
+const emailSeen = new Map<string, number>()
+
+/** 定期清理过期记录，避免内存膨胀 */
+function prune(map: Map<string, number[] | number>, windowMs: number) {
+  const now = Date.now()
+  for (const [key, value] of map) {
+    if (Array.isArray(value)) {
+      const kept = value.filter((ts) => now - ts < windowMs)
+      if (kept.length === 0) map.delete(key)
+      else map.set(key, kept)
+    } else if (now - value >= windowMs) {
+      map.delete(key)
+    }
+  }
+}
+
+function getClientIp(req: VercelRequest): string {
+  const fwd = req.headers['x-forwarded-for']
+  if (typeof fwd === 'string') return fwd.split(',')[0].trim()
+  if (Array.isArray(fwd) && fwd.length > 0) return fwd[0]
+  return req.socket?.remoteAddress || 'unknown'
+}
+
+function isRateLimited(ip: string): boolean {
+  prune(ipHits, RATE_LIMIT_WINDOW_MS)
+  const now = Date.now()
+  const hits = (ipHits.get(ip) || []).filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS)
+  if (hits.length >= RATE_LIMIT_MAX) return true
+  hits.push(now)
+  ipHits.set(ip, hits)
+  return false
+}
+
+function isDuplicateEmail(email: string): boolean {
+  prune(emailSeen, DEDUP_WINDOW_MS)
+  const key = email.toLowerCase()
+  const last = emailSeen.get(key)
+  if (last && Date.now() - last < DEDUP_WINDOW_MS) return true
+  emailSeen.set(key, Date.now())
+  return false
+}
+
+// ---------------------------------------------------------------------------
+// 飞书写入
+// ---------------------------------------------------------------------------
+
 function getEnv(name: string): string {
   const value = process.env[name]
   if (!value) {
@@ -111,34 +232,61 @@ async function writeToFeishuBase(record: Record<string, unknown>): Promise<void>
   }
 }
 
+// ---------------------------------------------------------------------------
+// 入口
+// ---------------------------------------------------------------------------
+
+const SUCCESS_RESPONSE = { success: true, message: '申请已提交' }
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     return res.status(405).json({ success: false, error: 'Method not allowed' })
   }
 
-  try {
-    const body = req.body as JoinFormData
+  const contentType = req.headers['content-type'] || ''
+  if (!contentType.includes('application/json')) {
+    return res.status(415).json({ success: false, error: 'Content-Type must be application/json' })
+  }
 
-    if (!body.name || !body.email) {
-      return res.status(400).json({ success: false, error: 'Name and email are required' })
+  // 每 IP 限流
+  const ip = getClientIp(req)
+  if (isRateLimited(ip)) {
+    return res.status(429).json({ success: false, error: '提交过于频繁，请稍后再试' })
+  }
+
+  try {
+    const body = (req.body || {}) as JoinRequestBody
+
+    // 蜜罐：填了隐藏字段的视为机器人，假装成功但不写入
+    if (body.website) {
+      console.warn('[/api/join] honeypot triggered', { ip })
+      return res.status(200).json(SUCCESS_RESPONSE)
     }
 
-    const record = buildRecord(body)
+    const { error, data } = validateBody(body)
+    if (error || !data) {
+      return res.status(400).json({ success: false, error: error || '请求参数不正确' })
+    }
+
+    // 同邮箱短时间去重：返回成功但跳过写入，避免重复记录
+    if (isDuplicateEmail(data.email)) {
+      return res.status(200).json(SUCCESS_RESPONSE)
+    }
+
+    const record = buildRecord(data)
 
     if (Object.keys(record).length === 0) {
-      return res.status(500).json({
-        success: false,
-        error: 'No Feishu field mapping configured. Please set FEISHU_JOIN_FIELD_* environment variables.',
-      })
+      console.error('[/api/join] no Feishu field mapping configured (FEISHU_JOIN_FIELD_*)')
+      return res.status(500).json({ success: false, error: '提交失败，请稍后再试' })
     }
 
     await writeToFeishuBase(record)
 
-    return res.status(200).json({ success: true, message: 'Application submitted successfully' })
+    return res.status(200).json(SUCCESS_RESPONSE)
   } catch (error) {
+    // 细节只进服务端日志，不把内部错误（环境变量缺失、飞书报错等）暴露给客户端
     console.error('[/api/join] error:', error)
-    const message = error instanceof Error ? error.message : 'Internal server error'
-    return res.status(500).json({ success: false, error: message })
+    return res.status(500).json({ success: false, error: '提交失败，请稍后再试' })
   }
 }

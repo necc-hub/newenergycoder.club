@@ -1,19 +1,22 @@
 export function getManualChunk(id) {
   // Keep React runtime and the router stack together to avoid cross-chunk
   // initialization ordering issues in production.
+  // 精确匹配 react/react-dom/react-router/scheduler，避免宽泛的 includes("react")
+  // 把 @radix-ui/react-* 内部依赖、@floating-ui/react-dom、lucide-react、@gsap/react
+  // 等全部吸进首屏必加载的 react-vendor chunk。
   if (
-    id.includes("react-dom") ||
-    id.includes("react/jsx-runtime") ||
-    id.includes("react-router") ||
-    id.includes("@remix-run/router") ||
-    (id.includes("react") &&
-      !id.includes("react-helmet") &&
-      !id.includes("react-i18next") &&
-      !id.includes("react-markdown") &&
-      !id.includes("react-syntax-highlighter") &&
-      !id.includes("@sentry"))
+    /node_modules[\\/]react[\\/]/.test(id) ||
+    /node_modules[\\/]react-dom[\\/]/.test(id) ||
+    /node_modules[\\/]scheduler[\\/]/.test(id) ||
+    id.includes("node_modules/react-router") ||
+    id.includes("node_modules/@remix-run/router")
   ) {
     return "react-vendor"
+  }
+
+  // Radix/浮层公共依赖独立成 chunk，让弹窗、下拉菜单等按页面懒加载
+  if (id.includes("@floating-ui") || id.includes("react-remove-scroll") || id.includes("react-style-singleton") || id.includes("get-nonce") || id.includes("aria-hidden") || id.includes("detect-node-es")) {
+    return "radix-core"
   }
 
   if (id.includes("@radix-ui/react-dialog")) {

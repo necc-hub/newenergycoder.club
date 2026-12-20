@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import '@/lib/gsapSetup'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 

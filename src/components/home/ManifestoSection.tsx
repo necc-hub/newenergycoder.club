@@ -1,5 +1,6 @@
 import { useRef, useMemo } from 'react'
 import { useTranslation } from '@/contexts/LanguageContext'
+import '@/lib/gsapSetup'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
 import { SplitText } from 'gsap/SplitText'
@@ -203,6 +204,9 @@ export function ManifestoSection() {
                   <img
                     src={member.image}
                     alt={member.name}
+                    width={48}
+                    height={48}
+                    decoding="async"
                     className="h-12 w-12 flex-shrink-0 rounded-full border border-primary/20 object-cover"
                     loading="lazy"
                   />

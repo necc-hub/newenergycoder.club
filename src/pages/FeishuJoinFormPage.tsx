@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Checkbox } from '@/components/ui/checkbox'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useToast } from '@/hooks/use-toast'
 import { useTranslation } from '@/contexts/LanguageContext'
 import { Send, User, Briefcase, Code, Heart } from 'lucide-react'
@@ -49,6 +49,8 @@ export function FeishuJoinFormPage() {
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [hasConsent, setHasConsent] = useState(false)
+  // 蜜罐字段：对正常用户不可见，机器人填写后服务端静默丢弃
+  const honeypotRef = useRef<HTMLInputElement>(null)
   const { toast } = useToast()
   const t = useTranslation()
 
@@ -88,6 +90,7 @@ export function FeishuJoinFormPage() {
         },
         body: JSON.stringify({
           ...formData,
+          website: honeypotRef.current?.value || '',
           timestamp: new Date().toISOString(),
           source: '新能源极客俱乐部官网'
         })
@@ -148,6 +151,16 @@ export function FeishuJoinFormPage() {
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* 蜜罐字段：真实用户不可见，请勿填写 */}
+            <input
+              ref={honeypotRef}
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0 }}
+            />
             {/* 基本信息 */}
             <Card className="glass-card">
               <CardHeader>
