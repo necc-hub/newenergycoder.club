@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { Zap, Mail, MapPin } from 'lucide-react'
 import { useLanguage } from '../../contexts/LanguageContext'
 import bonjourIcon from '../../bonjour.ico'
+import necSignature from '../../assets/nec-signature.png?url'
 const wechatImg = 'https://cdn.newenergycoder.club/images/src/assets/wechat.png'
 
 // Custom icon components
@@ -17,7 +18,7 @@ export function Footer() {
   const { t } = useLanguage()
   
   return (
-    <footer className="bg-secondary mt-auto pt-10 pb-6">
+    <footer className="relative z-10 bg-secondary mt-auto pt-10 pb-6">
       <div className="container grid gap-8 md:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-2">
           <div className="flex items-center gap-2">
@@ -106,9 +107,28 @@ export function Footer() {
         </div>
       </div>
       
-      <div className="container mt-10 pt-6 border-t border-border">
+      {/* 品牌签名条：与官方邮件角标一致（NEC HUB · BUILT TO DAWN + 官网/Docs 二维码） */}
+      <div className="container mt-10 pt-8 border-t border-border">
+        <a
+          href="https://www.newenergycoder.club"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block mx-auto max-w-4xl"
+        >
+          <img
+            src={necSignature}
+            alt="NEC HUB · KEEP BUILDING — BUILT TO DAWN 为黎明而造，扫码连接 NEC 官网与 Docs 仓"
+            className="w-full h-auto rounded-lg border border-nec-line"
+            width="2000"
+            height="360"
+            decoding="async"
+          />
+        </a>
+      </div>
+
+      <div className="container mt-8 pt-6 border-t border-border">
         <div className="text-center text-sm text-muted-foreground">
-          <p>© 2025 New Energy Coder Club. All rights reserved.</p>
+          <p>© 2026 New Energy Coder Club. All rights reserved.</p>
           <p className="font-mono tabular-nums">苏ICP备2025187096号-1X</p>
         </div>
       </div>
