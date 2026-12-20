@@ -98,6 +98,7 @@ export const enTranslations: Translations = {
     logout: 'Log out',
     joinClub: 'Join Club',
     dashboard: 'Dashboard',
+    learning: 'Learn',
   },
   gallery: {
     title: 'Gallery',
@@ -981,6 +982,9 @@ export const enTranslations: Translations = {
     resources: 'Resources',
     contact: 'Contact',
     learningMaterials: 'Learning Materials',
+    electronicsBasics: 'Engineering Knowledge',
+    electronicsQuiz: 'Engineering Quiz',
+    releaseNotes: 'Release Notes',
     joinClub: 'Join Club',
     gettingStarted: 'Getting Started',
     techRoadmap: {

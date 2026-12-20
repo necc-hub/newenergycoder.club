@@ -175,7 +175,8 @@ export const zhTranslations: Translations = {
     login: '登录',
     logout: '退出',
     joinClub: '加入俱乐部',
-    dashboard: '控制台'
+    dashboard: '控制台',
+    learning: '学习'
   },
   gallery: {
     title: '照片墙',
@@ -980,6 +981,9 @@ export const zhTranslations: Translations = {
     resources: '资源',
     contact: '联系',
     learningMaterials: '学习资料',
+    electronicsBasics: '工程知识库',
+    electronicsQuiz: '工程刷题站',
+    releaseNotes: '更新说明',
     joinClub: '加入NEC仓库实验室',
     gettingStarted: '入门文档',
     techRoadmap: {

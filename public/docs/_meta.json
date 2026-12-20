@@ -38,6 +38,12 @@
       "title": "品牌规范",
       "description": "色板、排版、几何与物料落地",
       "order": 6
+    },
+    {
+      "slug": "updates",
+      "title": "更新日志",
+      "description": "学习区与站点功能的版本更新摘要",
+      "order": 7
     }
   ]
 }

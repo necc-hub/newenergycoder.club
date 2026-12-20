@@ -79,6 +79,24 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://www.newenergycoder.club/learning/electronics</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.newenergycoder.club/learning/electronics/quiz</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://www.newenergycoder.club/updates/electronics-learning</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://www.newenergycoder.club/learning/mechanical</loc>
     <lastmod>2026-08-12</lastmod>
     <changefreq>monthly</changefreq>
