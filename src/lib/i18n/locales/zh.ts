@@ -680,8 +680,8 @@ export const zhTranslations: Translations = {
     viewAllProjects: '查看所有项目'
   },
   events: {
-    title: 'Future / 未来',
-    description: '参加我们即将举行的可持续技术活动和研讨会',
+    title: '活动日常 / NEC Daily',
+    description: 'NEC 的日常节奏：A416 组会、台架测试、赛季备赛与出征复盘——只收录有公开出处或群内可核验记录的节点。',
     filterTitle: '筛选活动',
     expandFilters: '展开筛选',
     collapseFilters: '收起筛选',
@@ -701,7 +701,9 @@ export const zhTranslations: Translations = {
     filterHackathon: '黑客马拉松',
     filterSeminar: '研讨会',
     filterCompetition: '竞赛',
-    filterNetworking: '网络活动'
+    filterNetworking: '网络活动',
+    necDailyNote: 'A416 实验室日常',
+    necRecordNote: 'NEC 赛季记录'
   },
   resources: {
     title: '学习资源',

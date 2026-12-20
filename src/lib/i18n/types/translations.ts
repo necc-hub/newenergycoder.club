@@ -495,6 +495,8 @@ export interface Translations {
     filterSeminar: string;
     filterCompetition: string;
     filterNetworking: string;
+    necDailyNote: string;
+    necRecordNote: string;
   };
 
   // Feishu Form

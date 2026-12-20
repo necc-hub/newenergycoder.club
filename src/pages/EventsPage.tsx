@@ -15,171 +15,7 @@ import { useFilterAnimation } from '@/hooks/useFilterAnimation'
 import { useEventCounts } from '@/hooks/useEventCounts'
 import { useAccessibility } from '@/hooks/useAccessibility'
 import { FilterButton } from '@/components/ui/filter-button'
-
-type EventCategory = 'all' | 'workshop' | 'hackathon' | 'seminar' | 'competition' | 'networking'
-type EventStatus = 'upcoming' | 'past'
-
-interface Event {
-  id: string
-  title: string
-  description: string
-  image: string
-  category: EventCategory
-  date: string
-  time: string
-  location: string
-  participants: number
-  maxParticipants?: number
-  status: EventStatus
-  registrationUrl?: string
-  detailsUrl?: string
-}
-
-const mockEvents: Event[] = [
-  {
-    id: '1',
-    title: 'AGIROS II 智元开发者社区',
-    description: 'AGIROS 开源社区与智元开发者社区联合举办的上海站 Meetup，聚焦人形机器人、具身智能与开源生态，连接开发者、研究者与产业伙伴。',
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=400&h=250&fit=crop',
-    category: 'workshop',
-    date: '2025-09-20',
-    time: '14:00 - 17:00',
-    location: '模速空间，上海市徐汇区龙台路180号F2栋2层',
-    participants: 25,
-    maxParticipants: 30,
-    status: 'upcoming'
-  },
-  {
-    id: '7',
-    title: '每周二A416组会',
-    description: '定期举行的学术交流会议，欢迎研究生和本科生参与讨论最新的技术发展和研究进展。',
-    image: 'https://images.unsplash.com/photo-1517048676732-d65bc937f952?w=400&h=250&fit=crop',
-    category: 'seminar',
-    date: '2025-09-22',
-    time: '14:00 - 15:30',
-    location: 'A416会议室',
-    participants: 15,
-    maxParticipants: 25,
-    status: 'upcoming'
-  },
-  {
-    id: '8',
-    title: '2026ROBOCON NEC-RC竞赛',
-    description: '面向 2026 年 ROBOCON 机器人竞赛的专业训练小组。点击查看完整参赛指南，了解“武林探秘”、仿生足式、机器人排球三大赛项规则，以及 NEC 往年装车、报到、检录、搬场地的全流程。',
-    image: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=250&fit=crop',
-    category: 'competition',
-    date: '2025-10-01',
-    time: '09:00 - 18:00',
-    location: '玉衡A416',
-    participants: 8,
-    maxParticipants: 8,
-    status: 'upcoming',
-    detailsUrl: '/docs/events/robocon-2026',
-    registrationUrl: 'https://scn0bdoc8zxg.feishu.cn/share/base/form/shrcnmi2o0DhzfL6dAi2fTQYTvh'
-  },
-  {
-    id: '9',
-    title: 'AIC全球精英算法挑战赛 - 工业视觉赛项',
-    description: '参与AIC全球精英算法挑战赛工业视觉赛项，挑战计算机视觉和图像处理的前沿技术。',
-    image: 'https://images.unsplash.com/photo-1555949963-aa79dcee981c?w=400&h=250&fit=crop',
-    category: 'competition',
-    date: '2025-10-15',
-    time: '09:00 - 17:00',
-    location: '计算机视觉实验室',
-    participants: 3,
-    maxParticipants: 3,
-    status: 'upcoming'
-  },
-  {
-    id: '10',
-    title: 'AIC全球精英算法挑战赛 - 智能体赛项',
-    description: '参与AIC全球精英算法挑战赛智能体赛项，探索人工智能代理和多智能体系统的创新应用。',
-    image: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=250&fit=crop',
-    category: 'competition',
-    date: '2025-09-26',
-    time: '10:00 - 18:00',
-    location: '图书馆',
-    participants: 3,
-    maxParticipants: 3,
-    status: 'upcoming'
-  },
-  {
-    id: '2',
-    title: 'Green Tech Hackathon 2024',
-    description: '48-hour hackathon focused on developing sustainable technology solutions for environmental challenges.',
-    image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=250&fit=crop',
-    category: 'hackathon',
-    date: '2024-05-20',
-    time: '09:00 - 18:00 (2 days)',
-    location: 'Innovation Hub',
-    participants: 45,
-    maxParticipants: 60,
-    status: 'upcoming'
-  },
-  {
-    id: '4',
-    title: 'Web Development Bootcamp',
-    description: 'Intensive 3-day bootcamp covering modern web development with React, Node.js, and cloud deployment.',
-    image: 'https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=400&h=250&fit=crop',
-    category: 'workshop',
-    date: '2024-03-15',
-    time: '09:00 - 17:00',
-    location: 'Computer Lab B',
-    participants: 28,
-    maxParticipants: 30,
-    status: 'past'
-  },
-  {
-    id: '5',
-    title: 'Coding Competition 2024',
-    description: 'Annual programming contest with algorithmic challenges and prizes for top performers.',
-    image: 'https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?w=400&h=250&fit=crop',
-    category: 'competition',
-    date: '2024-02-28',
-    time: '10:00 - 16:00',
-    location: 'Main Hall',
-    participants: 85,
-    status: 'past'
-  },
-  {
-    id: '6',
-    title: 'Tech Networking Night',
-    description: 'Casual networking event for students, alumni, and industry professionals to connect and share experiences.',
-    image: 'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=400&h=250&fit=crop',
-    category: 'networking',
-    date: '2024-03-08',
-    time: '18:00 - 21:00',
-    location: 'Student Center',
-    participants: 65,
-    status: 'past'
-  },
-  {
-    id: '11',
-    title: 'AGL社区文档',
-    description: '汽车级Linux(AGL)官方文档，提供完整的开发指南和技术资源，涵盖信息娱乐、仪表盘、HUD、远程信息处理等汽车应用开发。',
-    image: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&h=250&fit=crop',
-    category: 'seminar',
-    date: '2025-11-01',
-    time: '全天可访问',
-    location: '在线文档平台',
-    participants: 0,
-    status: 'upcoming',
-    detailsUrl: 'https://docs.automotivelinux.org/en/master/'
-  },
-  {
-    id: '12',
-    title: 'Slake协作平台',
-    description: 'AGL项目协作平台，基于Atlassian Confluence的知识管理和团队协作工具，为AGL开发者提供项目文档和协作空间。',
-    image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=400&h=250&fit=crop',
-    category: 'networking',
-    date: '2025-11-01',
-    time: '全天可访问',
-    location: '在线协作平台',
-    participants: 0,
-    status: 'upcoming',
-    detailsUrl: 'https://lf-automotivelinux.atlassian.net/wiki/spaces/HOME/overview?mode=global'
-  }
-]
+import { necEvents, type EventCategory, type EventStatus, type NecEvent } from '@/data/events'
 
 const categoryFilters = [
   { key: 'all' as EventCategory, labelKey: 'filterAll' },
@@ -212,7 +48,7 @@ export function EventsPage() {
   // 使用自定义Hooks
   const headerHeight = useHeaderHeight()
   const { animationClass, triggerAnimation, isAnimating } = useFilterAnimation()
-  const eventCounts = useEventCounts(mockEvents, activeTab)
+  const eventCounts = useEventCounts(necEvents, activeTab)
   
   // 状态管理
   const [hoveredFilter, setHoveredFilter] = useState<EventCategory | null>(null)
@@ -227,7 +63,7 @@ export function EventsPage() {
   } = useAccessibility()
 
   const filterEvents = (status: EventStatus) => {
-    const statusFiltered = mockEvents.filter(event => event.status === status)
+    const statusFiltered = necEvents.filter(event => event.status === status)
     return selectedCategory === 'all' 
       ? statusFiltered 
       : statusFiltered.filter(event => event.category === selectedCategory)
@@ -249,7 +85,7 @@ export function EventsPage() {
     announceFilterChange(t.events[labelKey as keyof typeof t.events], count)
   }, [handleCategoryChange, announceFilterChange, t.events])
 
-  const EventCard = React.memo(({ event, selectedRatio = 'aspect-[3/4]' }: { event: Event; selectedRatio?: AspectRatio }) => (
+  const EventCard = React.memo(({ event, selectedRatio = 'aspect-[3/4]' }: { event: NecEvent; selectedRatio?: AspectRatio }) => (
     <Card className="glass-card hover-lift glow-hover group overflow-hidden">
       <div className={`${selectedRatio} overflow-hidden relative`}>
         <ImageProxy 
@@ -316,13 +152,20 @@ export function EventsPage() {
         </div>
         
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0 pt-3 border-t">
-          <div className="flex items-center gap-2 text-sm">
-            <Users className="h-4 w-4 text-primary" />
-            <span>
-              {event.participants} {t.events.participants}
-              {event.maxParticipants && ` / ${event.maxParticipants}`}
-            </span>
-          </div>
+          {event.participants > 0 ? (
+            <div className="flex items-center gap-2 text-sm">
+              <Users className="h-4 w-4 text-primary" />
+              <span>
+                {event.participants} {t.events.participants}
+                {event.maxParticipants && ` / ${event.maxParticipants}`}
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Users className="h-4 w-4 text-primary" />
+              <span>{event.status === 'upcoming' ? t.events.necDailyNote : t.events.necRecordNote}</span>
+            </div>
+          )}
           {event.status === 'past' && event.detailsUrl && (
             <Button 
               size="sm" 
@@ -344,8 +187,8 @@ export function EventsPage() {
       onAspectRatioChange={setSelectedRatio}
     >
       <SEO
-        title="社区活动"
-        description="新能源编程俱乐部活动日历：工作坊、黑客松、技术分享、RoboMaster 等机器人竞赛与开发者线下聚会。"
+        title="活动日常"
+        description="NEC 活动日常：ROBOCON 赛季备赛、A416 实验室台架测试、青年工程师交流与每周组会——只记录有出处、可核验的团队节点。"
         path="/events"
       />
       <div className="min-h-screen bg-gradient-to-br from-background to-accent/5">
