@@ -31,9 +31,12 @@ export interface ChannelItem {
 }
 
 // 官方账号入口：留空则不展示，补上链接即自动出现在档案区块
+// 链接均由俱乐部提供；带 ?from_tab_name=main 的抖音主页做归一化处理
 export const CHANNELS: ChannelItem[] = [
   { label: 'Bilibili 主页', platform: 'bilibili', url: 'https://space.bilibili.com/438904165' },
-  { label: '抖音', platform: 'douyin', url: '' },
+  { label: '小红书主页', platform: 'xiaohongshu', url: 'https://www.xiaohongshu.com/user/profile/651ac9730000000023027fa' },
+  { label: '抖音主页', platform: 'douyin', url: 'https://www.douyin.com/user/MS4wLjABAAAAhq6wkvU5rhYytLUQpQEoCSI4b4rSSlElEjNLRBlbtGY' },
+  { label: '抖音贺电视频作者', platform: 'douyin', url: 'https://www.douyin.com/user/MS4wLjABAAAAvp31hKFGqnsXN-lukTIWoJ_pQJB3gVHDffEEvTQBOwSLa6xQCY70FSXJ4x0KEWeG' },
   { label: '视频号', platform: 'wechat', url: '' },
 ]
 

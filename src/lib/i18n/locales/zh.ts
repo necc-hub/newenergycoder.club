@@ -727,9 +727,9 @@ export const zhTranslations: Translations = {
       sourceLabel: '来源',
       guidesTitle: '搭配资料',
       officialTitle: '官方账号',
-      officialDescription: 'Bilibili 为站内已核验的官方主页；公众号与小红书暂无公开直达链接，请扫页面底部二维码关注，或在对应 App 内搜索「新能源编程俱乐部」。',
+      officialDescription: 'Bilibili 与小红书为官方主页（链接由俱乐部提供）；公众号暂无公开直达链接，请扫页面底部二维码关注，或在对应 App 内搜索「新能源编程俱乐部」。',
       note: '资料来源：站内画廊 CDN 原图、赛场视频与参赛指南。发布时请保留出处，图片版权归 NEC 与赛事主办方共有。',
-      scanHint: '公众号 / 小红书：扫页面底部二维码关注（站内口径，见 llms-full.txt）；抖音暂未找到公开可核验主页，勿信同名仿冒号。',
+      scanHint: '公众号：扫页面底部二维码关注（站内口径，见 llms-full.txt）。抖音、小红书主页均以本站「官方账号」区链接为准。',
     }
   },
   resources: {

@@ -728,9 +728,9 @@ export const enTranslations: Translations = {
       sourceLabel: 'Source',
       guidesTitle: 'Pairs well with',
       officialTitle: 'Official channels',
-      officialDescription: 'Bilibili below is the verified official channel linked across the site. WeChat and Xiaohongshu have no public direct links yet — scan the QR code at the page footer, or search “新能源编程俱乐部” inside those apps.',
+      officialDescription: 'Bilibili and Xiaohongshu below are official channels (links provided by the club). WeChat has no public direct link yet — scan the page-footer QR code, or search “新能源编程俱乐部” inside the app.',
       note: 'Sources: in-site gallery CDN originals, venue videos and the ROBOCON 2026 guide. Keep attribution when posting; images © NEC and the competition organisers.',
-      scanHint: 'WeChat / Xiaohongshu: scan the page-footer QR code (see llms-full.txt). No verifiable public Douyin page found yet — beware lookalike accounts.',
+      scanHint: 'WeChat: scan the page-footer QR code (see llms-full.txt). Douyin and Xiaohongshu pages: use the Official channels links in this section.',
     }
   },
   resources: {
