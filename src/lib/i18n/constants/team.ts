@@ -1,7 +1,7 @@
 import { TeamMember } from '../types/translations';
 import djiLogo from '@/image/sponsor/dji.svg?url';
 import unitreeLogo from '@/image/sponsor/unitree.svg?url';
-import citLogo from '@/assets/CIT_Logo.png?url';
+import citLogo from '@/CIT_PV_Logo.png?url';
 
 export type SponsorLevel = 'strategic' | 'gold' | 'silver' | 'bronze' | 'partner';
 
@@ -712,7 +712,7 @@ export const sponsorMetas: SponsorMeta[] = [
   {
     id: 'dji',
     name: '大疆 DJI',
-    level: 'partner',
+    level: 'silver',
     image: djiLogo,
     website: 'https://www.dji.com/cn'
   },
