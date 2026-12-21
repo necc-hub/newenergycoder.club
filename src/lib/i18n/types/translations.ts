@@ -498,6 +498,31 @@ export interface Translations {
     filterNetworking: string;
     necDailyNote: string;
     necRecordNote: string;
+    promo: {
+      eyebrow: string;
+      title: string;
+      description: string;
+      mediaTitle: string;
+      mediaDescription: string;
+      imagesTitle: string;
+      imagesDescription: string;
+      copiesTitle: string;
+      copiesDescription: string;
+      copy: string;
+      copied: string;
+      copyFailed: string;
+      openOriginal: string;
+      downloadImage: string;
+      downloadVideo: string;
+      viewGallery: string;
+      viewGuide: string;
+      sourceLabel: string;
+      guidesTitle: string;
+      officialTitle: string;
+      officialDescription: string;
+      scanHint: string;
+      note: string;
+    };
   };
 
   // Feishu Form

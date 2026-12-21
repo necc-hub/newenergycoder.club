@@ -1,4 +1,5 @@
 import React, { useState, useCallback } from 'react'
+import { Toaster } from 'sonner'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -16,6 +17,7 @@ import { useEventCounts } from '@/hooks/useEventCounts'
 import { useAccessibility } from '@/hooks/useAccessibility'
 import { FilterButton } from '@/components/ui/filter-button'
 import { necEvents, type EventCategory, type EventStatus, type NecEvent } from '@/data/events'
+import { EventsPromo } from '@/components/events/EventsPromo'
 
 const categoryFilters = [
   { key: 'all' as EventCategory, labelKey: 'filterAll' },
@@ -82,8 +84,9 @@ export function EventsPage() {
 
   const handleFilterClick = useCallback((filter: EventCategory, labelKey: string, count: number) => {
     handleCategoryChange(filter)
-    announceFilterChange(t.events[labelKey as keyof typeof t.events], count)
-  }, [handleCategoryChange, announceFilterChange, t.events])
+    const label = t.events[labelKey as 'filterAll' | 'filterWorkshop' | 'filterHackathon' | 'filterSeminar' | 'filterCompetition' | 'filterNetworking']
+    announceFilterChange(typeof label === 'string' ? label : filter, count)
+  }, [handleCategoryChange, announceFilterChange, t])
 
   const EventCard = React.memo(({ event, selectedRatio = 'aspect-[3/4]' }: { event: NecEvent; selectedRatio?: AspectRatio }) => (
     <Card className="glass-card hover-lift glow-hover group overflow-hidden">
@@ -97,7 +100,7 @@ export function EventsPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
         <div className="absolute top-4 left-4">
           <Badge className={`${getCategoryColor(event.category)} border`}>
-            {t.events[`filter${event.category.charAt(0).toUpperCase() + event.category.slice(1)}` as keyof typeof t.events] || event.category}
+            {t.events[`filter${event.category.charAt(0).toUpperCase() + event.category.slice(1)}` as 'filterWorkshop' | 'filterHackathon' | 'filterSeminar' | 'filterCompetition' | 'filterNetworking'] || event.category}
           </Badge>
         </div>
         {event.status === 'upcoming' && (
@@ -358,7 +361,11 @@ export function EventsPage() {
             </Tabs>
           </div>
         </section>
+
+        {/* 宣传资料：赛场视频、可下载的宣传图与各平台发布文案 */}
+        <EventsPromo />
       </div>
+      <Toaster richColors position="top-center" />
 
     </PageLayout>
   )
