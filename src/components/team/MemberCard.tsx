@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, ChevronDown, ChevronUp } from 'lucide-react'
 import { ImageProxy } from '@/components/ui/image-proxy'
 import { getProjectById } from '@/data/projects'
 import { cn } from '@/lib/utils'
@@ -44,8 +44,10 @@ function MemberAvatar({
         <ImageProxy
           src={member.image}
           alt={member.name}
+          // imagePosition 允许单成员指定裁剪焦点（如张岩皓从左边裁剪）；未指定时回退 center
+          style={{ objectPosition: member.imagePosition ?? 'center' }}
           className={cn(
-            'w-full h-full object-center transition-transform duration-500',
+            'w-full h-full transition-transform duration-500',
             isPlaceholderAvatar
               ? 'object-contain p-[12%] group-hover:scale-105'
               : 'object-cover group-hover:scale-105',
@@ -95,6 +97,9 @@ export function MemberCard({
   const hasPublicContact = Boolean(member.gitee || member.github || member.bonjour || member.linkedin || member.email)
   // 品牌规范 v1.0 四部门 Tool-Finder 色标：仅 3px 左侧色条，不做大面积背景
   const department = deriveDepartment(member)
+  // 简介默认折叠：仅 DarrenPig 等显式标记 bioCollapsedByDefault 的成员在卡片内默认隐藏简介，个人主页展开显示
+  const [bioExpanded, setBioExpanded] = useState(!member.bioCollapsedByDefault)
+  const showBio = !member.bioCollapsedByDefault || bioExpanded
 
   // hover 动画由 index.css 中的 .team-card / .member-avatar-zoom 规则驱动，
   // 不再为每张卡挂 GSAP timeline + 监听器（页面上几十张卡时开销可观）
@@ -146,9 +151,56 @@ export function MemberCard({
 
       {isFeatured && (
         <CardContent className="px-4 pb-4 pt-0">
-          <p className="text-sm text-muted-foreground dark:text-gray-200 text-center mb-4 leading-relaxed drop-shadow-sm">
-            {member.bio}
-          </p>
+          {showBio ? (
+            <p className="text-sm text-muted-foreground dark:text-gray-200 text-center mb-4 leading-relaxed drop-shadow-sm">
+              {member.bio}
+            </p>
+          ) : null}
+          {member.bioCollapsedByDefault && (
+            <div className="flex justify-center mb-4">
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setBioExpanded((expanded) => !expanded)
+                }}
+                aria-expanded={bioExpanded}
+                className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+              >
+                {bioExpanded ? (
+                  <>
+                    收起简介
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  </>
+                ) : (
+                  <>
+                    展开简介
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+
+          {/* ROBOCON 赛季标注：有依据才填，无则不渲染 */}
+          {member.roboconSeasons && member.roboconSeasons.length > 0 && (
+            <div className="mb-4">
+              <h4 className="text-xs font-semibold text-muted-foreground dark:text-gray-300 mb-2 text-center drop-shadow-sm">
+                ROBOCON 赛季
+              </h4>
+              <div className="flex flex-wrap gap-2 justify-center">
+                {member.roboconSeasons.map((season) => (
+                  <Badge
+                    key={season}
+                    variant="outline"
+                    className="text-xs px-2.5 py-1 font-mono tabular-nums border-primary/40 bg-primary/10 text-primary font-medium shadow-sm"
+                  >
+                    ROBOCON {season}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* 技术栈标签 */}
           {member.tags && member.tags.length > 0 && (

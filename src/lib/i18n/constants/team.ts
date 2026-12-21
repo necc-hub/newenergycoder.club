@@ -1,6 +1,7 @@
 import { TeamMember } from '../types/translations';
 import djiLogo from '@/image/sponsor/dji.svg?url';
 import unitreeLogo from '@/image/sponsor/unitree.svg?url';
+import citLogo from '@/assets/CIT_Logo.png?url';
 
 export type SponsorLevel = 'strategic' | 'gold' | 'silver' | 'bronze' | 'partner';
 
@@ -33,6 +34,7 @@ export const maintainers: TeamMember[] = [
     name: 'DarrenPig',
     role: '现任维护者 · Club Founder & BSP 嵌软工程师',
     bio: 'Renewable energy researcher with a focus on AI applications for energy optimization.',
+    bioCollapsedByDefault: true,
     image: 'https://cdn.newenergycoder.club/images/src/image/maintainer/DarrenPig.jpg',
     tags: ['AI', 'BSP', '嵌入式', 'ROBOCON', '能源监测', 'openEuler'],
     skills: [
@@ -62,18 +64,19 @@ export const maintainers: TeamMember[] = [
   {
     id: 'chong-yao',
     name: '崇瑶',
-    role: '现任维护者 · 仓库运营',
-    bio: '具备 NEC 仓库运营相关参与经验，作为贡献者致力于优化仓库运营流程，当前专注于仓库相关事务的落地与优化工作。',
+    role: '现任维护者 · 赛事领队',
+    bio: '负责 NEC 赛事统筹与领队工作，牵头赛前组织、现场协调与赛后复盘。',
+    roboconSeasons: [2025, 2026],
     image: 'https://cdn.newenergycoder.club/images/src/image/contributors/崇瑶.jpg',
-    tags: ['仓库运营', '流程优化', '运营落地', '贡献者']
+    tags: ['赛事领队', '赛事统筹', '现场协调', '赛后复盘']
   },
   {
     id: 'huang-yi',
     name: '黄奕',
-    role: '现任维护者 · 运营 SIG',
+    role: '现任维护者 · 合规运营',
     bio: '负责赞助与商务合规对接，参与数据分析、数学建模等工作。',
     image: 'https://cdn.newenergycoder.club/images/src/image/contributors/黄奕.jpeg',
-    tags: ['数据分析', '数学建模', '运营 SIG', '赞助对接', '商务合规']
+    tags: ['合规运营', '数据分析', '数学建模', '赞助对接', '商务合规']
   },
 ];
 
@@ -85,14 +88,6 @@ export const sigMaintainers: TeamMember[] = [
     bio: 'NEC 机械组成员，参与机械图纸评审与场地搭建。',
     image: 'https://cdn.newenergycoder.club/images/src/image/contributors/毕卫亭.jpg',
     tags: ['机械 SIG', '机械设计', '图纸评审', '场地搭建']
-  },
-  {
-    id: 'hong-jiayue',
-    name: '洪嘉悦',
-    role: 'SIG 维护者 · 机械 SIG',
-    bio: '机械设计制造，CURC2027 机构 SIG 机械组成员，牵头新人任务分配与任务认领。',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/洪嘉悦.jpg',
-    tags: ['机械设计', '机械制造', 'CURC2027', 'ROBOCON', '机械 SIG']
   },
   {
     id: 'wei-wei',
@@ -119,14 +114,6 @@ export const sigMaintainers: TeamMember[] = [
     image: 'https://cdn.newenergycoder.club/images/src/image/developers/卢永杰-new.jpg',
     tags: ['视觉 SIG', '嵌入式开发', '运控算法', '算法部署', '协同设计', '算法优化'],
     github: 'https://github.com/luyongjie'
-  },
-  {
-    id: 'xu-haiting',
-    name: '徐海婷',
-    role: 'SIG 维护者 · 运营 SIG（2025-2026）',
-    bio: '2025-2026 赛季运营组 maintainer，前届由李一楠担任；同时负责财务流程与数据支撑。',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/徐海婷.jpg',
-    tags: ['运营 SIG', '财务管理', '预算控制', '风险防控', '数据分析', '流程优化', '成本管控']
   },
 ];
 
@@ -219,20 +206,6 @@ export const developers: TeamMember[] = [
     github: 'https://github.com/sunshirui'
   },
   { id: 'meng-jie', name: '孟洁', role: '嵌入式开发工程师', bio: '嵌入式开发工程师', image: 'https://cdn.newenergycoder.club/images/src/image/developers/孟洁.jpg' },
-  { id: 'zhang-luanxin', name: '张娈馨', role: '嵌入式开发工程师', bio: '学习嵌入式开发，专注于stm32，同时熟练使用sw等软件。', image: 'https://cdn.newenergycoder.club/images/src/image/developers/张娈馨.JPG' },
-  {
-    id: 'peng-keying',
-    name: '彭柯尹',
-    role: '机械R1机器人开发者',
-    bio: '画过图，拧过螺丝',
-    image: 'https://cdn.newenergycoder.club/images/src/image/developers/彭柯尹.jpg',
-    tags: ['新成员', '项目开发', '学习成长', 'Web开发', 'JavaScript', '团队协作'],
-    avatarStyle: 'bilevel',
-    projects: [
-  { id: '3', name: '20241201人形机器人主线', role: '机械开发', url: '/whitepapers/NEC新能源开发者社区-机器人.pdf' }
-    ],
-    github: 'https://github.com/pengkeying'
-  },
   { id: 'wen-yuting', name: '文钰婷', role: '嵌入式开发工程师', bio: '嵌入式开发工程师', image: 'https://cdn.newenergycoder.club/images/src/image/developers/文钰婷.JPEG' },
   { id: 'li-changchang', name: '李畅畅', role: '嵌入式开发工程师', bio: '电控，场地', image: 'https://cdn.newenergycoder.club/images/src/image/developers/李畅畅.jpg' },
   {
@@ -249,7 +222,85 @@ export const developers: TeamMember[] = [
   },
   { id: 'wang-yixi', name: '汪奕希', role: '视觉开发工程师', bio: '目前在视觉岗位', image: 'https://cdn.newenergycoder.club/images/src/image/developers/汪奕希.jpeg' },
   { id: 'wang-xinyi', name: '王欣怡', role: '嵌入式开发工程师', bio: '学习过51，32单片机以及sw建模', image: 'https://cdn.newenergycoder.club/images/src/image/developers/王欣怡.jpg' },
-  { id: 'chen-chunlin', name: '陈春林', role: '视觉算法工程师', bio: '高二拿过奥林匹克化学广西赛区市级二等奖', image: 'https://cdn.newenergycoder.club/images/src/image/developers/陈春林.jpeg' },
+  {
+    id: 'xia-wangxi',
+    name: '夏汪禧',
+    role: '仓库早期维护者',
+    bio: '仓库早期维护者，2024-2025 期间深度参与基线工程与竞赛资料整理',
+    roboconSeasons: [2024, 2025],
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/夏汪禧.jpeg',
+    tags: ['仓库维护', '嵌入式', 'ROBOCON', '基线工程'],
+    gitee: 'https://gitee.com/xia-wangxi'
+  },
+  {
+    id: 'cai-ruijie',
+    name: '蔡睿杰',
+    role: '贡献者',
+    bio: 'RC 排球机器人设计装配',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/蔡睿杰.jpg',
+    tags: ['机械设计', '机器人', 'RC', '装配']
+  },
+  {
+    id: 'ling-minfei',
+    name: '凌敏菲',
+    role: '贡献者',
+    bio: '硬件组成员',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/凌敏菲.jpeg',
+    tags: ['硬件组', '贡献者', 'NEC社区', '项目贡献']
+  },
+  {
+    id: 'liu-yingqi',
+    name: '刘英琪',
+    role: '嵌入式开发工程师',
+    bio: '专注于现代机器人技术栈，致力于构建高性能的机器人界面。',
+    image: 'https://cdn.newenergycoder.club/images/src/image/developer/刘英琪.png',
+    tags: ['React', 'TypeScript', 'Vue', '前端架构', 'UI/UX', 'Vite'],
+    github: 'https://github.com/liuyingqi'
+  },
+  {
+    id: 'cui-zhengyang',
+    name: '崔正阳',
+    role: '开发者 · 赞助者',
+    bio: '24年华为云iot大赛加入实验室，24RC全国机器人大赛正式接触机器人，25RC全程参与备赛 主要技能掌握为上位机控制，算法，仿真模型，',
+    roboconSeasons: [2024, 2025],
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributer/崔正阳.jpg',
+    tags: ['上位机控制', '算法开发', '仿真模型', 'ROBOCON', '华为云IoT', '机器人竞赛'],
+    github: 'https://github.com/cuizhengyang'
+  },
+  {
+    id: 'xiao-changting',
+    name: '肖长婷',
+    role: '视觉贡献者',
+    bio: '做视觉',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/肖长婷.jpg',
+    tags: ['视觉', '贡献者', 'NEC社区']
+  },
+  {
+    id: 'jiang-chengjiao',
+    name: '蒋骋娇',
+    role: '机械组贡献者',
+    bio: '绘图，采购，装配',
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/蒋骋娇.jpeg',
+    tags: ['机械设计', '绘图', '采购选型', '装配', '气动']
+  },
+  {
+    id: 'hong-jiayue',
+    name: '洪嘉悦',
+    role: 'SIG 维护者 · 机械 SIG',
+    bio: '机械设计制造，CURC2027 机构 SIG 机械组成员，牵头新人任务分配与任务认领。',
+    roboconSeasons: [2027],
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/洪嘉悦.jpg',
+    tags: ['机械设计', '机械制造', 'CURC2027', 'ROBOCON', '机械 SIG']
+  },
+  {
+    id: 'xu-haiting',
+    name: '徐海婷',
+    role: 'SIG 维护者 · 运营 SIG（2025-2026）',
+    bio: '2025-2026 赛季运营组 maintainer，前届由李一楠担任；同时负责财务流程与数据支撑。',
+    roboconSeasons: [2025, 2026],
+    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/徐海婷.jpg',
+    tags: ['运营 SIG', '财务管理', '预算控制', '风险防控', '数据分析', '流程优化', '成本管控']
+  },
 ];
 
 export const designers: TeamMember[] = [
@@ -275,6 +326,7 @@ export const designers: TeamMember[] = [
     role: '摄影&数据可视化&设计师&运营博主',
     bio: '会摄影，学艺术设计，做漂亮餐',
     image: 'https://cdn.newenergycoder.club/images/src/image/designers/张岩皓.jpeg',
+    imagePosition: 'left top',
     tags: ['摄影', '数据可视化', '艺术设计', '运营博主', '视觉传达', '内容创作']
   },
   {
@@ -331,23 +383,7 @@ export const designers: TeamMember[] = [
 
 export const contributors: TeamMember[] = [
   {
-    id: 'xia-wangxi',
-    name: '夏汪禧',
-    role: '仓库早期维护者',
-    bio: '仓库早期维护者，2024-2025 期间深度参与基线工程与竞赛资料整理',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/夏汪禧.jpeg',
-    tags: ['仓库维护', '嵌入式', 'ROBOCON', '基线工程'],
-    gitee: 'https://gitee.com/xia-wangxi'
-  },
-  {
-    id: 'cai-ruijie',
-    name: '蔡睿杰',
-    role: '贡献者',
-    bio: 'RC 排球机器人设计装配',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/蔡睿杰.jpg',
-    tags: ['机械设计', '机器人', 'RC', '装配']
-  },
-  { id: 'yan-wenying', name: '严文颖', role: '贡献者', bio: '数据库，运营', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/严文颖.jpg' },
+    id: 'yan-wenying', name: '严文颖', role: '贡献者', bio: '数据库，运营', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/严文颖.jpg' },
   {
     id: 'yu-haoming',
     name: '余浩铭',
@@ -356,23 +392,6 @@ export const contributors: TeamMember[] = [
     image: 'https://cdn.newenergycoder.club/images/src/image/contributors/余浩铭.jpg',
     tags: ['文艺工作', '运营编辑', '宣传策划', '文字编辑', 'NEC理念', '内容创作'],
     github: 'https://github.com/yuhaoming'
-  },
-  {
-    id: 'ling-minfei',
-    name: '凌敏菲',
-    role: '贡献者',
-    bio: '硬件组成员',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/凌敏菲.jpeg',
-    tags: ['硬件组', '贡献者', 'NEC社区', '项目贡献']
-  },
-  {
-    id: 'liu-yingqi',
-    name: '刘英琪',
-    role: '嵌入式开发工程师',
-    bio: '专注于现代机器人技术栈，致力于构建高性能的机器人界面。',
-    image: 'https://cdn.newenergycoder.club/images/src/image/developer/刘英琪.png',
-    tags: ['React', 'TypeScript', 'Vue', '前端架构', 'UI/UX', 'Vite'],
-    github: 'https://github.com/liuyingqi'
   },
   {
     id: 'shan-guangzhi',
@@ -419,15 +438,6 @@ export const contributors: TeamMember[] = [
     github: 'https://github.com/sunrujie'
   },
   { id: 'yue-tianjun', name: '岳添俊', role: 'C 语言贡献者', bio: 'c语言', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/岳添俊.jpg' },
-  {
-    id: 'cui-zhengyang',
-    name: '崔正阳',
-    role: '开发者 · 赞助者',
-    bio: '24年华为云iot大赛加入实验室，24RC全国机器人大赛正式接触机器人，25RC全程参与备赛 主要技能掌握为上位机控制，算法，仿真模型，',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributer/崔正阳.jpg',
-    tags: ['上位机控制', '算法开发', '仿真模型', 'ROBOCON', '华为云IoT', '机器人竞赛'],
-    github: 'https://github.com/cuizhengyang'
-  },
   { id: 'zhuang-haojun', name: '庄皓钧', role: '机械结构设计贡献者', bio: '负责机械结构设计与装配', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/庄皓钧.jpg' },
   { id: 'xu-kang', name: '徐康', role: '3D打印与建模贡献者', bio: '3D打印，建模', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/徐康.jpg' },
   { id: 'zhu-liangying', name: '朱靓颖', role: '数据分析贡献者', bio: '数据预测，数据分析，数学建模', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/朱靓颖.jpeg' },
@@ -540,22 +550,6 @@ export const contributors: TeamMember[] = [
     tags: ['视觉', '贡献者', 'NEC社区']
   },
   {
-    id: 'xiao-changting',
-    name: '肖长婷',
-    role: '视觉贡献者',
-    bio: '做视觉',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/肖长婷.jpg',
-    tags: ['视觉', '贡献者', 'NEC社区']
-  },
-  {
-    id: 'jiang-chengjiao',
-    name: '蒋骋娇',
-    role: '机械组贡献者',
-    bio: '绘图，采购，装配',
-    image: 'https://cdn.newenergycoder.club/images/src/image/contributors/蒋骋娇.jpeg',
-    tags: ['机械设计', '绘图', '采购选型', '装配', '气动']
-  },
-  {
     id: 'lu-jiahao',
     name: '陆家豪',
     role: '排球队机械组',
@@ -604,7 +598,20 @@ export const contributors: TeamMember[] = [
     tags: ['AI Agent', 'STM32', '嵌入式', '开源', '实习生']
   },
   { id: 'gu-jiaxin', name: '顾佳欣', role: '贡献者', bio: '数据库与unity传导', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/顾佳欣.jpg', tags: ['实习生'] },
-  { id: 'wei-pengcheng', name: '魏鹏程', role: '研究生贡献者', bio: '正在参与rc赛事', image: 'https://cdn.newenergycoder.club/images/src/image/contributors/魏鹏程.jpeg', tags: ['实习生'] },
+  {
+    id: 'peng-keying',
+    name: '彭柯尹',
+    role: '机械R1机器人开发者',
+    bio: '画过图，拧过螺丝',
+    image: 'https://cdn.newenergycoder.club/images/src/image/developers/彭柯尹.jpg',
+    tags: ['新成员', '项目开发', '学习成长', 'Web开发', 'JavaScript', '团队协作'],
+    avatarStyle: 'bilevel',
+    projects: [
+  { id: '3', name: '20241201人形机器人主线', role: '机械开发', url: '/whitepapers/NEC新能源开发者社区-机器人.pdf' }
+    ],
+    github: 'https://github.com/pengkeying'
+  },
+  { id: 'chen-chunlin', name: '陈春林', role: '视觉算法工程师', bio: '高二拿过奥林匹克化学广西赛区市级二等奖，RC27预备队员', image: 'https://cdn.newenergycoder.club/images/src/image/developers/陈春林.jpeg', roboconSeasons: [2027] },
 ];
 
 // 赞助商元数据 —— 仅保留不可译字段。显示文案（role/bio/tags/supports）见 zh.ts / en.ts 中的 team.sponsors
@@ -619,14 +626,14 @@ export const sponsorMetas: SponsorMeta[] = [
   {
     id: 'gpufree',
     name: 'GPUfree',
-    level: 'partner',
+    level: 'silver',
     image: 'https://cdn.newenergycoder.club/images/src/image/logo_GPU_Free.png',
     website: 'https://gpufree.org/'
   },
   {
     id: 'huaweicloud',
     name: 'Huawei Cloud (华为云)',
-    level: 'partner',
+    level: 'silver',
     image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/华为云.png',
     website: 'https://www.huaweicloud.com/'
   },
@@ -645,6 +652,13 @@ export const sponsorMetas: SponsorMeta[] = [
     website: 'https://summer-ospp.ac.cn/'
   },
   {
+    id: 'cit-optoelectronics',
+    name: '常州工学院光电工程学院',
+    level: 'strategic',
+    image: citLogo,
+    website: 'https://www.cit.edu.cn/'
+  },
+  {
     id: 'manifold',
     name: 'Manifold Tech (留形科技)',
     level: 'gold',
@@ -653,7 +667,7 @@ export const sponsorMetas: SponsorMeta[] = [
   },
   {
     id: 'oshwhub',
-    name: 'OSHWHUB (立创开源硬件平台)',
+    name: '嘉立创 JLC · OSHWHUB (立创开源硬件平台)',
     level: 'gold',
     image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/立创开源广场.png',
     website: 'https://oshwhub.com/explore'
@@ -673,20 +687,13 @@ export const sponsorMetas: SponsorMeta[] = [
     website: '#'
   },
   // 以下为 2026-12 整理的往期赞助记录：材料明确区分「已签协议 / 实物有据 / 申请接触中」。
-  // 仅将已签或实物有据方列入赞助等级；申请/接触中的大疆、宇树作为跟踪对象加入 partner。
+  // 仅将已签或实物有据方列入赞助等级；申请/接触中的大疆、宇树、维拉作为跟踪对象加入 partner。
   {
     id: 'amass',
     name: '艾迈斯 Amass',
     level: 'silver',
     image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/Amass.png',
     website: 'https://www.china-amass.com/'
-  },
-  {
-    id: 'jlc',
-    name: '嘉立创 JLC',
-    level: 'bronze',
-    image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/立创开源广场.png',
-    website: 'https://oshwhub.com/explore'
   },
   {
     id: 'ebaina',
@@ -704,7 +711,7 @@ export const sponsorMetas: SponsorMeta[] = [
   },
   {
     id: 'dji',
-    name: '大疆 DJI（申请中）',
+    name: '大疆 DJI',
     level: 'partner',
     image: djiLogo,
     website: 'https://www.dji.com/cn'
@@ -715,6 +722,18 @@ export const sponsorMetas: SponsorMeta[] = [
     level: 'partner',
     image: unitreeLogo,
     website: 'https://www.unitree.com/cn/'
+  },
+  {
+    id: 'wera',
+    name: 'Wera 维拉工具（洽谈中）',
+    level: 'partner',
+    website: 'https://www.wera.de/'
+  },
+  {
+    id: 'rt-thread',
+    name: 'RT-Thread',
+    level: 'partner',
+    website: 'https://www.rt-thread.org/'
   },
 ];
 

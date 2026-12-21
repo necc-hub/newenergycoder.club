@@ -274,6 +274,15 @@ export function MemberProfileContent({ member, collaborators, directionNames }: 
                 <Badge variant="outline" className="text-xs">
                   {t.team.filterLabels[member.group]}
                 </Badge>
+                {member.roboconSeasons?.map((season) => (
+                  <Badge
+                    key={season}
+                    variant="outline"
+                    className="text-xs font-mono tabular-nums border-primary/40 bg-primary/10 text-primary"
+                  >
+                    ROBOCON {season}
+                  </Badge>
+                ))}
               </div>
             </div>
 

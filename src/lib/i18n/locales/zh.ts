@@ -291,6 +291,8 @@ export const zhTranslations: Translations = {
       lastUpdated: '最后更新',
       roleDistribution: '角色分布',
       contributionStats: '贡献统计',
+      showAllContributors: '展开其余 {count} 位',
+      collapseContributors: '收起',
       mainResponsibilities: '主要职责',
       maintainerResponsibilities: '项目管理、代码审核、技术决策',
       sigMaintainerResponsibilities: '各技术方向维护、任务拆解与组内协作',
@@ -370,6 +372,16 @@ export const zhTranslations: Translations = {
         ]
       },
       {
+        role: '战略合作伙伴',
+        bio: '常州工学院光电工程学院，为 NEC 团队提供学院层面的战略合作支持，涵盖实验室资源、竞赛指导与学科实践场景。',
+        tags: ['学院支持', '实验室资源', '竞赛指导'],
+        supports: [
+          { item: '实验室与场地资源支持' },
+          { item: '竞赛备赛与技术指导' },
+          { item: '学科交叉实践场景' }
+        ]
+      },
+      {
         role: '金牌赞助商',
         bio: '专注于智能空间感知与三维重建技术的研发与应用。',
         tags: ['3D打印', '创新科技'],
@@ -380,12 +392,13 @@ export const zhTranslations: Translations = {
       },
       {
         role: '金牌赞助商',
-        bio: '专业开源硬件开发平台，提供PCB打样、元器件采购一站式服务。',
-        tags: ['开源硬件', 'PCB打样'],
+        bio: '嘉立创旗下开源硬件平台（OSHWHUB），提供 EDA、PCB 打样与元器件供应链一站式服务；团队控制板与驱动板在此完成打样和装配，硬件文件开源。',
+        tags: ['PCB 打样', '开源硬件', '实物有据'],
         supports: [
-          { item: 'PCB打样券', quantity: '年度额度' },
-          { item: '元器件采购支持' },
-          { item: '开源广场曝光推荐' }
+          { item: '控制板与驱动板打样' },
+          { item: '教育价打样服务', quantity: '2026-06 发票 840.88 元' },
+          { item: 'PCB打样券与元器件采购支持' },
+          { item: '开源广场项目展示' }
         ]
       },
       {
@@ -419,16 +432,6 @@ export const zhTranslations: Translations = {
         ]
       },
       {
-        role: 'PCB 打样合作伙伴 · 实物有据',
-        bio: '嘉立创旗下开源硬件社区提供 EDA、PCB 打样与元器件供应链，团队控制板与驱动板在此完成打样和装配，硬件文件开源。',
-        tags: ['PCB 打样', '开源硬件', '实物有据'],
-        supports: [
-          { item: '控制板与驱动板打样' },
-          { item: '教育价打样服务', quantity: '2026-06 发票 840.88 元' },
-          { item: '开源广场项目展示' }
-        ]
-      },
-      {
         role: '技术社区伙伴',
         bio: '嵌入式与国产 SoC 技术社区。2025 年星闪开发小车经 openEuler 社区打板经费落地，团队成立星闪工作小组并完成手柄联调。',
         tags: ['星闪开发板', '技术社区', '实物有据'],
@@ -448,12 +451,12 @@ export const zhTranslations: Translations = {
         ]
       },
       {
-        role: '申请中 · 未计入已获赞助',
-        bio: '已按 2026 队赞助权益指南提交申请，咨询电机教育折扣与赛务对接，目前尚无结果；仅作合作跟踪，不计入已获赞助。',
-        tags: ['申请中', '电机', '教育折扣'],
+        role: '教育优惠赞助 · 2025–2026',
+        bio: '大疆 DJI 已于 2025–2026 赛季提供教育优惠支持，感谢其对 NEC 机器人竞赛与工程实践的支持。本条仅记录已确认的教育优惠，不扩展为其他权益承诺。',
+        tags: ['教育优惠', '已确认支持', '2025–2026'],
         supports: [
-          { item: '2026 赞助权益申请已提交' },
-          { item: '电机教育折扣咨询' }
+          { item: '2025–2026 赛季教育优惠', quantity: '已确认支持' },
+          { item: '竞赛与工程实践设备支持咨询' }
         ]
       },
       {
@@ -464,6 +467,25 @@ export const zhTranslations: Translations = {
           { item: '小红书品牌笔记', quantity: '已发布' },
           { item: '教育价或样品支持洽谈' },
           { item: '队服与展板露出方案' }
+        ]
+      },
+      {
+        role: '洽谈中 · 未计入已获赞助',
+        bio: 'Wera 维拉工具合作正在洽谈中，拟围绕精密工具与团队装配维护需求推进；目前仅作合作跟踪，尚未确认产品支持，不计入已获赞助。Logo 待正式材料补充后替换。',
+        tags: ['洽谈中', '精密工具', '团队装配'],
+        supports: [
+          { item: '精密工具合作洽谈进行中' },
+          { item: '团队装配与维护工具需求对接' }
+        ]
+      },
+      {
+        role: '实时操作系统伙伴',
+        bio: '国产开源实时操作系统 RT-Thread，为机器人电控与实时控制提供操作系统基础；团队 MICA 混合关键部署项目以 RT-Thread 作为实时域验证。',
+        tags: ['实时操作系统', 'RTOS', '嵌入式'],
+        supports: [
+          { item: 'RT-Thread 操作系统与 BSP 支持' },
+          { item: 'MICA 混合关键部署验证' },
+          { item: '嵌入式实时控制技术资料' }
         ]
       }
     ],

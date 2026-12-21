@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from '@/contexts/LanguageContext'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { BarChart3, Users, Code, Palette, Heart, ExternalLink, Building2 } from 'lucide-react'
+import { BarChart3, Users, Code, Palette, Heart, ExternalLink, Building2, ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
@@ -322,9 +322,11 @@ interface TeamSectionProps {
   variant?: 'featured' | 'compact'
   /** 品牌规范 v1.0 双语工程编号，如 "01 // CORE" */
   code?: string
+  /** 默认折叠：整段分组默认收起，点击展开按钮展开（2026-12-22：Early Founders、Contributor 默认折叠） */
+  collapsedByDefault?: boolean
 }
 
-function TeamSection({ title, members, selectedRatio, variant = 'compact', code }: TeamSectionProps) {
+function TeamSection({ title, members, selectedRatio, variant = 'compact', code, collapsedByDefault = false }: TeamSectionProps) {
   const navigate = useNavigate()
   const isFeatured = variant === 'featured'
   const sectionRef = useRef<HTMLElement>(null)
@@ -332,6 +334,9 @@ function TeamSection({ title, members, selectedRatio, variant = 'compact', code 
   // 跟踪当前已渲染的卡片集合是否已跑过入场动画。
   // 首次挂载跑入场；之后 members 变化（filter 切换）由 TeamPage 的 Flip 接管，不再重跑入场。
   const hasPlayedIntroRef = useRef(false)
+  // 默认折叠的分组（Early Founders / Contributor）初始收起，用户点击展开后显示卡片网格
+  const [expanded, setExpanded] = useState(!collapsedByDefault)
+  const showMembers = !collapsedByDefault || expanded
 
   useGSAP(() => {
     const shouldPlayIntro = !hasPlayedIntroRef.current
@@ -407,7 +412,30 @@ function TeamSection({ title, members, selectedRatio, variant = 'compact', code 
           {title}
         </h2>
         <div className="w-20 h-1 bg-gradient-to-r from-primary to-secondary mx-auto rounded-full shadow-sm"></div>
+        {collapsedByDefault && members.length > 0 && (
+          <div className="mt-4">
+            <button
+              type="button"
+              onClick={() => setExpanded((value) => !value)}
+              aria-expanded={expanded}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 px-4 py-2 text-sm text-primary transition-colors hover:border-primary/60 hover:bg-primary/10"
+            >
+              {expanded ? (
+                <>
+                  收起本组 {members.length} 人
+                  <ChevronUp className="h-4 w-4" />
+                </>
+              ) : (
+                <>
+                  展开本组 {members.length} 人
+                  <ChevronDown className="h-4 w-4" />
+                </>
+              )}
+            </button>
+          </div>
+        )}
       </div>
+      {showMembers && (
       <div
         ref={gridRef}
         className={cn(
@@ -429,6 +457,7 @@ function TeamSection({ title, members, selectedRatio, variant = 'compact', code 
           />
         ))}
       </div>
+      )}
     </section>
   )
 }
@@ -893,10 +922,10 @@ export function TeamPage() {
         {/* Team Sections —— 入场动画由 TeamSection 内部 useGSAP 自管理（仅首次播放），筛选切换时由 Flip 接管 */}
         <TeamSection code="01 // CORE" title={t.team.maintainerTitle} members={filteredMembers.maintainers} selectedRatio={selectedRatio} variant="featured" />
         <TeamSection code="02 // SIG" title={t.team.sigMaintainerTitle} members={filteredMembers.sigMaintainers} selectedRatio={selectedRatio} variant="featured" />
-        <TeamSection code="03 // ORIGIN" title={t.team.earlyFounderTitle} members={filteredMembers.earlyFounders} selectedRatio={selectedRatio} variant="featured" />
+        <TeamSection code="03 // ORIGIN" title={t.team.earlyFounderTitle} members={filteredMembers.earlyFounders} selectedRatio={selectedRatio} variant="featured" collapsedByDefault />
         <TeamSection code="04 // DEV" title={t.team.developerTitle} members={filteredMembers.developers} selectedRatio={selectedRatio} variant="compact" />
         <TeamSection code="05 // DESIGN" title={t.team.designerTitle} members={filteredMembers.designers} selectedRatio={selectedRatio} variant="compact" />
-        <TeamSection code="06 // CONTRIBUTORS" title={t.team.contributorTitle} members={filteredMembers.contributors} selectedRatio={selectedRatio} variant="compact" />
+        <TeamSection code="06 // CONTRIBUTORS" title={t.team.contributorTitle} members={filteredMembers.contributors} selectedRatio={selectedRatio} variant="compact" collapsedByDefault />
 
         {/* Team Analytics Section */}
         <div className="mt-16 mb-12">
@@ -989,7 +1018,8 @@ export function TeamPage() {
           </Card>
         </div>
 
-        {/* Team Project Photo Section */}
+        {/* Team Project Photo Section —— 暂时注释（2026-12-22 检查确认 CDN 图片本身可达；页面端因图上叠加暗色遮罩层导致看起来不显示，先注释，恢复时删去注释并去掉遮罩层） */}
+        {/*
         <div className="mt-16 mb-12">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold tracking-tight mb-4 text-foreground drop-shadow-lg dark:text-white dark:drop-shadow-2xl">
@@ -1018,6 +1048,7 @@ export function TeamPage() {
             </CardContent>
           </Card>
         </div>
+        */}
 
         {/* Additional Team Photos Section */}
         <div className="mt-16 mb-12">

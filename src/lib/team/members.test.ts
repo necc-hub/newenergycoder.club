@@ -53,7 +53,50 @@ describe('member constants', () => {
     expect(designers.slice(-2).map(m => m.name)).toEqual(['印书瑶', '韩祺冉'])
     expect(designers.at(-2)?.tags).toContain('实习生')
     expect(contributors.some(m => m.id === 'sun-wenyan' && m.tags?.includes('实习生'))).toBe(true)
-    tail(contributors, ['刘小榆', '顾佳欣', '魏鹏程'])
+    // 贡献者组末尾四位（刘小榆、顾佳欣保留实习生标签；彭柯尹、陈春林 2026-12-22 由 Developer 移入，保留原标签）
+    expect(contributors.slice(-4).map(m => m.name)).toEqual(['刘小榆', '顾佳欣', '彭柯尹', '陈春林'])
+    expect(contributors.at(-4)?.tags).toContain('实习生')
+    expect(contributors.at(-3)?.tags).toContain('实习生')
+    expect(contributors.some(m => m.id === 'peng-keying')).toBe(true)
+    expect(contributors.some(m => m.id === 'chen-chunlin')).toBe(true)
+    // 已移除成员不再出现在任何分组（2026-12-22 用户确认从贡献清单去掉）
+    const all = [...maintainers, ...sigMaintainers, ...earlyFounders, ...developers, ...designers, ...contributors]
+    expect(all.some(m => m.id === 'wei-pengcheng')).toBe(false)
+    expect(all.some(m => m.id === 'zhang-luanxin')).toBe(false)
+    // 指定成员移入 Developer 组（2026-12-22 用户确认：含原 SIG 的洪嘉悦、徐海婷一并迁入）
+    const movedToDevelopers = ['hong-jiayue', 'xu-haiting', 'xia-wangxi', 'cai-ruijie', 'ling-minfei', 'liu-yingqi', 'cui-zhengyang', 'xiao-changting', 'jiang-chengjiao']
+    for (const id of movedToDevelopers) {
+      expect(developers.some(m => m.id === id)).toBe(true)
+    }
+    // 崇瑶、黄奕角色改名（2026-12-22 用户确认）
+    const chongYao = maintainers.find(m => m.id === 'chong-yao')
+    expect(chongYao?.role).toBe('现任维护者 · 赛事领队')
+    expect(chongYao?.tags).not.toContain('仓库运营')
+    const huangYi = maintainers.find(m => m.id === 'huang-yi')
+    expect(huangYi?.role).toBe('现任维护者 · 合规运营')
+    expect(huangYi?.tags).not.toContain('运营 SIG')
+    // 张岩皓头像从左边裁剪（2026-12-22 用户确认：Designer 组）
+    expect(designers.find(m => m.id === 'zhang-yanhao')?.imagePosition).toBe('left top')
+    // DarrenPig 英文简介默认折叠隐藏（2026-12-22 用户确认）
+    const darren = maintainers.find(m => m.id === 'darrenpig')
+    expect(darren?.bio).toBe('Renewable energy researcher with a focus on AI applications for energy optimization.')
+    expect(darren?.bioCollapsedByDefault).toBe(true)
+    // ROBOCON 赛季标注：只标有依据的成员（2026-12-22 按现有资料核对后回填）
+    const seasonsById: Record<string, number[]> = {
+      'hong-jiayue': [2027],
+      'xu-haiting': [2025, 2026],
+      'xia-wangxi': [2024, 2025],
+      'cui-zhengyang': [2024, 2025],
+      'chen-chunlin': [2027],
+      'chong-yao': [2025, 2026],
+    }
+    for (const [id, seasons] of Object.entries(seasonsById)) {
+      expect(all.find(m => m.id === id)?.roboconSeasons).toEqual(seasons)
+    }
+    // 其余本轮迁移成员暂无赛季依据，不标注
+    for (const id of ['cai-ruijie', 'ling-minfei', 'liu-yingqi', 'xiao-changting', 'jiang-chengjiao', 'peng-keying']) {
+      expect(all.find(m => m.id === id)?.roboconSeasons).toBeUndefined()
+    }
   })
 
   it('keeps 卢永杰 only in the vision SIG group', () => {
@@ -86,14 +129,16 @@ describe('localized member directory', () => {
     const enDarren = english.find(m => m.id === 'darrenpig')
     const zhDarren = chinese.find(m => m.id === 'darrenpig')
     expect(zhDarren?.role).toContain('实验室')
+    expect(zhDarren?.bioCollapsedByDefault).toBe(true)
     expect(zhDarren?.projects).toEqual(enDarren?.projects)
     expect(enDarren?.directions).toEqual(zhDarren?.directions)
   })
 
-  it('maps the drifted Chinese name 彭柯颖 back to the canonical peng-keying id', () => {
+  it('maps peng-keying (彭柯尹, ex-Developer) to the contributors group', () => {
     const chinese = buildMemberDirectory(translations.zh.team)
     const member = findMember(chinese, 'peng-keying')
-    expect(member?.name).toBe('彭柯颖')
+    expect(member?.name).toBe('彭柯尹')
+    expect(member?.group).toBe('contributors')
     expect(member?.projects?.length).toBeGreaterThan(0)
   })
 

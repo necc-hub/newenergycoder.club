@@ -1,7 +1,7 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from '@/contexts/LanguageContext'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { BarChart3, Users, Code2, GitCommit, Trophy } from 'lucide-react'
+import { BarChart3, Users, Code2, GitCommit, Trophy, ChevronDown, ChevronUp } from 'lucide-react'
 import { GithubIcon } from '@/components/ui/brand-icons'
 import '@/lib/gsapSetup'
 import { useGSAP } from '@gsap/react'
@@ -38,6 +38,14 @@ export function TeamAnalysisSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const headerRef = useRef<HTMLDivElement>(null)
   const cardsRef = useRef<HTMLDivElement>(null)
+  // Contribution Statistics：榜单默认只展示前三名，其余折叠
+  const [topContributorsExpanded, setTopContributorsExpanded] = useState(false)
+  const TOP_CONTRIBUTORS_VISIBLE = 3
+  const topContributors = giteeStats.contributors.top
+  const visibleTopContributors = topContributorsExpanded
+    ? topContributors
+    : topContributors.slice(0, TOP_CONTRIBUTORS_VISIBLE)
+  const hiddenTopContributorsCount = topContributors.length - TOP_CONTRIBUTORS_VISIBLE
 
   const composition = [
     { label: t.team.maintainerTitle, count: maintainers.length, icon: Trophy },
@@ -178,7 +186,7 @@ export function TeamAnalysisSection() {
               <div>
                 <h4 className="text-sm font-semibold text-muted-foreground mb-3">Top Contributors</h4>
                 <div className="space-y-2">
-                  {giteeStats.contributors.top.map((contributor, index) => (
+                  {visibleTopContributors.map((contributor, index) => (
                     <div
                       key={contributor.name}
                       className="flex items-center justify-between p-2 rounded-lg bg-muted/50"
@@ -193,6 +201,26 @@ export function TeamAnalysisSection() {
                     </div>
                   ))}
                 </div>
+                {hiddenTopContributorsCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setTopContributorsExpanded((expanded) => !expanded)}
+                    aria-expanded={topContributorsExpanded}
+                    className="mt-3 inline-flex items-center gap-1 text-sm text-primary hover:text-primary/80 transition-colors"
+                  >
+                    {topContributorsExpanded ? (
+                      <>
+                        {t.team.analytics.collapseContributors}
+                        <ChevronUp className="h-4 w-4" />
+                      </>
+                    ) : (
+                      <>
+                        {t.team.analytics.showAllContributors.replace('{count}', String(hiddenTopContributorsCount))}
+                        <ChevronDown className="h-4 w-4" />
+                      </>
+                    )}
+                  </button>
+                )}
                 <p className="text-xs text-muted-foreground/70 mt-4 leading-relaxed">
                   以上数据来自公开 git 提交历史，仅展示昵称与提交次数。
                   如需移除或修改你的展示信息，请通过{' '}

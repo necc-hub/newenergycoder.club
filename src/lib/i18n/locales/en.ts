@@ -223,6 +223,8 @@ export const enTranslations: Translations = {
       lastUpdated: 'Last Updated',
       roleDistribution: 'Role Distribution',
       contributionStats: 'Contribution Statistics',
+      showAllContributors: 'Show all {count}',
+      collapseContributors: 'Collapse',
       mainResponsibilities: 'Main Responsibilities',
       maintainerResponsibilities: 'Project management, code review, technical decisions',
       sigMaintainerResponsibilities: 'Technical direction ownership, task breakdown, and group coordination',
@@ -291,6 +293,16 @@ export const enTranslations: Translations = {
         ]
       },
       {
+        role: 'Strategic Partner',
+        bio: 'School of Optoelectronic Engineering, Changzhou Institute of Technology — provides institute-level strategic support including lab resources, competition mentoring and interdisciplinary practice.',
+        tags: ['Institute Support', 'Lab Resources', 'Competition Mentoring'],
+        supports: [
+          { item: 'Laboratory and venue resources' },
+          { item: 'Competition mentoring and technical guidance' },
+          { item: 'Interdisciplinary practice scenarios' }
+        ]
+      },
+      {
         role: 'Gold Sponsor',
         bio: 'Focused on R&D and applications of intelligent spatial perception and 3D reconstruction.',
         tags: ['3D Printing', 'Innovative Tech'],
@@ -301,11 +313,12 @@ export const enTranslations: Translations = {
       },
       {
         role: 'Gold Sponsor',
-        bio: 'Professional open-source hardware platform offering one-stop PCB prototyping and component sourcing.',
-        tags: ['Open Hardware', 'PCB Prototyping'],
+        bio: 'JLC Open Source Hardware Platform (OSHWHUB) provides one-stop EDA, PCB prototyping and component supply; NEC control and driver boards were fabricated and assembled through it, with hardware files published open-source.',
+        tags: ['PCB Prototyping', 'Open Hardware', 'Invoice on File'],
         supports: [
-          { item: 'PCB prototyping credits', quantity: 'Annual quota' },
-          { item: 'Component sourcing support' },
+          { item: 'Control and driver board prototyping' },
+          { item: 'Education-priced fabrication', quantity: 'RMB 840.88 invoice, Jun 2026' },
+          { item: 'PCB prototyping credits and component sourcing' },
           { item: 'OSHWHUB featured placement' }
         ]
       },
@@ -340,16 +353,6 @@ export const enTranslations: Translations = {
         ]
       },
       {
-        role: 'PCB Prototyping Partner · In-kind with Invoice',
-        bio: 'A subsidiary open-hardware community of JLC providing EDA tools, PCB prototyping and component supply. NEC control and driver boards were fabricated and assembled through it, with hardware files published open-source.',
-        tags: ['PCB Prototyping', 'Open Hardware', 'Invoice on File'],
-        supports: [
-          { item: 'Control and driver board prototyping' },
-          { item: 'Education-priced fabrication', quantity: 'RMB 840.88 invoice, Jun 2026' },
-          { item: 'Open hardware project showcase' }
-        ]
-      },
-      {
         role: 'Technical Community Partner',
         bio: 'Embedded and domestic SoC community. A NearLink development car arrived in April 2025 through the openEuler community fabrication budget; a NearLink working group was formed and controller joint debugging completed.',
         tags: ['NearLink Dev Board', 'Tech Community', 'In-kind'],
@@ -369,12 +372,12 @@ export const enTranslations: Translations = {
         ]
       },
       {
-        role: 'Application Stage · Not Counted as Confirmed Support',
-        bio: 'An application was submitted under the 2026 team sponsorship guide for motor education pricing and competition-desk coordination. No decision has been recorded; listed only for tracking, not as received support.',
-        tags: ['Application Stage', 'Motors', 'Education Pricing'],
+        role: 'Education Discount Support · 2025–2026',
+        bio: 'DJI provided education discount support in the 2025–2026 season for NEC robotics competition and engineering practice. This entry records the confirmed education discount only and does not extend to other benefit commitments.',
+        tags: ['Education Discount', 'Confirmed Support', '2025–2026'],
         supports: [
-          { item: '2026 sponsorship application submitted' },
-          { item: 'Motor education discount enquiry' }
+          { item: '2025–2026 season education discount', quantity: 'Confirmed support' },
+          { item: 'Competition and engineering equipment support enquiry' }
         ]
       },
       {
@@ -385,6 +388,25 @@ export const enTranslations: Translations = {
           { item: 'Xiaohongshu brand note', quantity: 'Published' },
           { item: 'Education pricing / sample discussion' },
           { item: 'Jersey and banner placement proposal' }
+        ]
+      },
+      {
+        role: 'Negotiation Stage · Not Counted as Confirmed Support',
+        bio: 'Cooperation with Wera precision tools is under negotiation around team assembly and maintenance needs. This entry is for tracking only; no product support has been confirmed and it is not counted as received support. Logo to be replaced once official materials are available.',
+        tags: ['Negotiation Stage', 'Precision Tools', 'Team Assembly'],
+        supports: [
+          { item: 'Precision tool cooperation under negotiation' },
+          { item: 'Team assembly and maintenance tool requirements' }
+        ]
+      },
+      {
+        role: 'Real-Time OS Partner',
+        bio: 'Domestic open-source real-time operating system RT-Thread provides the OS foundation for robot electronics and real-time control; the team MICA mixed-criticality deployment project validates RT-Thread as the real-time domain.',
+        tags: ['Real-Time OS', 'RTOS', 'Embedded'],
+        supports: [
+          { item: 'RT-Thread OS and BSP support' },
+          { item: 'MICA mixed-criticality deployment validation' },
+          { item: 'Embedded real-time control technical materials' }
         ]
       }
     ],

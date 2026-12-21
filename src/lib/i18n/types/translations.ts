@@ -12,6 +12,12 @@ export interface TeamMember {
   projects?: { id: string; name: string; role: string; url?: string }[];
   /** 头像视觉风格 */
   avatarStyle?: 'normal' | 'bilevel' | 'duotone';
+  /** 头像在卡片中的裁剪焦点（CSS object-position），默认 center；如 'left top' 表示从左边裁剪优先保留左侧 */
+  imagePosition?: string;
+  /** 卡片内简介默认折叠隐藏，点击展开后显示；个人主页仍保留完整简介 */
+  bioCollapsedByDefault?: boolean;
+  /** 参与的 ROBOCON 赛季年份（如 [2024, 2025]），卡片与个人主页以徽章展示；无依据不填 */
+  roboconSeasons?: number[];
   gitee?: string;
   github?: string;
   linkedin?: string;
@@ -159,6 +165,8 @@ export interface Translations {
       lastUpdated: string;
       roleDistribution: string;
       contributionStats: string;
+      showAllContributors: string;
+      collapseContributors: string;
       mainResponsibilities: string;
       maintainerResponsibilities: string;
       sigMaintainerResponsibilities: string;
