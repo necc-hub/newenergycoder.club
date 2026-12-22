@@ -236,4 +236,11 @@ CI (`.github/workflows/ci.yml`) runs `pnpm build`, `pnpm test`, and Playwright s
 
 ## License
 
-This project is licensed under the MIT License.
+Original NEC source code in this repository is released under the [MIT License](./LICENSE); see the root `LICENSE` file for the full text.
+
+The following assets and dependencies keep their own licenses and are not relicensed under MIT (see [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) for details):
+
+- Team logos/trademarks, member avatars and portraits (`src/image/`), sponsor logos, and vendor product images belong to their respective rights holders;
+- Bundled Inter and JetBrains Mono fonts are licensed under the SIL Open Font License 1.1 (`public/fonts/OFL.txt` and `public/fonts/JetBrainsMono-OFL.txt`);
+- `gsap` / `@gsap/react` are used under the GSAP Standard 'no charge' license;
+- External RoboWiki code and curated datasets pulled via `robopedia.lock.json` are governed by AGPL-3.0 and are never bundled into this repository or `dist`.

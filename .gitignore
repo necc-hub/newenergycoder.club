@@ -35,3 +35,7 @@ src/data/team-gitee-stats.json.fallback
 
 # Local photo-review scratch directories
 .photo-review-*/
+
+# External RoboWiki snapshot / SQLite index (pulled by scripts/sync-robopedia.mjs)
+.robopedia/
+__pycache__/

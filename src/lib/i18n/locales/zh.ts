@@ -1039,7 +1039,7 @@ export const zhTranslations: Translations = {
       description: '专业的技术发展指导'
     },
     address: '江苏省常州市新北区辽河路666号常州工学院辽河路校区玉衡A416仓库实验室',
-    copyright: '© 2025 新能源编程俱乐部。保留所有权利。'
+    copyright: '© 2025-2026 新能源编程俱乐部。代码基于 MIT License 开源。'
   },
   
   // 学习路径和技术路线翻译
