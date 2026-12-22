@@ -26,9 +26,11 @@ describe('sponsor case outcomes', () => {
     })
   })
 
-  it('does not overstate outcomes for pending partners', () => {
+  it('links the verified CSDN review for benq without claiming ongoing sponsorship', () => {
     const benq = SPONSOR_CASES.find((item) => item.id === 'benq')
-    expect(benq?.outcomeLinks ?? []).toHaveLength(0)
-    expect(benq?.outcomes[0]).toContain('尚无已确认')
+    expect(benq?.outcomeLinks?.some((link) => link.url.includes('148781911'))).toBe(true)
+    expect(benq?.outcomes[0]).toContain('众测')
+    expect(benq?.outcomes[1]).toContain('长期赞助明细仍待确认')
+    expect(SPONSOR_EVIDENCE.find((entry) => entry.sponsorId === 'benq')?.status).toBe('details-pending')
   })
 })

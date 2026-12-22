@@ -199,13 +199,17 @@ export const SPONSOR_EVIDENCE: SponsorEvidence[] = [
     sponsorId: 'benq',
     status: 'details-pending',
     usage: {
-      zh: '拟对接方向为视觉调试与展示设备；实际交付和使用场景待确认。',
-      en: 'The proposed direction is display equipment for visual debugging and presentations; delivery and actual use are pending.',
+      zh: '曾进行约 2 周显示器众测并发布公开体验博客；长期赞助明细与持续交付状态仍待确认。',
+      en: 'A ~2-week monitor review trial with a public blog post is documented; ongoing sponsorship details and continued delivery remain unconfirmed.',
     },
     note: {
-      zh: '当前只保留公开合作方记录，不把显示设备写成已交付赞助。',
-      en: 'Only the public partner listing is retained; display equipment is not presented as delivered sponsorship.',
+      zh: '2025-06 CSDN 公开众测体验帖可核对实验室调试场景；众测不等同长期赞助，具体型号、数量与后续支持明细待确认。',
+      en: 'The June 2025 CSDN review verifies lab trial usage; a review trial does not equal ongoing sponsorship, and models, quantities and support details remain to be confirmed.',
     },
+    links: [{
+      label: { zh: '明基显示器众测体验（CSDN）', en: 'BenQ monitor review (CSDN)' },
+      url: 'https://blog.csdn.net/m0_74037814/article/details/148781911',
+    }],
   },
   {
     sponsorId: 'dji',

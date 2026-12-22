@@ -113,7 +113,8 @@ const EN_CASE_TRANSLATIONS: Array<{
       'Board documentation and community Q&A distilled into driver adaptation and embedded learning references',
     ],
     [
-      'No confirmed case outcome yet; visual-debugging and presentation scenarios will be updated once equipment details are confirmed',
+      'Completed a ~2-week BenQ 28-inch monitor review trial on a lab debugging desk in June 2025, with a public CSDN review post',
+      'Trial covered humanoid R&D and embedded development with positive eye-comfort feedback; long-term sponsorship details remain unconfirmed',
     ],
   ][index] ?? item.outcomes,
   links: item.links?.map((link) => ({
