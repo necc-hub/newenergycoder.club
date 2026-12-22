@@ -22,13 +22,39 @@ from typing import Any
 
 from build_taobao_dataset import classify_item, load_robowiki_parts, make_description, parse_money
 
-WECHAT_BILL_XLSX_PATHS = [
-    "D:/Project_env/FinFlow/微信支付账单流水文件(20260201-20260607)_20260607173754.xlsx",
-    "D:/OneDrive/xwechat_files/wxid_bmhsmkv5h72v12_e0e7/msg/file/2026-11/微信支付账单流水文件(20260830-20261130)_20261130211044.xlsx",
-]
-WECHAT_PROOF_PDF_GLOB_DIR = Path("D:/OneDrive/xwechat_files/wxid_bmhsmkv5h72v12_e0e7/msg/file")
 JD_ORDER_XLSX = Path("D:/Work/P06_开票与报销/10月/01_已报销_第一批/京东订单付款明细_20261108.xlsx")
-WX_FILE_BASE = Path("D:/OneDrive/xwechat_files/wxid_bmhsmkv5h72v12_e0e7/msg/file")
+
+
+def wechat_file_dirs() -> list[Path]:
+    dirs: list[Path] = []
+    env_dir = os.environ.get("NEC_WECHAT_FILE_DIR")
+    if env_dir and Path(env_dir).is_dir():
+        dirs.append(Path(env_dir))
+    roots: list[Path] = []
+    for var in ("OneDrive", "OneDriveCommercial", "OneDriveConsumer"):
+        if os.environ.get(var):
+            roots.append(Path(os.environ[var]) / "xwechat_files")
+    roots.extend([Path.home() / "OneDrive" / "xwechat_files", Path("D:/OneDrive/xwechat_files")])
+    for root in roots:
+        if root.is_dir():
+            for d in sorted(root.glob("wxid_*/msg/file")):
+                if d.is_dir() and d not in dirs:
+                    dirs.append(d)
+    return dirs
+
+
+def iter_wx_files(relative_glob: str) -> list[Path]:
+    found: list[Path] = []
+    for base in wechat_file_dirs():
+        found.extend(p for p in base.glob(relative_glob) if p.is_file())
+    return sorted(set(found), key=lambda p: p.stat().st_mtime, reverse=True)
+
+
+def finflow_bill_files() -> list[Path]:
+    finflow = Path(os.environ.get("NEC_FINFLOW_DIR", "D:/Project_env/FinFlow"))
+    if not finflow.is_dir():
+        return []
+    return sorted(finflow.glob("微信支付账单流水文件*.xlsx"), key=lambda p: p.stat().st_mtime)
 
 GROUP_LABELS: dict[str, str] = {
     "mechanical": "机械结构/传动/加工",
@@ -627,8 +653,7 @@ def build_actual_paid_sources(
 
 
 def load_local_t1_bom() -> dict[str, Any] | None:
-    candidates = sorted(WX_FILE_BASE.glob("2026-*/T1初号机价格报价表*.xlsx")) if WX_FILE_BASE.exists() else []
-    candidates = [p for p in candidates if "副本" not in p.name]
+    candidates = [p for p in iter_wx_files("2026-*/T1初号机价格报价表*.xlsx") if "副本" not in p.name]
     if not candidates:
         return None
     best = max(candidates, key=lambda p: p.stat().st_mtime)
@@ -768,19 +793,20 @@ def load_offers_from_db(db_path: Path, parts_by_id: dict[str, dict[str, Any]]) -
 def build_wechat_analysis(repo_root: Path) -> dict[str, Any]:
     rb = repo_root / ".robopedia"
     sources: list[tuple[str, list[dict[str, Any]]]] = []
-    for p_str in WECHAT_BILL_XLSX_PATHS:
-        p = Path(p_str)
-        if p.exists():
-            rows = parse_bill_xlsx(p)
-            label = f"{p.name}（{len(rows)} 行，XLSX 账单）"
-            sources.append((label, rows))
+    bill_files = list(finflow_bill_files())
+    for p in iter_wx_files("2026-*/微信支付账单流水文件*.xlsx"):
+        if all(p.name != q.name for q in bill_files):
+            bill_files.append(p)
+    for p in bill_files:
+        rows = parse_bill_xlsx(p)
+        label = f"{p.name}（{len(rows)} 行，XLSX 账单）"
+        sources.append((label, rows))
 
     # PDF proofs: pick all 微信支付交易明细证明 PDFs found (dedup by tradeNo handles overlap)
-    pdf_files = []
-    if WECHAT_PROOF_PDF_GLOB_DIR.exists():
-        for mdir in sorted(WECHAT_PROOF_PDF_GLOB_DIR.glob("2026-*")):
-            if mdir.is_dir():
-                pdf_files.extend(p for p in mdir.glob("微信支付交易明细证明*.pdf") if "(2)" not in p.name and "副本" not in p.name)
+    pdf_files = [
+        p for p in iter_wx_files("2026-*/微信支付交易明细证明*.pdf")
+        if "(2)" not in p.name and "副本" not in p.name
+    ]
     seen_pdf_stems = set()
     for p in sorted(set(pdf_files), key=lambda x: x.stat().st_mtime, reverse=True):
         key = re.sub(r"\(\d+\)", "", p.stem)
@@ -936,8 +962,9 @@ def build_wechat_analysis(repo_root: Path) -> dict[str, Any]:
     all_edu_entries.extend(offer_entries)
 
     # 3. WeChat motor BOM sheet (explicit 教育优惠 column)
-    wx_motor_bom_path = WX_FILE_BASE / "2026-12" / "硬件电控 bom.xlsx"
-    all_edu_entries.extend(parse_wechat_motor_edu_bom(wx_motor_bom_path))
+    wx_motor_bom_matches = [p for p in iter_wx_files("2026-*/硬件电控 bom.xlsx") if "副本" not in p.name]
+    if wx_motor_bom_matches:
+        all_edu_entries.extend(parse_wechat_motor_edu_bom(wx_motor_bom_matches[0]))
 
     # 4. Extra WeChat BOM rows from parallel session price_quotes (dedup against motor BOM keys)
     wx_quote_groups, extra_quote_edu = load_wechat_quotes_summary(db_path)
