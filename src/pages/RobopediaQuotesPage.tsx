@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, RefreshCw, Tags } from 'lucide-react'
 import SEO from '@/components/SEO'
 import { selectActuators, type CatalogPart, type LocalQuotePrice, type VoltageClass } from '@/lib/robopedia'
+import { comparePaidVsCatalog, summarizePaidReferences } from '@/lib/robopedia/learning'
 
 interface LocalQuoteRecord {
   id: string
@@ -39,6 +40,18 @@ interface LocalQuotesPayload {
     officialUnpricedPartIds: string[]
   }
   localPrices: Record<string, LocalQuotePrice>
+  learning?: {
+    paidGroups?: Array<{
+      group: string
+      label: string
+      goodsCny: number
+      lineCount: number
+      orderCount: number
+      medianUnitPriceCny: number | null
+    }>
+    paidRange?: { min: string; max: string } | null
+    roboticsGoodsCny?: number
+  }
   quotes: LocalQuoteRecord[]
 }
 
@@ -50,6 +63,8 @@ const SOURCE_LABELS: Record<string, string> = {
   wechat_file: '微信报价文件',
   wechat_quote: '微信群聊报价',
   payment_record: '付款/报销记录',
+  feishu_paid: '飞书已支付记录',
+  feishu_quote: '飞书报价/BOM',
   taobao_order: '淘宝实付',
   robopedia_offer: '教育/赞助优惠',
   bom_reference: 'BOM 参考价',
@@ -57,6 +72,8 @@ const SOURCE_LABELS: Record<string, string> = {
 
 const DATE_BASIS_LABELS: Record<string, string> = {
   order_date: '下单日期',
+  excel_serial_date: 'Excel日期',
+  invoice_date: '开票日期',
   sheet_date_column: '表内日期',
   chat_date: '消息日期',
   config_date: '指定日期',
@@ -78,6 +95,7 @@ export default function RobopediaQuotesPage() {
   const [keyword, setKeyword] = useState('')
   const [onlyLinked, setOnlyLinked] = useState(false)
   const [onlyGapFill, setOnlyGapFill] = useState(false)
+  const [onlyPaid, setOnlyPaid] = useState(false)
 
   const [simVoltage, setSimVoltage] = useState<VoltageClass>(48)
   const [simMinRated, setSimMinRated] = useState('8')
@@ -124,13 +142,17 @@ export default function RobopediaQuotesPage() {
       if (sourceFilter && q.sourceType !== sourceFilter) return false
       if (onlyLinked && !q.partId) return false
       if (onlyGapFill && !(q.partId && gapSet.has(q.partId) && q.reliableForBudget)) return false
+      if (onlyPaid && !['taobao_order', 'payment_record', 'feishu_paid'].includes(q.sourceType)) return false
       if (kw) {
         const hay = `${q.name} ${q.modelSpec ?? ''} ${q.vendor ?? ''} ${q.sourceFile} ${q.partId ?? ''}`.toLowerCase()
         if (!hay.includes(kw)) return false
       }
       return true
     })
-  }, [data, sourceFilter, keyword, onlyLinked, onlyGapFill, gapSet])
+  }, [data, sourceFilter, keyword, onlyLinked, onlyGapFill, onlyPaid, gapSet])
+
+  const benchmarks = useMemo(() => (data ? comparePaidVsCatalog(parts, data.quotes) : []), [data, parts])
+  const paidSummary = useMemo(() => (data ? summarizePaidReferences(data.quotes) : null), [data])
 
   const simulation = useMemo(() => {
     if (!data || parts.length === 0) return null
@@ -205,7 +227,7 @@ export default function RobopediaQuotesPage() {
 
         {!loading && data && (
           <>
-            <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               <div className="rounded-lg border border-cyan-500/30 bg-cyan-500/5 p-3.5">
                 <div className="text-xs text-cyan-300/90">报价记录总数</div>
                 <div className="mt-1 font-mono text-2xl font-semibold text-cyan-100">{data.meta.totalQuotes}</div>
@@ -232,6 +254,15 @@ export default function RobopediaQuotesPage() {
                   {data.meta.bySourceType.wechat_file || 0} <span className="text-sm text-zinc-500">/ {data.meta.bySourceType.payment_record || 0}</span>
                 </div>
                 <div className="mt-0.5 text-[11px] text-zinc-500">报价表/PDF · 实付与发票金额</div>
+              </div>
+              <div className="rounded-lg border border-sky-500/25 bg-sky-500/5 p-3.5">
+                <div className="text-xs text-sky-300">飞书云表（实时拉取）</div>
+                <div className="mt-1 font-mono text-2xl font-semibold text-sky-100">
+                  {(data.meta.bySourceType.feishu_paid || 0) + (data.meta.bySourceType.feishu_quote || 0)}
+                </div>
+                <div className="mt-0.5 text-[11px] text-zinc-500">
+                  已支付 {data.meta.bySourceType.feishu_paid || 0} · BOM报价 {data.meta.bySourceType.feishu_quote || 0}
+                </div>
               </div>
             </div>
 
@@ -324,6 +355,84 @@ export default function RobopediaQuotesPage() {
               )}
             </div>
 
+            <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 lg:col-span-7">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-sm font-semibold text-zinc-100">历史已付 vs 官方标价学习参考（官方价 vs 实付中位数）</h2>
+                  <span className="text-[11px] text-zinc-500">严格单件实付样本 · 共 {benchmarks.length} 个部件可对比</span>
+                </div>
+                <p className="mb-3 text-[11px] leading-relaxed text-amber-200/80">
+                  说明：折扣系数 = 历史实付中位数 ÷ 当前目录标价，受当年促销、教育折扣或渠道价差影响，只作预算情景参考，不等于下次采购承诺价。发票单笔总额、均摊价已排除在外。
+                </p>
+                {benchmarks.length === 0 ? (
+                  <p className="py-6 text-center text-xs text-zinc-500">当前匹配到的单件实付样本不足。</p>
+                ) : (
+                  <div className="max-h-72 overflow-auto rounded-md border border-zinc-800">
+                    <table className="w-full text-left text-xs">
+                      <thead className="sticky top-0 bg-zinc-950 text-zinc-400">
+                        <tr>
+                          <th className="p-2 font-medium">型号</th>
+                          <th className="p-2 font-medium">官方标价</th>
+                          <th className="p-2 font-medium">实付中位</th>
+                          <th className="p-2 font-medium">实付区间</th>
+                          <th className="p-2 font-medium">样本</th>
+                          <th className="p-2 font-medium">参考系数</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-zinc-800/60 bg-zinc-950/60">
+                        {benchmarks.slice(0, 60).map((b) => (
+                          <tr key={b.partId}>
+                            <td className="p-2 font-medium text-zinc-200">{b.model}</td>
+                            <td className="p-2 font-mono text-zinc-400">¥{b.officialPriceCny}</td>
+                            <td className="p-2 font-mono text-emerald-300">¥{b.medianPaidCny}</td>
+                            <td className="p-2 font-mono text-zinc-500">¥{b.minPaidCny}–{b.maxPaidCny}</td>
+                            <td className="p-2 font-mono text-zinc-400">n={b.sampleCount}</td>
+                            <td className={`p-2 font-mono ${b.paidToListRatio <= 0.85 ? 'text-emerald-300' : 'text-amber-300'}`}>
+                              {(b.paidToListRatio * 10).toFixed(1)} 折
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 lg:col-span-5">
+                <div className="mb-1 text-sm font-semibold text-zinc-100">已付款订单品类支出结构</div>
+                {data.learning?.paidRange && (
+                  <p className="mb-3 text-[11px] text-zinc-500">
+                    淘宝已支付商品口径 {data.learning.paidRange.min} ~ {data.learning.paidRange.max} · 实付商品合计 ¥{data.learning.roboticsGoodsCny}
+                  </p>
+                )}
+                <div className="space-y-3">
+                  {(data.learning?.paidGroups || []).map((g) => {
+                    const total = data.learning?.roboticsGoodsCny || 1
+                    const pct = Math.round((g.goodsCny / total) * 1000) / 10
+                    return (
+                      <div key={g.group}>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-zinc-200">{g.label}</span>
+                          <span className="font-mono text-zinc-300">¥{g.goodsCny} <span className="text-zinc-500">({pct}%)</span></span>
+                        </div>
+                        <div className="mt-1 h-2 overflow-hidden rounded-full bg-zinc-800">
+                          <div className="h-full rounded-full bg-cyan-500/70" style={{ width: `${Math.min(100, pct)}%` }} />
+                        </div>
+                        <div className="mt-0.5 text-[11px] text-zinc-500">
+                          {g.orderCount} 单 / {g.lineCount} 行 · 单件实付中位数 ¥{g.medianUnitPriceCny ?? '-'}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+                {paidSummary && (
+                  <p className="mt-4 text-[11px] leading-relaxed text-zinc-500">
+                    学习要点：实付大头在机械结构与五金耗材（笔数多、单件中位价低），视觉与激光雷达笔数少但单件单价高。按“件数”备货还是按“总价”卡预算，结论完全不同。
+                  </p>
+                )}
+              </div>
+            </div>
+
             <div className="mb-6 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-4">
               <h2 className="mb-2 text-sm font-semibold text-emerald-200">
                 官方 price_cny 缺失、由本地可靠报价补位的 {data.meta.officialUnpricedPartsCovered} 个部件
@@ -367,9 +476,10 @@ export default function RobopediaQuotesPage() {
                 <label className="flex items-center gap-2 text-xs text-zinc-300 md:col-span-2">
                   <input type="checkbox" checked={onlyLinked} onChange={(e) => setOnlyLinked(e.target.checked)} /> 只看已关联部件
                 </label>
-                <label className="flex items-center gap-2 text-xs text-zinc-300 md:col-span-2">
-                  <input type="checkbox" checked={onlyGapFill} onChange={(e) => setOnlyGapFill(e.target.checked)} /> 只看补位部件报价
-                </label>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-300 md:col-span-2">
+                  <label className="flex items-center gap-1"><input type="checkbox" checked={onlyGapFill} onChange={(e) => setOnlyGapFill(e.target.checked)} /> 补位</label>
+                  <label className="flex items-center gap-1"><input type="checkbox" checked={onlyPaid} onChange={(e) => setOnlyPaid(e.target.checked)} /> 已付款</label>
+                </div>
               </div>
 
               <div className="overflow-x-auto">

@@ -141,6 +141,7 @@ function robopediaDevDataPlugin(): Plugin {
     data: PartsLibFile
     cadMap: Map<string, { localPath: string; fileName: string }>
   } | null = null
+  let cachedWechatAnalysis: { mtimeMs: number; data: unknown } | null = null
 
   const loadPartsLib = (rootDir: string) => {
     const f = path.join(rootDir, ".robopedia", "parts_library.json")
@@ -329,6 +330,20 @@ function robopediaDevDataPlugin(): Plugin {
             const asDownload = params.get("download") !== "0"
             streamFileWithRange(req, res, entry.localPath, entry.fileName, asDownload, entry.contentType)
             return
+          }
+          if (url === "/__robopedia/wechat-analysis") {
+            const wf = path.join(rootDir, ".robopedia", "wechat_analysis.json")
+            if (!fs.existsSync(wf)) {
+              return sendJson(res, 503, {
+                ok: false,
+                message: "尚未生成微信付款与教育优惠分析数据，请先运行 python scripts/robopedia/build_wechat_analysis.py",
+              })
+            }
+            const st = fs.statSync(wf)
+            if (!cachedWechatAnalysis || cachedWechatAnalysis.mtimeMs !== st.mtimeMs) {
+              cachedWechatAnalysis = { mtimeMs: st.mtimeMs, data: JSON.parse(fs.readFileSync(wf, "utf8")) }
+            }
+            return sendJson(res, 200, cachedWechatAnalysis.data)
           }
           if (url === "/__robopedia/parts-library") {
             const pl = loadPartsLib(rootDir)

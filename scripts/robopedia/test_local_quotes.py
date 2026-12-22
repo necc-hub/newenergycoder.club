@@ -169,5 +169,34 @@ class WechatAndExtendedSourcesTest(unittest.TestCase):
             self.assertFalse(inv[0]["reliableForBudget"])
 
 
+class PaidRowFilterTest(unittest.TestCase):
+    def test_row_filter_only_paid_and_derived_unit_reference_only(self) -> None:
+        import csv, tempfile
+        from import_local_quotes import iter_sheet_quotes
+        with tempfile.TemporaryDirectory() as tmp:
+            f = Path(tmp) / "paid.csv"
+            with f.open("w", encoding="utf-8-sig", newline="") as fh:
+                w = csv.writer(fh)
+                w.writerow(["项目名称", "数量", "金额", "报销状态", "日期"])
+                w.writerow(["*电子元件*电位器", "5", "2.9", "已支付", 45849])
+                w.writerow(["*金属*螺丝", "10", "20", "未报销", 45848])
+                w.writerow(["*电子元件*电容", "2", "4.0", "已支付--有核减", 45847])
+            stats = {"skippedSummaryRows": 0, "skippedNoPriceRows": 0}
+            rows = iter_sheet_quotes(f, {
+                "sourceType": "payment_record",
+                "extraNameAliases": ["项目名称"],
+                "derivedUnitFromAmount": True,
+                "dateColumn": "日期",
+                "rowFilterColumn": "报销状态",
+                "rowFilter": "^已支付",
+                "stripInvoiceCategory": True,
+            }, PartMatcher({}), stats)
+            self.assertEqual(len(rows), 2)
+            self.assertEqual(rows[0]["priceCny"], round(2.9 / 5, 6))
+            self.assertRegex(rows[0]["quotedAt"], r"^\d{4}-\d{2}-\d{2}$")
+            self.assertTrue(all(not r["reliableForBudget"] for r in rows))
+            self.assertIn("核减", rows[1]["warning"])
+
+
 if __name__ == "__main__":
     unittest.main()

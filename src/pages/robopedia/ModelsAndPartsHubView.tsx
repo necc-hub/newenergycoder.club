@@ -10,16 +10,18 @@ import {
   type ZipCadPack,
 } from '@/lib/robopedia'
 
-export type HubSubTab = 'kits' | 'step' | 'families' | 'assemblies' | 'zips'
+export type HubSubTab = 'catalog' | 'kits' | 'step' | 'families' | 'assemblies' | 'zips'
 
 export default function ModelsAndPartsHubView({
   activeSub,
   onSubChange,
   stepChildren,
+  catalogSlot,
 }: {
   activeSub: HubSubTab
   onSubChange: (sub: HubSubTab) => void
   stepChildren: React.ReactNode
+  catalogSlot?: React.ReactNode
 }) {
   const [data, setData] = useState<PartsLibraryData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -133,6 +135,7 @@ export default function ModelsAndPartsHubView({
   }
 
   const PAGE_FAM = 18
+  const isLocalPartsSub = activeSub !== 'step' && activeSub !== 'catalog'
   const famTotalPages = Math.max(1, Math.ceil(famFiltered.length / PAGE_FAM))
   const famPageSafe = Math.min(famPage, famTotalPages)
   const famPageItems = famFiltered.slice((famPageSafe - 1) * PAGE_FAM, famPageSafe * PAGE_FAM)
@@ -152,6 +155,7 @@ export default function ModelsAndPartsHubView({
       <div className="flex flex-wrap gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-1.5 text-xs">
         {(
           [
+            ['catalog', '部件选型目录（参考 RoboWiki）'],
             ['kits', '组件组合包（跨库组合 + BOM 导出）'],
             ['step', 'STEP 三维模型'],
             ['families', '本地标准零件库（按族管理）'],
@@ -171,15 +175,16 @@ export default function ModelsAndPartsHubView({
         ))}
       </div>
 
+      {activeSub === 'catalog' && catalogSlot}
       {activeSub === 'step' && stepChildren}
 
-      {activeSub !== 'step' && loading && (
+      {isLocalPartsSub && loading && (
         <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 py-14 text-center text-sm text-zinc-400">
           正在读取本机机械零件库、装配组合与组件包索引…
         </div>
       )}
 
-      {activeSub !== 'step' && !loading && (error || !data) && (
+      {isLocalPartsSub && !loading && (error || !data) && (
         <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-6 text-sm text-red-200">
           {error || '本地零件库数据为空'}
           <pre className="mt-3 rounded bg-zinc-950 p-3 font-mono text-xs text-cyan-200">python scripts/robopedia/build_parts_library.py</pre>

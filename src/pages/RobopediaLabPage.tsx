@@ -15,6 +15,7 @@ import {
   Scale,
   SlidersHorizontal,
   Store,
+  Wallet,
   XCircle,
 } from 'lucide-react'
 import SEO from '@/components/SEO'
@@ -35,10 +36,12 @@ import SupplierBoardView from './robopedia/SupplierBoardView'
 import NecAssetsView from './robopedia/NecAssetsView'
 import PurchaseLinesView from './robopedia/PurchaseLinesView'
 import StepLibraryView from './robopedia/StepLibraryView'
+import CatalogExplorerView from './robopedia/CatalogExplorerView'
 import ModelsAndPartsHubView, { type HubSubTab } from './robopedia/ModelsAndPartsHubView'
 import ComponentRegistryView from './robopedia/ComponentRegistryView'
+import WechatPaymentView from './robopedia/WechatPaymentView'
 
-type WorkbenchMode = 'suppliers' | 'assets' | 'purchases' | 'steps' | 'registry' | 'selection'
+type WorkbenchMode = 'suppliers' | 'wechat' | 'assets' | 'purchases' | 'steps' | 'registry' | 'selection'
 
 interface StatusInfo {
   dataVersion: string
@@ -282,7 +285,7 @@ export default function RobopediaLabPage() {
 
   const [stepInitialKeyword, setStepInitialKeyword] = useState('')
   const [stepViewKey, setStepViewKey] = useState(0)
-  const [modelsSubTab, setModelsSubTab] = useState<HubSubTab>('kits')
+  const [modelsSubTab, setModelsSubTab] = useState<HubSubTab>('catalog')
 
   const handleOpenSteps = (opts: { assetId?: string; partId?: string; keyword?: string }) => {
     setStepAssetFilter(opts.assetId ?? null)
@@ -357,6 +360,7 @@ export default function RobopediaLabPage() {
           {(
             [
               ['suppliers', Store, '供应商看板与管理'],
+              ['wechat', Wallet, '微信与教育优惠'],
               ['assets', Cpu, 'NEC 自有设备与参数'],
               ['purchases', Boxes, '带图采购明细'],
               ['steps', Box, '模型与零件管理'],
@@ -379,11 +383,21 @@ export default function RobopediaLabPage() {
         </div>
 
         {mode === 'registry' && <ComponentRegistryView />}
+        {mode === 'wechat' && <WechatPaymentView />}
 
         {mode === 'steps' && (
           <ModelsAndPartsHubView
             activeSub={modelsSubTab}
             onSubChange={setModelsSubTab}
+            catalogSlot={
+              <CatalogExplorerView
+                parts={parts}
+                steps={stepsCatalog?.items || []}
+                lines={taobaoDataset?.lines || []}
+                educationDiscounts={taobaoDataset?.educationDiscounts || []}
+                onModelPart={handleModelPart}
+              />
+            }
             stepChildren={
               <StepLibraryView
                 key={stepViewKey}

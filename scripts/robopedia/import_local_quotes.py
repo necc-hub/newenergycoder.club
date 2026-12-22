@@ -14,7 +14,7 @@ import hashlib
 import json
 import re
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +25,7 @@ NAME_ALIASES = [
 SPEC_ALIASES = ["规格型号", "规格/型号", "型号/规格", "规格", "封装"]
 VENDOR_ALIASES = ["供应商", "单位名称", "店铺", "厂商", "厂家", "品牌", "参考价来源", "vendor"]
 QTY_ALIASES = ["数量", "订购数量(修改后)", "建议采购量", "qty", "quantity"]
-SUBTOTAL_ALIASES = ["小计(元)", "小计", "合计", "总价", "商品金额"]
+SUBTOTAL_ALIASES = ["小计(元)", "小计", "合计", "总价", "商品金额", "金额"]
 NOTE_ALIASES = ["备注", "说明", "参考价来源", "note"]
 
 PRICE_HEADER_KINDS: list[tuple[str, str]] = [
@@ -199,6 +199,7 @@ def find_header(rows: list[list[Any]], start: int = 0, source_cfg: dict[str, Any
     price_aliases = [(norm_header(a), k) for a, k in PRICE_HEADER_KINDS] + extra_prices
     name_aliases = [norm_header(a) for a in source_cfg.get("extraNameAliases", [])] + NAME_ALIASES
     date_alias = norm_header(source_cfg["dateColumn"]) if source_cfg.get("dateColumn") else None
+    filter_alias = norm_header(source_cfg["rowFilterColumn"]) if source_cfg.get("rowFilterColumn") else None
 
     for i in range(start, min(len(rows), start + 60)):
         row = rows[i]
@@ -221,6 +222,7 @@ def find_header(rows: list[list[Any]], start: int = 0, source_cfg: dict[str, Any
         note_col = pick(NOTE_ALIASES)
         subtotal_col = pick(SUBTOTAL_ALIASES, {name_col})
         date_col = pick([date_alias]) if date_alias else None
+        filter_col = pick([filter_alias]) if filter_alias else None
 
         price_cols: list[tuple[int, str]] = []
         seen_kinds: set[str] = set()
@@ -230,7 +232,7 @@ def find_header(rows: list[list[Any]], start: int = 0, source_cfg: dict[str, Any
                 price_cols.append((col, kind))
                 seen_kinds.add(kind)
 
-        if price_cols:
+        if price_cols or (source_cfg.get('derivedUnitFromAmount') and subtotal_col is not None):
             return i, {
                 "name": name_col,
                 "spec": spec_col,
@@ -239,6 +241,7 @@ def find_header(rows: list[list[Any]], start: int = 0, source_cfg: dict[str, Any
                 "note": note_col,
                 "subtotal": subtotal_col,
                 "date": date_col,
+                "filter": filter_col,
                 "prices": price_cols,
             }
     return None
@@ -355,6 +358,9 @@ def iter_sheet_quotes(
                 break
             header_idx, mapping = found
             pos = header_idx + 1
+            if source_cfg.get("columnOverrides"):
+                for key, col_idx in source_cfg["columnOverrides"].items():
+                    mapping[key] = int(col_idx)
             last_vendor: str | None = None
             source_type = str(source_cfg.get("sourceType") or "local_sheet")
             for r_idx in range(header_idx + 1, len(rows)):
@@ -373,8 +379,13 @@ def iter_sheet_quotes(
                 if re.match(r"^(合计|总计|小计|汇总)", name):
                     stats["skippedSummaryRows"] += 1
                     continue
+                if source_cfg.get("rowFilter") and mapping.get("filter") is not None:
+                    fval = str(row[mapping["filter"]] if mapping["filter"] < len(row) else "") or ""
+                    if not re.search(source_cfg["rowFilter"], fval):
+                        stats["skippedFilteredStatusRows"] = stats.get("skippedFilteredStatusRows", 0) + 1
+                        continue
                 if source_cfg.get("stripInvoiceCategory"):
-                    name = re.sub(r"\*[^*]+\*", " ", name).strip() or name
+                    name = re.sub(r"[\*＊][^\*＊]+[\*＊]", " ", name).strip() or name
 
                 spec = clean_text(row[mapping["spec"]], 140) if mapping["spec"] is not None and mapping["spec"] < len(row) else None
                 raw_vendor = clean_text(row[mapping["vendor"]], 100) if mapping["vendor"] is not None and mapping["vendor"] < len(row) else None
@@ -394,12 +405,57 @@ def iter_sheet_quotes(
                 quoted_at = order_date or default_date
                 date_basis = "order_date" if order_date else date_basis_default
                 if mapping.get("date") is not None and mapping["date"] < len(row):
-                    dm = re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", str(row[mapping["date"]] or ""))
-                    if dm:
-                        quoted_at = f"{dm.group(1)}-{int(dm.group(2)):02d}-{int(dm.group(3)):02d}"
-                        date_basis = "sheet_date_column"
+                    raw_d = row[mapping["date"]]
+                    if isinstance(raw_d, (int, float)) and 30000 < raw_d < 80000:
+                        quoted_at = (datetime(1899, 12, 30) + timedelta(days=float(raw_d))).strftime("%Y-%m-%d")
+                        date_basis = "excel_serial_date"
+                    else:
+                        dm = re.search(r"(\d{4})-(\d{1,2})-(\d{1,2})", str(raw_d or ""))
+                        if dm:
+                            quoted_at = f"{dm.group(1)}-{int(dm.group(2)):02d}-{int(dm.group(3)):02d}"
+                            date_basis = "sheet_date_column"
 
                 emitted = 0
+                if source_cfg.get("derivedUnitFromAmount") and mapping.get("subtotal") is not None:
+                    total_val = parse_positive_number(row[mapping["subtotal"]]) if mapping["subtotal"] < len(row) else None
+                    if total_val and qty and qty > 0:
+                        price = round(total_val / qty, 6)
+                        extra_notes = ["单价由实付金额÷数量均摊（可能含运费或混规格），仅作学习参考不进自动预算"]
+                        if source_cfg.get("rowFilter") and mapping.get("filter") is not None:
+                            fval = str(row[mapping["filter"]])
+                            if "核减" in fval:
+                                extra_notes.append(f"报销状态为{fval}，金额可能有核减")
+                        part_id, method, code = matcher.match(f"{name} {spec or ''}")
+                        if part_id is not None and part_id not in matcher.catalog:
+                            part_id, method, code = None, "none", None
+                        kind_label = str(source_cfg.get("priceKindOverride") or "实付均摊单价")
+                        raw_id = f"{path.resolve()}|{sheet_name}|{r_idx + 1}|derived|{kind_label}"
+                        results.append({
+                            "id": hashlib.sha1(raw_id.encode("utf-8")).hexdigest()[:20],
+                            "sourceType": str(source_cfg.get("sourceType") or "payment_record"),
+                            "partId": part_id,
+                            "name": name,
+                            "modelSpec": spec,
+                            "priceCny": round(price, 6),
+                            "currency": "CNY",
+                            "priceKind": kind_label,
+                            "quantity": qty,
+                            "vendor": vendor,
+                            "quotedAt": quoted_at,
+                            "dateBasis": date_basis,
+                            "url": url,
+                            "sourceFile": label,
+                            "sourcePath": str(path.resolve()),
+                            "sheetName": sheet_name,
+                            "rowNo": r_idx + 1,
+                            "note": "；".join(extra_notes),
+                            "warning": "；".join(extra_notes),
+                            "reliableForBudget": False,
+                            "matchMethod": method,
+                            "matchCode": code,
+                        })
+                        emitted += 1
+                        continue
                 for col_idx, kind in mapping["prices"]:
                     raw_cell = row[col_idx] if col_idx < len(row) else None
                     price = parse_positive_number(raw_cell)
@@ -921,6 +977,15 @@ def run(root: Path, config_path: Path, db_path: Path | None = None) -> dict[str,
         wx_quotes = iter_live_wechat_fts_quotes(matcher, stats)
         stats["wechatLiveFtsQuotesAdded"] = len(wx_quotes)
         quotes.extend(wx_quotes)
+    for extra_path in config.get("extraQuoteJsonPaths", []):
+        ep = Path(extra_path)
+        if not ep.is_absolute():
+            ep = (root / ep).resolve()
+        if ep.is_file():
+            payload = json.loads(ep.read_text(encoding="utf-8"))
+            items = payload.get("quotes") if isinstance(payload, dict) else payload
+            if isinstance(items, list):
+                quotes.extend(x for x in items if isinstance(x, dict) and x.get("id") and x.get("priceCny"))
 
     if config.get("includeRoboWikiOffers", True):
         quotes.extend(iter_offer_quotes(snapshot_dir, catalog))
@@ -929,6 +994,10 @@ def run(root: Path, config_path: Path, db_path: Path | None = None) -> dict[str,
     if config.get("includeTaobaoOrders", True):
         quotes.extend(iter_taobao_quotes(root, matcher, stats))
 
+    unique_quotes: dict[str, dict[str, Any]] = {}
+    for q in quotes:
+        unique_quotes.setdefault(q["id"], q)
+    quotes = list(unique_quotes.values())
     quotes.sort(key=lambda q: (-(q["priceCny"] or 0), q["name"]))
     local_prices = build_local_price_map(quotes)
 
@@ -969,7 +1038,37 @@ def run(root: Path, config_path: Path, db_path: Path | None = None) -> dict[str,
         {k: v for k, v in q.items() if k != "sourcePath"}
         for q in quotes
     ]
+    paid_learning: dict[str, Any] = {}
+    tb_file = root / ".robopedia" / "taobao_dataset.json"
+    if tb_file.is_file():
+        try:
+            tb = json.loads(tb_file.read_text(encoding="utf-8"))
+            summary = tb.get("summary") or {}
+            group_rows = []
+            lines_all = tb.get("lines") or []
+            for gid, ginfo in (summary.get("byGroup") or {}).items():
+                unit_prices = sorted(
+                    float(l["unitPriceCny"]) for l in lines_all
+                    if l.get("group") == gid and isinstance(l.get("unitPriceCny"), (int, float)) and l.get("unitPriceCny") > 0
+                )
+                med = unit_prices[len(unit_prices) // 2] if unit_prices else None
+                group_rows.append({
+                    "group": gid,
+                    "label": ginfo.get("label") or gid,
+                    "goodsCny": ginfo.get("goodsCny") or 0,
+                    "lineCount": ginfo.get("lineCount") or 0,
+                    "orderCount": ginfo.get("orderCount") or 0,
+                    "medianUnitPriceCny": round(med, 2) if med is not None else None,
+                })
+            group_rows.sort(key=lambda r: -r["goodsCny"])
+            paid_learning["paidGroups"] = group_rows
+            paid_learning["paidRange"] = summary.get("dateRange")
+            paid_learning["roboticsGoodsCny"] = summary.get("roboticsGoodsCny")
+        except Exception:
+            pass
+
     output = {
+        "learning": paid_learning,
         "meta": {
             "generatedAt": datetime.now(timezone.utc).isoformat(),
             "filesRead": len(files_read),

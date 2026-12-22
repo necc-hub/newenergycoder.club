@@ -263,3 +263,43 @@ pnpm robopedia:registry
 - **FinFlow 付款/发票表**：`26RC第一次付款详情`、`机器人演示损耗实付` 按单价列入库；`第三次报销发票表` 标记为“发票单笔金额（数量未核）”且排除客运/差旅项，不进自动单价预算。
 - **隐私红线**：所有来源的文本字段统一脱敏中国大陆手机号（`1[3-9]\d{9}`），微信群报价不留发送人姓名/微信 ID/`@`提及；立创或发票里的收货人、地址、发票抬头不读取；所有微信/订单派生数据只留在 `.robopedia/` 与本地 SQLite，**绝不推送到公开 GitHub**（`dist` 构建产物也已扫描验证不含订单号、手机号、wxid）。
 - 页面上 `微信报价文件`、`微信群聊报价`、`付款/报销记录` 作为独立来源标签出现在 `/robopedia-quotes` 来源筛选与统计卡中。
+
+## 12. RoboWiki 数据契约兼容（数据库与内容条）
+
+参考 `RoboWiki/RoboWiki` 的 `schema/base.schema.json` 与 `RoboWiki.github.io` 的内容集合形式，SQLite 索引与 NEC 条目统一补齐以下兼容层：
+
+- **实体基座字段**：所有实体都带 `id / kind / title / source_tier / verified / last_checked / origin / url / sources / license / notes`，缺失值写 `null`（不省略 key），`verified` 接受布尔或 0/1，`last_checked` 为 `YYYY-MM-DD`。
+- **内容条 `content_entries` 表**：
+  - `kind='learn_resource'`：来自数据仓 `data/learn.json` 的教程资源（含 `title/summary → description/source → origin/file_url/source_url → url/license/topics/tags/level/...`）。
+  - `kind='content_entry'`：来自 `RoboWiki.github.io/apps/web/src/content/{learn,competitions,notice}/**/*.md` 的 Markdown 内容条，frontmatter 取 `title/description`，`id` 采用 `<collection>/<slug>`，并记录 `body_path`。
+- **NEC 自有条目 `nec_entries` 表**：`scripts/robopedia/nec_assets_seed.json` 的资产/项目条目映射为 `kind='nec_asset'`，默认来源等级 `B`（可用 seed 里的 `source_tier/verified/last_checked/origin/url/sources/license/notes` 覆盖），无法从目录或来源链接解析出的 URL 保持 `null`，绝不猜测。
+- **统一查询视图 `entities`**：把 `parts / robots / materials / software / suppliers / content_entries / nec_entries` 投影为同一组基座字段，可直接跨表按 `kind`、`source_tier` 查询，例如：
+
+```sql
+SELECT kind, COUNT(*) FROM entities GROUP BY kind;
+SELECT id, title, source_tier, origin FROM entities WHERE kind IN ('content_entry','nec_asset');
+```
+
+- **构建入口**：`build_db.py` 新增 `--nec-assets`（默认 `scripts/robopedia/nec_assets_seed.json`）与 `--content-root`（RoboWiki.github.io 的 `apps/web/src/content`，可选）；`fetch_data.py` 在同步快照时若工作区存在 `RoboWiki.github.io` 会自动带上内容集合。
+- **TS 侧对应实现**：`src/lib/robopedia/entities.ts` 提供 `toRoboWikiEntity()` 与 `validateRoboWikiEntity()`，与 Python 归一化/校验规则一致；`build_taobao_dataset.py` 输出的每个 `necAssets` 条目也附带同一基座字段，便于直接导出给 RoboWiki 或并入统一数据库。
+
+
+### 6. 「部件选型目录」子视图（参考 catalog.html 布局交互）
+
+`模型与零件管理` 下新增首个默认子页签「部件选型目录（参考 RoboWiki）」（组件 `src/pages/robopedia/CatalogExplorerView.tsx`，纯函数逻辑 `src/lib/robopedia/catalogExplorer.ts`，NEC 独立编写，不复制上游 AGPL 代码块）：
+
+- 参考 `RoboWiki.github.io` `CatalogExplorer.tsx` 的交互：吸顶搜索与 URL query 同步、品类 chips（带计数，默认排除实验设备并可选开启）与子类 chips、快捷开关 chips、品牌下拉、动态排序字段与升降序、「参数范围」折叠区间筛选面板（覆盖率筛选、生效区间 chip 可单独移除、缺失数值不当 0 筛入）、4 列卡片网格与「加载更多（剩余 N）」、底部悬浮最多 4 项对比托盘（参数行并集对齐，localStorage 持久化）。
+- 本地数据叠加：卡片与对比表显示官方教育优惠价 / 淘宝实付均价与参考价划线对比、实购件数、来源等级徽标、本地 STEP 模型直链下载按钮，以及详情弹窗里的完整参数与「用于参数建模并导出 MJCF」入口；不加载上游产品图。
+
+
+## 12. 飞书云表与已付学习参考（`/robopedia-quotes`）
+
+通过 `lark-cli` Device Flow 获得用户 `--as user` 授权后**只读**检索与拉取云端表（多维表格用 `+table-list`/`+field-list`/`+record-list` 动态解析 ID 并分页，电子表格用 `+workbook-info`/`+csv-get`）：
+
+- **飞书云表接入**：`报销记录` 多维表格（全量 163 行，仅导入报销状态含“已支付”的行，剔除客运/差旅，金额标“单笔发票金额未核数量”绝不进单价预算）；`项目采购标准BOM收集表_V1.0`（`参考单价(元)` 列，仅“已确认”且小计勾稽一致的标为可靠，未确认标“待补型号参考”，“不采购”或备注“不计入预算”的行直接剔除——例如 ¥6599 激光雕刻机）；`采购清单` 多维表格（少量条目）；`NEC 合同审批` 云表核查为空壳（0 条合同记录）未导入。
+- **纯函数转换器**：`scripts/robopedia/import_feishu_tables.py` 读取本地缓存 JSON，不依赖网络；`lark-cli` 只在拉取阶段使用。`import_local_quotes.py` 通过配置 `extraQuoteJsonPaths` 合并结果并按 ID 去重；本地旧的 6 月报销导出会被云端新数据替代避免重复。
+- **本地已付记录与隐私**：报销本地表也加了 `rowFilterColumn/rowFilter` 只保留 `^已支付`；`25RC零件报销表格` 的“金额/数量”只算均摊单价并标记“仅作学习参考不进自动预算”；Excel 序列日期（如 45849）自动转日历日期；含手机号与支付人姓名的字段在源头剥离并全量断言。
+- **闲鱼/支付宝 CSV 核查结论**：闲鱼 `OrderStatusMsg='买家已确认收货，交易成功'` 有 322 条，但其中 321 条商品标题为未解锁的“未解锁”，不拿物流或乱码冒充商品名，跳过不导；支付宝清洗流水的交易对方变成“在线支付/理财申购”无品名，也跳过。
+- **学习参考面板（`learning.ts` 纯函数）**：
+  - `comparePaidVsCatalog`：只用明确的单件实付单价（淘宝实付单价、通过小计校验的付款表单价）计算历史实付中位数与“实付÷官方标价”折扣参考，使用中位数抗异常值，**发票总额与均摊价一律不混入**；页面明确提示“历史折扣不等于当前承诺价”。
+  - 品类支出结构：来自已支付订单的各品类实付商品金额、单数与单件实付中位数，帮助理解“小额多笔五金结构件占大头、高价件笔数少”的预算分配特征。

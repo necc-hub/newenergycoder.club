@@ -17,6 +17,7 @@
     "robopedia:sync:code": "node scripts/sync-robopedia.mjs --code-only",
     "robopedia:sync:data": "node scripts/sync-robopedia.mjs --data-only",
     "robopedia:quotes": "python scripts/robopedia/import_local_quotes.py",
+    "robopedia:quotes:feishu": "python scripts/robopedia/import_feishu_tables.py --cache .robopedia/feishu-cache --catalog-dir .robopedia/snapshot/data/catalog --out .robopedia/feishu_quotes.json",
     "robopedia:taobao": "python scripts/robopedia/build_taobao_dataset.py",
     "test:robopedia": "vitest run src/lib/robopedia",
     "preview": "vite preview",
@@ -29,7 +30,8 @@
     "indexnow:dry": "node scripts/indexnow-push.mjs --dry-run",
     "robopedia:steps": "python scripts/robopedia/build_step_catalog.py",
     "robopedia:registry": "python scripts/robopedia/build_component_registry.py",
-    "robopedia:build-local": "python scripts/robopedia/build_taobao_dataset.py --skip-images && python scripts/robopedia/build_step_catalog.py && python scripts/robopedia/build_parts_library.py && python scripts/robopedia/build_component_registry.py"
+    "robopedia:build-local": "python scripts/robopedia/build_taobao_dataset.py --skip-images && python scripts/robopedia/build_step_catalog.py && python scripts/robopedia/build_parts_library.py && python scripts/robopedia/build_component_registry.py && python scripts/robopedia/build_wechat_analysis.py",
+    "robopedia:wechat": "python scripts/robopedia/build_wechat_analysis.py"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.1",
