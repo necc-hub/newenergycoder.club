@@ -240,6 +240,25 @@ const PAGES = [
     `,
   },
   {
+    path: '/vendors',
+    lastmod: '2026-12-23', changefreq: 'weekly', priority: '0.7',
+    title: '厂商手册与选型资料',
+    description:
+      'NEC 合作伙伴与赞助商官方画册、用户手册、工程图与选型入口统一索引：CubeMars、脉塔智能 MyActuator、留形科技 Manifold Tech、香橙派 OrangePi 等。',
+    keywords: 'CubeMars手册,脉塔智能RMD,MyActuator,留形科技Odin1,香橙派开发板,厂商选型',
+    heading: '厂商手册与选型资料 - NEC 新能源编程俱乐部',
+    body: `
+      <p>汇总 NEC 合作伙伴与赞助商的官方画册、用户手册、工程图与下载入口，资料链接指向厂商官方网站。</p>
+      <h2>厂商索引</h2>
+      <ul>
+        <li><strong>CubeMars</strong>：AK / AKE / AKH 模组、无框力矩电机、驱动板（型号级手册索引）</li>
+        <li><strong>脉塔智能 MyActuator</strong>：产品总手册、RMD-X 行星减速、直驱、谐波系列</li>
+        <li><strong>留形科技 Manifold Tech</strong>：Odin1 / Odin1 Lite / Q9000、MindCloud Studio 手册</li>
+        <li><strong>香橙派 OrangePi</strong>：AIpro / 鲲鹏 Pro / 5 系等型号用户手册与镜像</li>
+      </ul>
+    `,
+  },
+  {
     path: '/contact',
     lastmod: '2026-08-12', changefreq: 'yearly', priority: '0.7',
     title: '联系我们',

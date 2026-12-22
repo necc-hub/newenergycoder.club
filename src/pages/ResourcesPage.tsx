@@ -140,6 +140,17 @@ export function ResourcesPage() {
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               {t.resources.description}
             </p>
+            <div className="mt-6 flex justify-center">
+              <Link to="/vendors">
+                <Button variant="outline" className="gap-2 bg-background/80">
+                  <Box className="h-4 w-4 text-primary" />
+                  厂商手册与选型资料
+                  <span className="text-xs text-muted-foreground hidden sm:inline">
+                    CubeMars · 脉塔 · 留形 · 香橙派
+                  </span>
+                </Button>
+              </Link>
+            </div>
           </div>
         </section>
 

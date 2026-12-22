@@ -11,6 +11,7 @@ const DashboardPage = React.lazy(() => import("@/pages/DashboardPage"));
 const ProjectsPage = React.lazy(() => import("@/pages/ProjectsPage").then(module => ({ default: module.ProjectsPage })));
 const EventsPage = React.lazy(() => import("@/pages/EventsPage").then(module => ({ default: module.EventsPage })));
 const ResourcesPage = React.lazy(() => import("@/pages/ResourcesPage").then(module => ({ default: module.ResourcesPage })));
+const VendorDocsPage = React.lazy(() => import("@/pages/VendorDocsPage").then(module => ({ default: module.VendorDocsPage })));
 const ContactPage = React.lazy(() => import("@/pages/ContactPage").then(module => ({ default: module.ContactPage })));
 const LearningDetailPage = React.lazy(() => import("@/pages/LearningDetailPage"));
 const ElectronicsBasicsPage = React.lazy(() => import("@/pages/ElectronicsBasicsPage"));
@@ -67,6 +68,7 @@ function App() {
             <Route path="/projects" element={<ProjectsPage />} />
             <Route path="/events" element={<EventsPage />} />
             <Route path="/resources" element={<ResourcesPage />} />
+            <Route path="/vendors" element={<VendorDocsPage />} />
             <Route path="/contact" element={<ContactPage />} />
             <Route path="/team/member/:memberId" element={<MemberProfilePage />} />
             <Route path="/team" element={<TeamPage />} />
