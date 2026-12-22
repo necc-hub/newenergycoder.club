@@ -52,22 +52,25 @@ export function RecruitStage({ member, theme, total }: RecruitStageProps) {
         <p className="recruit-stage__romanized">{member.romanized}</p>
         <div className="recruit-stage__meta">
           <span>
-            <small>组别</small>
-            待确认
+            <small>身份</small>
+            {member.role}
           </span>
           <span>
             <small>阵容</small>
-            NEW BLOOD
+            {member.status === '维护者' ? 'CORE TEAM' : 'NEW BLOOD'}
           </span>
         </div>
         <p className="recruit-stage__line">
-          新血入阵。下一场，把想法真正做出来。
+          {member.status === '维护者'
+            ? '维护者阵容。持续把想法真正做出来。'
+            : '新血入阵。下一场，把想法真正做出来。'}
         </p>
         <span className="recruit-stage__theme-tag">{theme.shortLabel}</span>
       </div>
 
       <div
         className="recruit-stage__portrait"
+        data-fit={member.imageFit ?? 'cutout'}
         style={{
           '--portrait-position': member.imagePosition,
           '--portrait-scale': member.portraitScale,
@@ -104,7 +107,7 @@ export function RecruitStage({ member, theme, total }: RecruitStageProps) {
       </div>
 
       <footer className="recruit-stage__footer">
-        <span>NEC / NEW RECRUITS</span>
+        <span>NEC / ROSTER 2026</span>
         <span aria-hidden="true">USE ← → TO BROWSE</span>
       </footer>
     </section>

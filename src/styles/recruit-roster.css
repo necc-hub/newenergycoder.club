@@ -514,11 +514,16 @@
 
 .recruit-stage__meta span {
   display: block;
+  min-width: 0;
   border-left: 2px solid var(--rec-counter);
   padding-left: 9px;
   color: var(--rec-text);
   font-size: 0.68rem;
   line-height: 1.4;
+}
+
+.recruit-stage__meta span:first-child {
+  max-width: 270px;
 }
 
 .recruit-stage__meta small {
@@ -607,6 +612,36 @@
   left: 4%;
   height: 48px;
   background: linear-gradient(transparent, var(--rec-bg));
+}
+
+/* 未抠图的常规成员照片：硬边框 + 主色错位衬板，与立绘同台 */
+.recruit-stage__portrait[data-fit="photo"] .recruit-stage__portrait-rim {
+  display: none;
+}
+
+.recruit-stage__portrait[data-fit="photo"] .recruit-stage__portrait-art {
+  inset: 4% 0 0 6%;
+}
+
+.recruit-stage__portrait[data-fit="photo"] .recruit-stage__portrait-art::before {
+  content: "";
+  position: absolute;
+  inset: 14px -14px -14px 14px;
+  background: var(--rec-accent);
+  opacity: 0.85;
+}
+
+.recruit-stage__portrait[data-fit="photo"] .recruit-stage__portrait-image {
+  position: relative;
+  z-index: 1;
+  object-fit: cover;
+  object-position: var(--portrait-position, center 20%);
+  border: 1px solid color-mix(in srgb, var(--rec-counter) 60%, transparent);
+  background: var(--rec-panel);
+}
+
+.recruit-stage__portrait[data-fit="photo"] .recruit-stage__portrait-fallback {
+  inset: 14% 6% 0 12%;
 }
 
 .recruit-stage__portrait-fallback {
