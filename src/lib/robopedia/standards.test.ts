@@ -120,6 +120,36 @@ describe('NEC 选型标准', () => {
     expect(result.recommended.map((r) => r.part.id)).toEqual(['priced', 'unpriced'])
   })
 
+  it('本地报价只在官方价格缺失时补位，绝不覆盖官方价；预算结论与依据可追溯', () => {
+    const noOfficial = makePart('no-official', { price_cny: null })
+    const criteria = { ...baseCriteria, maxUnitPriceCny: 1000, localPrices: { 'no-official': { priceCny: 650, label: 'CURC BOM 表' } } }
+    const withLocal = evaluateActuator(noOfficial, criteria)
+    expect(withLocal.verdict).toBe('pass')
+    expect(withLocal.metrics.priceSource).toBe('local_quote')
+    expect(withLocal.metrics.effectiveUnitPriceCny).toBe(650)
+    expect(withLocal.metrics.unitPriceCny).toBeNull()
+    expect(withLocal.checks.find((c) => c.code === 'price_unit')?.detail).toContain('CURC BOM 表')
+
+    const withoutLocal = evaluateActuator(noOfficial, { ...baseCriteria, maxUnitPriceCny: 1000 })
+    expect(withoutLocal.verdict).toBe('conditional')
+
+    const officialPriced = makePart('official', { price_cny: 900 })
+    const keptOfficial = evaluateActuator(officialPriced, {
+      ...baseCriteria,
+      maxUnitPriceCny: 1000,
+      localPrices: { official: { priceCny: 100, label: '旧促销价' } },
+    })
+    expect(keptOfficial.metrics.priceSource).toBe('catalog')
+    expect(keptOfficial.metrics.effectiveUnitPriceCny).toBe(900)
+
+    const overBudget = evaluateActuator(noOfficial, {
+      ...baseCriteria,
+      maxUnitPriceCny: 500,
+      localPrices: { 'no-official': { priceCny: 650, label: 'CURC BOM 表' } },
+    })
+    expect(overBudget.verdict).toBe('reject')
+  })
+
   it('BOM CSV 正确转义并保留未报价空值', () => {
     const csv = buildBomCsv({
       currency: 'CNY',

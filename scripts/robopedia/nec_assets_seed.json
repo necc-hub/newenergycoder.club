@@ -1,0 +1,384 @@
+[
+  {
+    "id": "nec-dm-mc-board02",
+    "name": "DM-MC-Board02 电机开发板（DM-MC02）",
+    "model": "DM-MC-Board02",
+    "group": "embedded",
+    "categoryLabel": "关节/轮足电机主控板",
+    "sourceType": "NEC 自有板卡资料仓",
+    "description": "NEC 本地 dm-mc02 仓库收录的达妙电机开发板，板载 BMI088 惯性测量单元，3 路 CANFD 与 2 路 RS485 面向多关节电机控制；本地已有 5 件采购记录（主控板含下载线）。",
+    "params": [
+      {
+        "label": "MCU",
+        "value": "STM32H723VGT6（Cortex-M7，最高 550MHz）"
+      },
+      {
+        "label": "Flash / RAM",
+        "value": "1024 KB / 564 KB；外扩 QSPI Flash 8Mb（W25Q64JV）"
+      },
+      {
+        "label": "CANFD",
+        "value": "3 路，最大 5 Mbps"
+      },
+      {
+        "label": "RS485 / UART",
+        "value": "RS485×2（最大 10 Mbps）；UART×3 + 扩展口 2 串口"
+      },
+      {
+        "label": "电机/舵机接口",
+        "value": "PWM×4、SBUS×1、可控电源 PMOS×2（XT30 2+2）"
+      },
+      {
+        "label": "IMU / 传感",
+        "value": "BMI088（6 轴）；扩展口支持 SPI + IIC"
+      },
+      {
+        "label": "视觉接口",
+        "value": "24Pin DCMI ×1（摄像头直插，无需转接）"
+      },
+      {
+        "label": "供电与尺寸",
+        "value": "12–24 V（支持 6S）；56×40 mm；约 19.5 g"
+      },
+      {
+        "label": "其他板载",
+        "value": "USB×1、SWD×1、W2812 彩灯×1、蜂鸣器×1、按键×2"
+      }
+    ],
+    "orderKeywords": [
+      "DM-MC02",
+      "DMMC02",
+      "MC-Board02"
+    ],
+    "catalogPartId": "damiao-dm-mc-board02",
+    "localImages": [
+      {
+        "sourcePath": "D:/Project_env/dm-mc02/图片/DM_H7.png",
+        "fileName": "dm-mc02-board.png"
+      },
+      {
+        "sourcePath": "D:/Project_env/dm-mc02/图片/参数.png",
+        "fileName": "dm-mc02-params.png"
+      }
+    ],
+    "sourceRef": "本地仓库 dm-mc02/图片/参数.png、达妙科技DM-MC-Board02电机开发板使用说明书"
+  },
+  {
+    "id": "nec-c620-esc",
+    "name": "RoboMaster C620 无刷电调",
+    "model": "C620",
+    "group": "hardware",
+    "categoryLabel": "大功率无刷电调",
+    "sourceType": "NEC 竞赛资产与发票记录",
+    "description": "NEC 竞赛执行器驱动配置中的 C620 无刷调速器，本地留存发票品名记录为 C620 电调 6 台、金额 ¥966（另有一笔淘宝 C620 订单交易关闭已剔除）。",
+    "params": [
+      {
+        "label": "持续电流",
+        "value": "20 A（手册口径）"
+      },
+      {
+        "label": "额定电压",
+        "value": "24 V"
+      },
+      {
+        "label": "通信方式",
+        "value": "CAN 1 Mbps / PWM"
+      },
+      {
+        "label": "质量 / 尺寸",
+        "value": "35 g；49.4×25.8×11.5 mm"
+      }
+    ],
+    "orderKeywords": [
+      "C620"
+    ],
+    "catalogPartId": "dji-c620",
+    "localImages": [],
+    "sourceRef": "本地竞赛资产目录 90_Personal_Reimburse/发票_RoboMaster-C620电调x6_966元_20260722.jpg（仅引用品名数量，不展示发票图）",
+    "nonOrderEvidence": {
+      "quantity": 6,
+      "unitPriceCny": 161.0,
+      "listPriceCny": null,
+      "discountLabel": "发票合计 ¥966",
+      "channelNote": "发票品名记录 C620 电调×6（非淘宝有效订单，不计入淘宝购买/复购统计）"
+    }
+  },
+  {
+    "id": "nec-c610-esc",
+    "name": "RoboMaster C610 无刷电调",
+    "model": "C610",
+    "group": "hardware",
+    "categoryLabel": "无刷电调",
+    "sourceType": "NEC 竞赛资产与发票记录",
+    "description": "NEC 竞赛动力系统中与 M3508 配套使用的 C610 无刷调速器，本地留存发票品名记录为 C610 电调 10 台、金额 ¥960（该批非当前淘宝有效订单，故单独列为发票证据）。",
+    "params": [
+      {
+        "label": "持续电流",
+        "value": "10 A（手册口径）"
+      },
+      {
+        "label": "额定电压",
+        "value": "24 V"
+      },
+      {
+        "label": "通信方式",
+        "value": "CAN 1 Mbps"
+      },
+      {
+        "label": "质量 / 尺寸",
+        "value": "17 g；50×22×7.3 mm"
+      }
+    ],
+    "orderKeywords": [
+      "C610"
+    ],
+    "catalogPartId": "dji-c610",
+    "localImages": [],
+    "sourceRef": "本地竞赛资产目录 90_Personal_Reimburse/发票_RoboMaster-C610电调x10_960元_20260722.jpg（仅引用品名数量，不展示发票图）",
+    "nonOrderEvidence": {
+      "quantity": 10,
+      "unitPriceCny": 96.0,
+      "listPriceCny": null,
+      "discountLabel": "发票合计 ¥960",
+      "channelNote": "发票品名记录 C610 电调×10（非淘宝有效订单，不计入淘宝购买/复购统计）"
+    }
+  },
+  {
+    "id": "nec-odin1-lidar",
+    "name": "留形科技 Odin1 三维激光雷达（深度视觉雷达）",
+    "model": "Odin1",
+    "group": "vision",
+    "categoryLabel": "激光雷达与深度视觉",
+    "sourceType": "NEC 教育合作协议设备",
+    "description": "NEC 战队与深圳留形科技签订 Odin1 教育合作协议，获批以官方指导价 50% 的教育/创作优惠价采购 1 台（协议确认单价 ¥3,099，目录参考价 ¥6,199），用于机器人感知与建图；非淘宝渠道订单，不计入淘宝复购次数。",
+    "params": [
+      {
+        "label": "测距范围",
+        "value": "0.2–70 m（30 m@10% 反射率 / 70 m@90% 反射率）"
+      },
+      {
+        "label": "点频 / 帧率",
+        "value": "700,000 点/秒；最高 15 FPS（默认 10 FPS）"
+      },
+      {
+        "label": "测距精度",
+        "value": "±3 cm @1σ；SLAM 精度 ±5 cm + 1%"
+      },
+      {
+        "label": "深度视场",
+        "value": "120° H × 90° V，角分辨率 0.5° × 0.5°，深度分辨率 240×180"
+      },
+      {
+        "label": "RGB 相机",
+        "value": "1600×1296 全局曝光，RGB 视场 129° H × 104° V"
+      },
+      {
+        "label": "激光安全 / 防护",
+        "value": "940 nm，Class 1 人眼安全；IP66"
+      },
+      {
+        "label": "供电 / 功耗 / 质量",
+        "value": "9–24 V；典型 11 W（峰值 24 W）；0.28 kg；尺寸约 100×62×43 mm"
+      }
+    ],
+    "orderKeywords": [],
+    "nonOrderEvidence": {
+      "quantity": 1,
+      "unitPriceCny": 3099,
+      "listPriceCny": 6199,
+      "discountLabel": "协议价 50% of 目录价",
+      "channelNote": "教育合作协议采购 1 台（非淘宝渠道，不计入淘宝购买/复购统计）"
+    },
+    "catalogPartId": "sens-manifold-odin1",
+    "localImages": [],
+    "sourceRef": "本地文件 01_行政赛务/1_常州工学院 NEC 战队-Odin1支持合作协议.pdf（仅提取产品、数量与价格，隐去个人敏感信息）"
+  },
+  {
+    "id": "nec-m3508-motor",
+    "name": "RoboMaster M3508 P19 直流无刷电机",
+    "model": "M3508 P19",
+    "group": "mechanical",
+    "categoryLabel": "竞赛动力电机",
+    "sourceType": "NEC ROBOCON 项目指定动力",
+    "description": "NEC 官网项目库「CURC ROBOCON 赛季工程」明确列出的核心电机（STM32H7 + M3508 + 麦克纳姆底盘 + 机器视觉 + 气动），搭配 C620/C610 电调驱动。",
+    "params": [
+      {
+        "label": "应用平台",
+        "value": "CURC ROBOCON 麦克纳姆底盘"
+      },
+      {
+        "label": "配套控制",
+        "value": "STM32H7 主控（DM-MC02 等）+ CAN 总线"
+      }
+    ],
+    "orderKeywords": [
+      "M3508"
+    ],
+    "catalogPartId": "dji-robomaster-m3508-p19",
+    "localImages": [],
+    "projectImage": "/images/projects/robocon-chassis.jpg",
+    "sourceRef": "官网 src/data/projects.ts 项目 12：CURC ROBOCON 赛季工程"
+  },
+  {
+    "id": "nec-rmd-5015",
+    "name": "脉塔 RMD-5015 伺服电机与驱动档案",
+    "model": "RMD-5015",
+    "group": "mechanical",
+    "categoryLabel": "竞赛关节/执行电机",
+    "sourceType": "NEC 竞赛电机资料包",
+    "description": "NEC ROBOCON 本地 02_Asset_Motor_RMD 资料目录收录的 RMD-5015 电机资产，包含 RMD-5015.STEP 三维模型、myactuator_rmd 驱动配置与 ROS 例程、RMD config Setup V1.7 上位机配置工具及驱动前置版本上位机 L-5015 资料。",
+    "params": [
+      {
+        "label": "本地三维模型",
+        "value": "RMD-5015.STEP"
+      },
+      {
+        "label": "驱动与上位机",
+        "value": "RMD config Setup V1.7、L-5015 上位机、myactuator_rmd / ROS 驱动"
+      }
+    ],
+    "orderKeywords": [
+      "RMD-5015",
+      "RMD5015",
+      "L-5015",
+      "RMD"
+    ],
+    "catalogPartId": null,
+    "localImages": [],
+    "sourceRef": "本地 NEC_ROBOCON/02_Asset_Motor_RMD/（RMD-5015.STEP、myactuator_rmd-main.zip 等）"
+  },
+  {
+    "id": "nec-motor-3508-2006-set",
+    "name": "3508 / 2006 动力与 N630 电调组合档案",
+    "model": "3508 / 2006",
+    "group": "mechanical",
+    "categoryLabel": "电机与电调组合方案",
+    "sourceType": "NEC 供应商参考档案",
+    "description": "NEC_ROBOCON/30_Ref_Organizations/T30 目录留存的「电机（3508/3519/2006）+ 电调（N630）+ 电池（18650）」动力组合资料，面向移动机器人动力系统选型与成本核算。",
+    "params": [
+      {
+        "label": "覆盖型号",
+        "value": "3508、3519、2006 电机；N630 电调；18650 电芯"
+      },
+      {
+        "label": "关联工艺资料",
+        "value": "1515/2020 国标铝方管、FR4 玻纤板、M3 紧固件采购清单（同目录 xlsx）"
+      }
+    ],
+    "orderKeywords": [
+      "M2006",
+      "2006减速",
+      "N630"
+    ],
+    "catalogPartId": null,
+    "localImages": [],
+    "sourceRef": "本地 NEC_ROBOCON/30_Ref_Organizations/T30/电机（350835192006)+电调(N630)+电池(18650).md"
+  },
+  {
+    "id": "nec-robocon-platform",
+    "name": "CURC ROBOCON 轮式竞赛机器人平台",
+    "model": "NEC ROBOCON Chassis",
+    "group": "mechanical",
+    "categoryLabel": "整机/底盘自有平台",
+    "sourceType": "NEC 官网项目与自有实拍图",
+    "description": "NEC 战队自有竞赛平台：麦克纳姆轮底盘、STM32H7 嵌入式主控、M3508 动力系统、气动执行机构与机器视觉模块，覆盖机械、硬件、嵌入式与视觉四个域。",
+    "params": [
+      {
+        "label": "主控",
+        "value": "STM32H7 系列（自研/达妙控制板）"
+      },
+      {
+        "label": "动力与传动",
+        "value": "M3508 电机 + 麦克纳姆轮底盘"
+      },
+      {
+        "label": "执行与感知",
+        "value": "气动控制机构 + 机器视觉"
+      }
+    ],
+    "orderKeywords": [],
+    "catalogPartId": null,
+    "localImages": [],
+    "projectImage": "/images/projects/robocon-chassis.jpg",
+    "sourceRef": "官网 public/images/projects/robocon-chassis.jpg 与 src/data/projects.ts"
+  },
+  {
+    "id": "nec-fluid-workstation",
+    "name": "五轴流体工作站（树莓派 5 控制）",
+    "model": "5-axis-fluid-workstation",
+    "group": "embedded",
+    "categoryLabel": "运动控制与流体工作站",
+    "sourceType": "NEC 自有开源项目",
+    "description": "NEC 自有五轴流体工作站项目，基于树莓派 5 + Modbus RTU / RS485 工业总线，采用 Python 与 Qt/QML 构建上位机控制界面，已开源在社区主仓。",
+    "params": [
+      {
+        "label": "主控平台",
+        "value": "树莓派 5（Raspberry Pi 5）"
+      },
+      {
+        "label": "工业总线",
+        "value": "Modbus RTU / RS485"
+      },
+      {
+        "label": "上位机栈",
+        "value": "Python + PyModbus + Qt/QML"
+      }
+    ],
+    "orderKeywords": [],
+    "catalogPartId": null,
+    "localImages": [],
+    "projectImage": "/images/projects/fluid-workstation.jpg",
+    "sourceRef": "官网项目库 https://github.com/Darrenpig/5-axis-fluid-workstation"
+  },
+  {
+    "id": "nec-nearlink-controller",
+    "name": "WS63 星闪遥控手柄",
+    "model": "NearLink WS63 Controller",
+    "group": "embedded",
+    "categoryLabel": "无线遥控与通信",
+    "sourceType": "NEC 嵌入式组自有项目",
+    "description": "NEC 嵌入式组自研星闪（NearLink）手柄，基于 WS63 芯片与 OpenHarmony / LiteOS，可作为机器人无线遥控输入端。",
+    "params": [
+      {
+        "label": "主控芯片",
+        "value": "WS63（支持星闪 SLE 通信）"
+      },
+      {
+        "label": "操作系统",
+        "value": "OpenHarmony / LiteOS（fbb_ws63 SDK）"
+      }
+    ],
+    "orderKeywords": [],
+    "catalogPartId": null,
+    "localImages": [],
+    "projectImage": "/images/projects/nearlink-controller.jpg",
+    "sourceRef": "官网 src/data/projects.ts 项目 2：星闪手柄（WS63）"
+  },
+  {
+    "id": "nec-mechdog-k230",
+    "name": "MechDog 轮腿机器狗（K230 视觉方案）",
+    "model": "MechDog K230",
+    "group": "vision",
+    "categoryLabel": "视觉机器狗平台",
+    "sourceType": "NEC 机器人组自有项目",
+    "description": "NEC 机器人组轮腿机器狗方案，使用 K230 AI 视觉芯片做图像处理与人脸/颜色识别，ESP32-S3 负责底层运动控制，搭配 KFS 舵机执行机构。",
+    "params": [
+      {
+        "label": "视觉算力",
+        "value": "嘉楠 K230（AI 视觉识别）"
+      },
+      {
+        "label": "运动控制",
+        "value": "ESP32-S3 + Arduino"
+      },
+      {
+        "label": "执行机构",
+        "value": "KFS 舵机（轮腿构型）"
+      }
+    ],
+    "orderKeywords": [],
+    "catalogPartId": "kendryte-k230",
+    "localImages": [],
+    "sourceRef": "官网 src/data/projects.ts 项目 13：MechDog 轮腿机器狗"
+  }
+]

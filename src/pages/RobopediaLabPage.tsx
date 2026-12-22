@@ -3,12 +3,18 @@ import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
   ArrowLeft,
+  Box,
+  Bot,
+  Boxes,
   CheckCircle2,
   Copy,
+  Cpu,
   Database,
   Download,
   Layers,
   Scale,
+  SlidersHorizontal,
+  Store,
   XCircle,
 } from 'lucide-react'
 import SEO from '@/components/SEO'
@@ -21,8 +27,18 @@ import {
   type ActuatorSelectionCriteria,
   type CandidateEvaluation,
   type CatalogPart,
+  type StepCatalogResponse,
+  type TaobaoDataset,
   type VoltageClass,
 } from '@/lib/robopedia'
+import SupplierBoardView from './robopedia/SupplierBoardView'
+import NecAssetsView from './robopedia/NecAssetsView'
+import PurchaseLinesView from './robopedia/PurchaseLinesView'
+import StepLibraryView from './robopedia/StepLibraryView'
+import ModelsAndPartsHubView, { type HubSubTab } from './robopedia/ModelsAndPartsHubView'
+import ComponentRegistryView from './robopedia/ComponentRegistryView'
+
+type WorkbenchMode = 'suppliers' | 'assets' | 'purchases' | 'steps' | 'registry' | 'selection'
 
 interface StatusInfo {
   dataVersion: string
@@ -65,6 +81,18 @@ function verdictTag(v: CandidateEvaluation['verdict']) {
 }
 
 export default function RobopediaLabPage() {
+  const [mode, setMode] = useState<WorkbenchMode>('suppliers')
+  const [taobaoDataset, setTaobaoDataset] = useState<TaobaoDataset | null>(null)
+  const [taobaoLoading, setTaobaoLoading] = useState(true)
+  const [taobaoError, setTaobaoError] = useState<string | null>(null)
+  const [customModelPart, setCustomModelPart] = useState<CatalogPart | null>(null)
+  const [stepsCatalog, setStepsCatalog] = useState<StepCatalogResponse | null>(null)
+  const [stepsLoading, setStepsLoading] = useState(true)
+  const [stepsError, setStepsError] = useState<string | null>(null)
+  const [stepAssetFilter, setStepAssetFilter] = useState<string | null>(null)
+  const [stepPartFilter, setStepPartFilter] = useState<string | null>(null)
+  const [stepReloadTick, setStepReloadTick] = useState(0)
+
   const [status, setStatus] = useState<StatusInfo | null>(null)
   const [parts, setParts] = useState<CatalogPart[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -117,6 +145,54 @@ export default function RobopediaLabPage() {
     }
   }, [])
 
+  useEffect(() => {
+    let alive = true
+    fetch('/__robopedia/taobao-suppliers')
+      .then(async (r) => ({ ok: r.ok, body: await r.json() }))
+      .then(({ ok, body }) => {
+        if (!alive) return
+        if (!ok || body?.summary == null) {
+          setTaobaoError(body?.message || '本地淘宝供应商数据集接口不可用')
+        } else {
+          setTaobaoDataset(body as TaobaoDataset)
+        }
+      })
+      .catch((e) => {
+        if (alive) setTaobaoError(`加载供应商数据失败：${String(e)}`)
+      })
+      .finally(() => {
+        if (alive) setTaobaoLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  useEffect(() => {
+    let alive = true
+    setStepsLoading(true)
+    setStepsError(null)
+    fetch('/__robopedia/steps')
+      .then(async (r) => ({ ok: r.ok, body: await r.json() }))
+      .then(({ ok, body }) => {
+        if (!alive) return
+        if (!ok || !body?.summary) {
+          setStepsError(body?.message || 'STEP 模型索引接口不可用')
+        } else {
+          setStepsCatalog(body as StepCatalogResponse)
+        }
+      })
+      .catch((e) => {
+        if (alive) setStepsError(`加载 STEP 索引失败：${String(e)}`)
+      })
+      .finally(() => {
+        if (alive) setStepsLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [stepReloadTick])
+
   const criteria = useMemo<ActuatorSelectionCriteria>(() => {
     const bus = requiredBus || undefined
     return {
@@ -145,12 +221,13 @@ export default function RobopediaLabPage() {
   const activeRows = tab === 'pass' ? result.recommended : tab === 'conditional' ? result.conditional : result.rejected
 
   const modelPart = useMemo(() => {
+    if (customModelPart) return customModelPart
     if (chosenId) {
       const found = parts.find((p) => p.id === chosenId)
       if (found) return found
     }
     return result.recommended[0]?.part ?? result.conditional[0]?.part ?? null
-  }, [chosenId, parts, result])
+  }, [customModelPart, chosenId, parts, result])
 
   const parametric = useMemo(() => {
     if (!modelPart) return null
@@ -190,6 +267,40 @@ export default function RobopediaLabPage() {
     URL.revokeObjectURL(url)
   }
 
+  const handleModelPart = (part: CatalogPart, overridePriceCny?: number) => {
+    setCustomModelPart(
+      overridePriceCny !== undefined && overridePriceCny !== null
+        ? { ...part, price_cny: overridePriceCny }
+        : part,
+    )
+    if (part.category === 'actuator') setChosenId(part.id)
+    setMode('selection')
+    setTimeout(() => {
+      document.getElementById('robopedia-modeling-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 120)
+  }
+
+  const [stepInitialKeyword, setStepInitialKeyword] = useState('')
+  const [stepViewKey, setStepViewKey] = useState(0)
+  const [modelsSubTab, setModelsSubTab] = useState<HubSubTab>('kits')
+
+  const handleOpenSteps = (opts: { assetId?: string; partId?: string; keyword?: string }) => {
+    setStepAssetFilter(opts.assetId ?? null)
+    setStepPartFilter(opts.partId ?? null)
+    setStepInitialKeyword(opts.keyword ?? '')
+    setModelsSubTab('step')
+    setStepViewKey((k) => k + 1)
+    setMode('steps')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const assetNameMap = useMemo(() => {
+    const m: Record<string, string> = {}
+    for (const a of taobaoDataset?.necAssets || []) m[a.id] = a.name
+    return m
+  }, [taobaoDataset?.necAssets])
+
+  const isTaobaoMode = mode === 'suppliers' || mode === 'assets' || mode === 'purchases'
   const torqueIssues = parametric ? parametric.bodies.flatMap((b) => b.torqueIssues) : []
 
   return (
@@ -203,10 +314,10 @@ export default function RobopediaLabPage() {
               <ArrowLeft className="h-3.5 w-3.5" /> 返回 NEC 官网首页
             </Link>
             <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-              RoboWiki 选型与参数建模工作台
+              RoboWiki 选型建模与机器人供应商管理工作台
             </h1>
             <p className="mt-1 text-sm text-zinc-400">
-              NEC 内部工程工具 · 数据来自本地校验快照，生产构建不打包上游数据或产品图
+              NEC 内部工程工具 · 本地淘宝机器人采购与复购分析 + NEC 自有设备参数 + 选型参数建模（生产构建不打包任何个人订单数据）
             </p>
           </div>
           {status && (
@@ -230,25 +341,104 @@ export default function RobopediaLabPage() {
             <div className="space-y-1.5">
               <p className="font-semibold text-amber-200">许可与使用边界（内部本地预览）</p>
               <p>
-                上游事实性参数本身不主张版权，但整理口径与集合按 AGPL-3.0 授权；厂商产品图版权归原厂/原商城且未逐张取得书面许可，本工作台不加载任何上游产品图。引用请注明：
+                上游事实性参数本身不主张版权，但整理口径与集合按 AGPL-3.0 授权；本工作台不加载上游产品图——选型与比价仅用目录参数，图片一律来自您本人淘宝订单的商品缩略图（本地缓存）与 NEC 自有设备/项目图片。引用请注明：
                 <code className="ml-1 rounded bg-zinc-900 px-1.5 py-0.5 text-amber-100">
                   RoboWiki Data, {status?.dataVersion || 'data-v2026.12.8'}, https://github.com/RoboWiki/RoboWiki
                 </code>
               </p>
               <p className="text-amber-200/80">
-                选型结果仅作工程初筛，不构成安全认证；额定扭矩与峰值扭矩分开核验，null 一律视为“未公布”而非 0。
+                所有淘宝订单、供应商备注与评分接口均为 Vite 开发态专用（仅本机 localStorage 保存备注/标签/评分）；选型仅作工程初筛，null 一律视为“未公布”而非 0。
               </p>
             </div>
           </div>
         </div>
 
-        {loading && (
+        <div className="mb-6 flex flex-wrap gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-1.5">
+          {(
+            [
+              ['suppliers', Store, '供应商看板与管理'],
+              ['assets', Cpu, 'NEC 自有设备与参数'],
+              ['purchases', Boxes, '带图采购明细'],
+              ['steps', Box, '模型与零件管理'],
+              ['registry', Bot, 'AI 组件库'],
+              ['selection', SlidersHorizontal, '选型标准与 MJCF 建模'],
+            ] as const
+          ).map(([key, Icon, label]) => (
+            <button
+              key={key}
+              onClick={() => setMode(key)}
+              className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition ${
+                mode === key
+                  ? 'bg-cyan-500/20 text-cyan-100 ring-1 ring-cyan-500/40'
+                  : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'
+              }`}
+            >
+              <Icon className="h-4 w-4" /> {label}
+            </button>
+          ))}
+        </div>
+
+        {mode === 'registry' && <ComponentRegistryView />}
+
+        {mode === 'steps' && (
+          <ModelsAndPartsHubView
+            activeSub={modelsSubTab}
+            onSubChange={setModelsSubTab}
+            stepChildren={
+              <StepLibraryView
+                key={stepViewKey}
+                catalog={stepsCatalog}
+                loading={stepsLoading}
+                error={stepsError}
+                parts={parts}
+                assetNames={assetNameMap}
+                assetFilter={stepAssetFilter}
+                onAssetFilterChange={setStepAssetFilter}
+                partFilter={stepPartFilter}
+                onPartFilterChange={setStepPartFilter}
+                initialKeyword={stepInitialKeyword}
+                onRefresh={() => setStepReloadTick((t) => t + 1)}
+              />
+            }
+          />
+        )}
+
+        {isTaobaoMode && taobaoLoading && (
+          <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-12 text-center text-zinc-400">
+            正在从本地读取淘宝机器人供应商与采购数据集…
+          </div>
+        )}
+        {isTaobaoMode && !taobaoLoading && (taobaoError || !taobaoDataset) && (
+          <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-6">
+            <div className="flex items-center gap-2 font-semibold text-red-200">
+              <XCircle className="h-5 w-5" /> 本地供应商数据集未就绪
+            </div>
+            <p className="mt-2 text-sm text-red-100/80">{taobaoError || '数据集为空'}</p>
+            <pre className="mt-4 overflow-x-auto rounded bg-zinc-950 p-4 font-mono text-xs text-cyan-200">python scripts/robopedia/build_taobao_dataset.py</pre>
+          </div>
+        )}
+        {isTaobaoMode && !taobaoLoading && taobaoDataset && (
+          <>
+            {mode === 'suppliers' && <SupplierBoardView dataset={taobaoDataset} onModelPart={handleModelPart} />}
+            {mode === 'assets' && (
+              <NecAssetsView
+                dataset={taobaoDataset}
+                onModelPart={handleModelPart}
+                steps={stepsCatalog?.items || []}
+                onOpenSteps={handleOpenSteps}
+              />
+            )}
+            {mode === 'purchases' && <PurchaseLinesView dataset={taobaoDataset} onModelPart={handleModelPart} />}
+          </>
+        )}
+
+        {mode === 'selection' && loading && (
           <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-12 text-center text-zinc-400">
             正在从本地开发接口读取快照数据…
           </div>
         )}
 
-        {!loading && error && (
+        {mode === 'selection' && !loading && error && (
           <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-6">
             <div className="flex items-center gap-2 font-semibold text-red-200">
               <XCircle className="h-5 w-5" /> 本地快照未就绪
@@ -258,7 +448,7 @@ export default function RobopediaLabPage() {
           </div>
         )}
 
-        {!loading && !error && status && (
+        {mode === 'selection' && !loading && !error && status && (
           <>
             <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {[
@@ -428,7 +618,10 @@ export default function RobopediaLabPage() {
                                     {expanded ? '收起' : '依据'}
                                   </button>
                                   <button
-                                    onClick={() => setChosenId(ev.part.id)}
+                                    onClick={() => {
+                                      setCustomModelPart(null)
+                                      setChosenId(ev.part.id)
+                                    }}
                                     className={`rounded border px-2 py-1 ${
                                       modelPart?.id === ev.part.id
                                         ? 'border-cyan-500 bg-cyan-500/15 text-cyan-200'
@@ -481,15 +674,29 @@ export default function RobopediaLabPage() {
             </div>
 
             {parametric && (
-              <div className="mt-8 rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 sm:p-6">
+              <div id="robopedia-modeling-section" className="mt-8 rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 sm:p-6">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
                     <Layers className="h-5 w-5 text-cyan-400" />
                     <h2 className="text-lg font-semibold">模块化参数建模与 MJCF 导出</h2>
                   </div>
                   {modelPart && (
-                    <div className="text-xs text-zinc-400">
-                      当前绑定执行器：<span className="font-medium text-cyan-200">{modelPart.model}</span>（{modelPart.id}）
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                      <span>
+                        当前绑定执行器：<span className="font-medium text-cyan-200">{modelPart.model}</span>（{modelPart.id}）
+                      </span>
+                      {customModelPart && (
+                        <button
+                          onClick={() => {
+                            setCustomModelPart(null)
+                            setChosenId(null)
+                          }}
+                          title="清除外部载入的自有价格/型号覆盖"
+                          className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300 hover:bg-emerald-500/20"
+                        >
+                          实付均价 ¥{customModelPart.price_cny ?? '未报价'}（点击恢复目录默认）
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>

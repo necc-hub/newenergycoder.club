@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from robowiki_compat import collect_compatible_entities
+
 SCHEMA_SQL = """
 PRAGMA journal_mode = DELETE;
 PRAGMA foreign_keys = ON;
@@ -159,6 +161,101 @@ SELECT
     json_extract(specs_json, '$.comm') AS comm
 FROM parts
 WHERE category = 'actuator';
+
+CREATE TABLE content_entries (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    collection TEXT,
+    slug TEXT,
+    title TEXT NOT NULL,
+    description TEXT,
+    source_tier TEXT,
+    verified INTEGER,
+    last_checked TEXT,
+    origin TEXT,
+    url TEXT,
+    license TEXT,
+    notes TEXT,
+    entry_type TEXT,
+    topics_json TEXT,
+    tags_json TEXT,
+    level TEXT,
+    lang TEXT,
+    authors_json TEXT,
+    published_date TEXT,
+    pages INTEGER,
+    file_url TEXT,
+    cover_url TEXT,
+    web_path TEXT,
+    body_path TEXT,
+    sources_json TEXT NOT NULL,
+    raw_json TEXT NOT NULL
+);
+CREATE INDEX idx_content_entries_collection ON content_entries(collection);
+
+CREATE TABLE nec_entries (
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    source_tier TEXT,
+    verified INTEGER,
+    last_checked TEXT,
+    origin TEXT,
+    url TEXT,
+    license TEXT,
+    notes TEXT,
+    sources_json TEXT NOT NULL,
+    grp TEXT,
+    category_label TEXT,
+    model TEXT,
+    source_type TEXT,
+    description TEXT,
+    params_json TEXT,
+    order_keywords_json TEXT,
+    catalog_part_id TEXT,
+    source_ref TEXT,
+    raw_json TEXT NOT NULL
+);
+CREATE INDEX idx_nec_entries_group ON nec_entries(grp);
+
+CREATE VIEW entities AS
+SELECT id, 'part' AS kind, COALESCE(title, model, id) AS title, source_tier, verified,
+       last_checked, json_extract(raw_json, '$.origin') AS origin, url,
+       json_extract(raw_json, '$.license') AS license, json_extract(raw_json, '$.notes') AS notes,
+       'parts' AS source_table
+FROM parts
+UNION ALL
+SELECT id, 'robot', COALESCE(title, model, id), source_tier,
+       json_extract(raw_json, '$.verified'), json_extract(raw_json, '$.last_checked'),
+       json_extract(raw_json, '$.origin'), json_extract(raw_json, '$.url'),
+       json_extract(raw_json, '$.license'), json_extract(raw_json, '$.notes'), 'robots'
+FROM robots
+UNION ALL
+SELECT id, 'material', COALESCE(json_extract(raw_json, '$.title'), name, model, id), source_tier,
+       json_extract(raw_json, '$.verified'), json_extract(raw_json, '$.last_checked'),
+       json_extract(raw_json, '$.origin'), json_extract(raw_json, '$.url'),
+       json_extract(raw_json, '$.license'), json_extract(raw_json, '$.notes'), 'materials'
+FROM materials
+UNION ALL
+SELECT id, 'software', COALESCE(name, id), json_extract(raw_json, '$.source_tier'),
+       json_extract(raw_json, '$.verified'), json_extract(raw_json, '$.last_checked'),
+       json_extract(raw_json, '$.origin'), json_extract(raw_json, '$.docs'),
+       json_extract(raw_json, '$.license'), json_extract(raw_json, '$.notes'), 'software'
+FROM software
+UNION ALL
+SELECT id, 'supplier', COALESCE(name, id), COALESCE(json_extract(raw_json, '$.source_tier'), tier),
+       json_extract(raw_json, '$.verified'), json_extract(raw_json, '$.last_checked'),
+       COALESCE(json_extract(raw_json, '$.origin'), raw_json), json_extract(raw_json, '$.url'),
+       json_extract(raw_json, '$.license'), json_extract(raw_json, '$.notes'), 'suppliers'
+FROM suppliers
+UNION ALL
+SELECT id, kind, title, source_tier, verified, last_checked, origin, url, license, notes,
+       'content_entries'
+FROM content_entries
+UNION ALL
+SELECT id, kind, title, source_tier, verified, last_checked, origin, url, license, notes,
+       'nec_entries'
+FROM nec_entries;
 """
 
 
@@ -205,7 +302,76 @@ def _insert_specs(conn: sqlite3.Connection, part_id: str, specs: dict[str, Any])
     )
 
 
-def build_database(snapshot_dir: Path, db_path: Path, extra_meta: dict[str, Any] | None = None) -> dict[str, Any]:
+def _insert_content_entries(
+    conn: sqlite3.Connection, entries: list[dict[str, Any]]
+) -> int:
+    for entry in entries:
+        conn.execute(
+            """INSERT OR REPLACE INTO content_entries
+            (id, kind, collection, slug, title, description, source_tier, verified,
+             last_checked, origin, url, license, notes, entry_type, topics_json,
+             tags_json, level, lang, authors_json, published_date, pages, file_url,
+             cover_url, web_path, body_path, sources_json, raw_json)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                entry["id"], entry["kind"], entry.get("collection"), entry.get("slug"),
+                entry.get("title") or entry["id"], entry.get("description"),
+                entry.get("source_tier"), entry.get("verified"), entry.get("last_checked"),
+                entry.get("origin"), entry.get("url"), entry.get("license"), entry.get("notes"),
+                entry.get("entry_type"),
+                json.dumps(entry.get("topics") or [], ensure_ascii=False),
+                json.dumps(entry.get("tags") or [], ensure_ascii=False),
+                entry.get("level"), entry.get("lang"),
+                json.dumps(entry.get("authors") or [], ensure_ascii=False),
+                entry.get("date"), entry.get("pages"), entry.get("file_url"),
+                entry.get("cover_url"), entry.get("web_path"), entry.get("body_path"),
+                json.dumps(entry.get("sources") or [], ensure_ascii=False),
+                json.dumps(entry.get("raw") or {}, ensure_ascii=False),
+            ),
+        )
+    return len(entries)
+
+
+def _insert_nec_entries(
+    conn: sqlite3.Connection,
+    entries: list[dict[str, Any]],
+    catalog_urls: dict[str, str] | None = None,
+) -> int:
+    for entry in entries:
+        if not entry.get("url") and catalog_urls:
+            cp_id = entry.get("catalog_part_id")
+            if cp_id and str(cp_id) in catalog_urls:
+                entry["url"] = catalog_urls[str(cp_id)]
+        conn.execute(
+            """INSERT OR REPLACE INTO nec_entries
+            (id, kind, title, source_tier, verified, last_checked, origin, url, license,
+             notes, sources_json, grp, category_label, model, source_type, description,
+             params_json, order_keywords_json, catalog_part_id, source_ref, raw_json)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                entry["id"], entry["kind"], entry.get("title") or entry["id"],
+                entry.get("source_tier"), entry.get("verified"), entry.get("last_checked"),
+                entry.get("origin"), entry.get("url"), entry.get("license"), entry.get("notes"),
+                json.dumps(entry.get("sources") or [], ensure_ascii=False),
+                entry.get("grp"), entry.get("category_label"), entry.get("model"),
+                entry.get("source_type"), entry.get("description"),
+                json.dumps(entry.get("params") or [], ensure_ascii=False),
+                json.dumps(entry.get("order_keywords") or [], ensure_ascii=False),
+                entry.get("catalog_part_id"), entry.get("source_ref"),
+                json.dumps(entry.get("raw") or {}, ensure_ascii=False),
+            ),
+        )
+    return len(entries)
+
+
+def build_database(
+    snapshot_dir: Path,
+    db_path: Path,
+    extra_meta: dict[str, Any] | None = None,
+    *,
+    nec_assets_path: Path | None = None,
+    content_root: Path | None = None,
+) -> dict[str, Any]:
     data_dir = snapshot_dir / "data"
     if not (data_dir / "taxonomy.json").is_file():
         raise FileNotFoundError(f"快照缺少 data/taxonomy.json: {snapshot_dir}")
@@ -221,6 +387,7 @@ def build_database(snapshot_dir: Path, db_path: Path, extra_meta: dict[str, Any]
 
         catalog_files = sorted((data_dir / "catalog").rglob("*.json"))
         part_count = 0
+        catalog_urls: dict[str, str] = {}
         for file in catalog_files:
             rel_dir = file.parent.name
             for item in _as_list(_json_load(file)):
@@ -243,6 +410,8 @@ def build_database(snapshot_dir: Path, db_path: Path, extra_meta: dict[str, Any]
                     ),
                 )
                 _insert_specs(conn, part_id, specs)
+                if isinstance(item.get("url"), str):
+                    catalog_urls[part_id] = item["url"]
                 part_count += 1
 
         robot_count = 0
@@ -367,6 +536,14 @@ def build_database(snapshot_dir: Path, db_path: Path, extra_meta: dict[str, Any]
                 )
                 protocol_count += 1
 
+        content_entries_raw, nec_entries_raw = collect_compatible_entities(
+            data_dir=data_dir,
+            nec_assets_path=nec_assets_path,
+            content_root=content_root,
+        )
+        content_entry_count = _insert_content_entries(conn, content_entries_raw)
+        nec_entry_count = _insert_nec_entries(conn, nec_entries_raw, catalog_urls)
+
         counts = {
             "parts": part_count,
             "robots": robot_count,
@@ -377,6 +554,8 @@ def build_database(snapshot_dir: Path, db_path: Path, extra_meta: dict[str, Any]
             "suppliers": supplier_count,
             "software": software_count,
             "protocols": protocol_count,
+            "content_entries": content_entry_count,
+            "nec_entries": nec_entry_count,
         }
 
         semantics = _json_load(snapshot_dir / "schema" / "semantics.json")
@@ -414,9 +593,27 @@ def main() -> None:
     parser.add_argument("--snapshot", required=True, type=Path)
     parser.add_argument("--db", required=True, type=Path)
     parser.add_argument("--data-version", default=None)
+    parser.add_argument(
+        "--nec-assets",
+        type=Path,
+        default=Path(__file__).resolve().with_name("nec_assets_seed.json"),
+        help="NEC 自有资产/内容条目种子（RoboWiki base schema 兼容输出）",
+    )
+    parser.add_argument(
+        "--content-root",
+        type=Path,
+        default=None,
+        help="RoboWiki.github.io 内容集合目录（apps/web/src/content），用于导入 Markdown 内容条",
+    )
     args = parser.parse_args()
     extra = {"data_version": args.data_version} if args.data_version else {}
-    result = build_database(args.snapshot.resolve(), args.db.resolve(), extra)
+    result = build_database(
+        args.snapshot.resolve(),
+        args.db.resolve(),
+        extra,
+        nec_assets_path=args.nec_assets.resolve() if args.nec_assets else None,
+        content_root=args.content_root.resolve() if args.content_root else None,
+    )
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
 

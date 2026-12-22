@@ -31,6 +31,14 @@ export interface SelectionCheck {
   actual?: string | number | null
 }
 
+export interface LocalQuotePrice {
+  priceCny: number
+  label: string
+  quotedAt?: string | null
+  sourceType?: string
+  quoteId?: string
+}
+
 export interface ActuatorSelectionCriteria {
   categories?: string[]
   subtypes?: string[]
@@ -44,6 +52,7 @@ export interface ActuatorSelectionCriteria {
   qty?: number
   budgetCny?: number
   minSourceTier?: 'A' | 'B'
+  localPrices?: Record<string, LocalQuotePrice>
 }
 
 export interface CandidateMetrics {
@@ -55,6 +64,9 @@ export interface CandidateMetrics {
   massKg: number | null
   unitPriceCny: number | null
   totalPriceCny: number | null
+  effectiveUnitPriceCny?: number | null
+  priceSource?: 'catalog' | 'local_quote' | null
+  priceSourceLabel?: string | null
   ratedTorqueDensityNmPerKg: number | null
 }
 

@@ -81,8 +81,9 @@ function computeScore(criteria: ActuatorSelectionCriteria, metrics: CandidateMet
   }
   const priceRef = criteria.maxUnitPriceCny
     ?? (criteria.budgetCny ? criteria.budgetCny / Math.max(criteria.qty ?? 1, 1) : ACTUATOR_PRICE_REFERENCE_CNY)
-  const costValue = metrics.unitPriceCny !== null
-    ? Math.max(0, Math.min(1 - metrics.unitPriceCny / priceRef, 1))
+  const priceForScore = metrics.effectiveUnitPriceCny !== undefined ? metrics.effectiveUnitPriceCny : metrics.unitPriceCny
+  const costValue = priceForScore !== null
+    ? Math.max(0, Math.min(1 - priceForScore / priceRef, 1))
     : 0.15
   weighted.push([1.5, costValue])
   weighted.push([1, sourceTier === 'A' ? 1 : sourceTier === 'B' ? 0.6 : 0])
@@ -177,21 +178,27 @@ export function evaluateActuator(
   }
 
   const unitPriceCny = numOrNull(part.price_cny) ?? numOrNull(specs.price_cny)
+  const localRef = criteria.localPrices?.[part.id]
+  const localPriceCny = localRef && Number.isFinite(localRef.priceCny) && localRef.priceCny > 0 ? localRef.priceCny : null
+  const effectiveUnitPriceCny = unitPriceCny ?? localPriceCny
+  const priceSource: 'catalog' | 'local_quote' | null = unitPriceCny !== null ? 'catalog' : localPriceCny !== null ? 'local_quote' : null
+  const priceSourceLabel = unitPriceCny !== null ? '目录参考价' : localRef ? `本地报价（${localRef.label}）` : null
   const qty = criteria.qty ?? 1
-  const totalPriceCny = unitPriceCny !== null ? unitPriceCny * qty : null
+  const totalPriceCny = effectiveUnitPriceCny !== null ? effectiveUnitPriceCny * qty : null
   if (criteria.maxUnitPriceCny !== undefined || criteria.budgetCny !== undefined) {
-    if (unitPriceCny === null) {
-      checks.push(check('price', '价格与预算', 'unknown', '无公开报价（null 不等于 0），需询价后复核预算', criteria.maxUnitPriceCny ?? criteria.budgetCny, null))
+    if (effectiveUnitPriceCny === null) {
+      checks.push(check('price', '价格与预算', 'unknown', '无公开报价且未启用本地报价补位（null 不等于 0），需询价后复核预算', criteria.maxUnitPriceCny ?? criteria.budgetCny, null))
     } else {
+      const basisNote = priceSource === 'local_quote' && priceSourceLabel ? `，${priceSourceLabel}` : ''
       if (criteria.maxUnitPriceCny !== undefined) {
-        checks.push(unitPriceCny <= criteria.maxUnitPriceCny
-          ? check('price_unit', '单价上限', 'pass', '单价在预算内', `<= ${criteria.maxUnitPriceCny}`, unitPriceCny)
-          : check('price_unit', '单价上限', 'fail', '单价超上限', `<= ${criteria.maxUnitPriceCny}`, unitPriceCny))
+        checks.push(effectiveUnitPriceCny <= criteria.maxUnitPriceCny
+          ? check('price_unit', '单价上限', 'pass', `单价 ¥${effectiveUnitPriceCny} 在预算内${basisNote}`, `<= ${criteria.maxUnitPriceCny}`, effectiveUnitPriceCny)
+          : check('price_unit', '单价上限', 'fail', `单价 ¥${effectiveUnitPriceCny} 超上限${basisNote}`, `<= ${criteria.maxUnitPriceCny}`, effectiveUnitPriceCny))
       }
       if (criteria.budgetCny !== undefined && totalPriceCny !== null) {
         checks.push(totalPriceCny <= criteria.budgetCny
-          ? check('budget', '总价预算', 'pass', `总价 ¥${totalPriceCny}（${qty} 件）在预算内`, `<= ${criteria.budgetCny}`, totalPriceCny)
-          : check('budget', '总价预算', 'fail', `总价 ¥${totalPriceCny} 超出预算 ¥${criteria.budgetCny}`, `<= ${criteria.budgetCny}`, totalPriceCny))
+          ? check('budget', '总价预算', 'pass', `总价 ¥${totalPriceCny}（${qty} 件）在预算内${basisNote}`, `<= ${criteria.budgetCny}`, totalPriceCny)
+          : check('budget', '总价预算', 'fail', `总价 ¥${totalPriceCny} 超出预算 ¥${criteria.budgetCny}${basisNote}`, `<= ${criteria.budgetCny}`, totalPriceCny))
       }
     }
   }
@@ -208,6 +215,9 @@ export function evaluateActuator(
     massKg,
     unitPriceCny,
     totalPriceCny,
+    effectiveUnitPriceCny,
+    priceSource,
+    priceSourceLabel,
     ratedTorqueDensityNmPerKg: density,
   }
 

@@ -136,10 +136,17 @@ def main() -> None:
         if not (staging / "assets" / "parts").is_dir():
             raise RuntimeError("Release 解压后缺少 assets/parts")
 
+        workspace_dir = Path(
+            os.environ.get("ROBOWIKI_WORKSPACE_DIR") or (root.parent)
+        ).resolve()
+        site_content_dir = workspace_dir / "RoboWiki.github.io" / "apps" / "web" / "src" / "content"
+        nec_assets = root / "scripts" / "robopedia" / "nec_assets_seed.json"
         db_result = build_database(
             staging,
             root / ".robopedia" / "robopedia.sqlite.next",
             {"data_version": lock["dataVersion"], "source_sha256": lock["sha256"]},
+            nec_assets_path=nec_assets if nec_assets.is_file() else None,
+            content_root=site_content_dir if site_content_dir.is_dir() else None,
         )
         next_db = root / ".robopedia" / "robopedia.sqlite.next"
         final_db = root / ".robopedia" / "robopedia.sqlite"

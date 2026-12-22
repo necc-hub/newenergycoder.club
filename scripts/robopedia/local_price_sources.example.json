@@ -1,0 +1,17 @@
+{
+  "sources": [
+    {
+      "path": "D:/Downloads/02-文档-Office/RC 2025物资折扣清单.xlsx",
+      "label": "RC 2025物资折扣清单",
+      "defaultDate": "2026-12-11"
+    },
+    {
+      "path": "D:/Project_env/NEC-Archive/CURC-ROBOCON26/01 底盘动力 二车四驱.xlsx",
+      "label": "CURC 01 底盘动力报价"
+    }
+  ],
+  "includeRoboWikiOffers": true,
+  "includeBomLines": true,
+  "includeTaobaoOrders": true,
+  "partOverrides": []
+}
