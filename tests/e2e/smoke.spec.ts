@@ -125,6 +125,9 @@ test('sponsor evidence and media archive keep source relationships clear', async
   await expect(page.locator('#unitree')).toContainText('接触 / 洽谈中')
   await expect(page.locator('#benq')).toContainText('支持明细待确认')
   await expect(page.locator('#record-benq')).toContainText('支持物品与交付状态待双方确认')
+  await expect(page.locator('#record-benq')).toContainText('案例成果')
+  await expect(page.locator('#record-benq')).toContainText('尚无已确认的案例成果')
+  await expect(page.locator('#record-ebaina')).toContainText('星闪手柄工程已在公开仓库开源')
   const anchorIds = await page.locator('main [id]').evaluateAll((elements) =>
     elements.map((element) => element.id),
   )

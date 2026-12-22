@@ -12,6 +12,7 @@ const ZH_CASE_TRANSLATIONS: Array<{
   intro: string;
   support: string[];
   landing: string;
+  outcomes: string[];
   links: Array<{ label: string }>;
 }> = SPONSOR_CASES.map((item, index) => ({
   name: [
@@ -35,7 +36,8 @@ const ZH_CASE_TRANSLATIONS: Array<{
   intro: item.intro,
   support: item.support,
   landing: item.landing,
-  links: item.links?.map((link, linkIndex) => ({
+  outcomes: item.outcomes,
+  links: item.links?.map((link) => ({
     label: [
       '开源之夏官网',
       '立创开源广场',
@@ -44,7 +46,7 @@ const ZH_CASE_TRANSLATIONS: Array<{
       '艾迈斯官网',
       '易百纳社区',
       '明基官网',
-    ][linkIndex] ?? link.label,
+    ][index] ?? link.label,
   })) ?? [],
 }));
 
@@ -56,6 +58,7 @@ export const zhSponsorCasesTranslations = {
   countLabel: '共 {count} 家 · 团队页 logo 可定位到此处',
   supportLabel: '支持内容',
   landingLabel: '落地情况',
+  outcomeLabel: '案例成果',
   linksLabel: '相关链接',
   viewWebsite: '访问官网',
   categories: ZH_CATEGORY_LABELS,

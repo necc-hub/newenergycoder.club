@@ -1,3 +1,5 @@
+import { SPONSOR_EVIDENCE, type SponsorEvidenceLink } from './sponsorEvidence';
+
 // 赞助与合作伙伴案例数据
 // 页面 /sponsors 与团队页赞助商区块共用这份数据
 
@@ -19,8 +21,20 @@ export interface SponsorCase {
   intro: string;
   support: string[];
   landing: string;
+  /** 案例成果：落地后的产出要点；团队记录与公开可核对项分开表述 */
+  outcomes: string[];
+  /** 案例成果对应的公开佐证或相关工程链接（复用 SPONSOR_EVIDENCE 口径） */
+  outcomeLinks?: SponsorEvidenceLink[];
   links?: SponsorLink[];
 }
+
+const evidenceLinks = (sponsorId: string): SponsorEvidenceLink[] =>
+  SPONSOR_EVIDENCE.find((entry) => entry.sponsorId === sponsorId)?.links ?? [];
+
+const seasonRepoLink: SponsorEvidenceLink = {
+  label: { zh: 'ROBOCON 2026 赛季仓库', en: 'ROBOCON 2026 season repository' },
+  url: evidenceLinks('oshwhub')[0].url,
+};
 
 export const SPONSOR_CATEGORY_LABELS: Record<SponsorCategory, string> = {
   funding: '资金赞助',
@@ -45,6 +59,11 @@ export const SPONSOR_CASES: SponsorCase[] = [
     ],
     landing:
       '俱乐部成员以学生身份在开源之夏提交项目提案，在导师指导下完成开发与结项。赞助资金按项目阶段投入开发板、样机与联调所需物料。',
+    outcomes: [
+      '成员以学生身份参与开源之夏项目实践，公开中选名单报道可核对',
+      '在导师指导下完成项目开发与阶段结项，形成可复用的工程履历记录',
+    ],
+    outcomeLinks: evidenceLinks('ospp'),
     links: [{ label: '开源之夏官网', url: 'https://summer-ospp.ac.cn/' }],
   },
   {
@@ -63,6 +82,11 @@ export const SPONSOR_CASES: SponsorCase[] = [
     ],
     landing:
       '团队电路板从设计到打样走立创生态：原理图与 PCB 在立创 EDA 中完成，打样验证后再把可复用的板卡资料整理成开源项目发布到立创开源广场。',
+    outcomes: [
+      '控制板与驱动板完成打样和元器件采购迭代（2026-06 票据 840.88 元为团队记录口径）',
+      '可复用板卡资料随 ROBOCON 2026 赛季公开工程整理公开',
+    ],
+    outcomeLinks: evidenceLinks('oshwhub'),
     links: [{ label: '立创开源广场', url: 'https://oshwhub.com/explore' }],
   },
   {
@@ -81,6 +105,11 @@ export const SPONSOR_CASES: SponsorCase[] = [
     ],
     landing:
       '视觉识别与算法调参在本地算力不足时，使用 GPUfree 提供的算力完成模型训练与验证，把从数据到可部署模型的周期压缩到比赛节奏之内。',
+    outcomes: [
+      '视觉与 AI 模型训练、验证任务接入 GPU 算力环境（1000 元算力代金券为团队记录口径）',
+      '额度核销明细与对应训练任务清单待整理后补充公开',
+    ],
+    outcomeLinks: [seasonRepoLink],
     links: [{ label: 'GPUfree 官网', url: 'https://gpufree.org/' }],
   },
   {
@@ -99,6 +128,11 @@ export const SPONSOR_CASES: SponsorCase[] = [
     ],
     landing:
       '机器人关节对体积、扭矩与响应有硬性要求。团队在关节方案选型与联调阶段与脉塔对接，把执行器参数纳入机械结构与电控设计，缩短样机迭代周期。',
+    outcomes: [
+      'RMD 电机与驱动方案纳入机器人伺服系统联调设计（1 万元采购额度为团队记录口径）',
+      '对应电机型号清单与额度核销记录待整理后补充公开',
+    ],
+    outcomeLinks: [seasonRepoLink],
     links: [{ label: '脉塔智能官网', url: 'https://www.myactuator.cn/' }],
   },
   {
@@ -117,6 +151,11 @@ export const SPONSOR_CASES: SponsorCase[] = [
     ],
     landing:
       '机器人底盘与主电源回路需要稳定的大电流连接。团队在电源分配设计中采用艾迈斯连接器方案，降低接触电阻与插拔失效风险，便于赛前快速拆装维护。',
+    outcomes: [
+      'XT30 / MR30 系列连接器用于机器人电源回路，支撑赛前快速拆装维护',
+      '2024-11 采购 971 件 / 994.28 元并留存交付照片记录（团队记录口径，与 600 元免费支持分列）',
+    ],
+    outcomeLinks: [seasonRepoLink],
     links: [{ label: '艾迈斯官网', url: 'https://www.china-amass.com/' }],
   },
   {
@@ -135,6 +174,11 @@ export const SPONSOR_CASES: SponsorCase[] = [
     ],
     landing:
       '视觉与上位机方案选型时，团队参考易百纳社区的板卡资料与落地案例，社区问答缩短了驱动适配与外设调试的时间。',
+    outcomes: [
+      '星闪开发小车与手柄联调方案完成验证，星闪手柄工程已在公开仓库开源',
+      '嵌入式开发板资料与社区问答沉淀为团队驱动适配与嵌入式学习参考',
+    ],
+    outcomeLinks: evidenceLinks('ebaina'),
     links: [{ label: '易百纳社区', url: 'https://www.ebaina.com/' }],
   },
   {
@@ -152,6 +196,9 @@ export const SPONSOR_CASES: SponsorCase[] = [
     ],
     landing:
       '具体型号、数量、是否已交付及实际使用场景，待双方确认后补充。',
+    outcomes: [
+      '当前尚无已确认的案例成果；视觉调试与展示场景待设备明细确认后更新',
+    ],
     links: [{ label: '明基官网', url: 'https://www.benq.com.cn/' }],
   },
 ];
