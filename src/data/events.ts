@@ -321,6 +321,100 @@ export const necEvents: NecEvent[] = [
     status: 'past',
     detailsUrl: 'https://docs.newenergycoder.club/',
   },
+  // 依据：预备群 2026-08-23 分享《女娲补天竞技赛规则V0.docx》与 ABU 2027 规则视频；2026-09-02 官方赛务助手发布规则 V0 并征集意见
+  {
+    id: 'robocon-2027-rule-study',
+    title: '2027 赛季 ROBOCON「女娲补天」规则研读',
+    description:
+      '第 26 届全国大学生机器人大赛「女娲补天」竞技赛规则 V0 已发布并公开征集问题与修改建议。团队围绕国内赛 V0 规则与 ABU ROBOCON 2027 国际赛规则开展组内研读、方案讨论与技术预研。',
+    image: RC2026_VENUE,
+    category: 'competition',
+    date: '2026-12-23',
+    time: '规则 V0 研读 · 持续推进',
+    location: '线上 / 玉衡楼 A416',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl: 'https://www.bilibili.com/video/BV1Wk8b6wEp3/',
+  },
+  // 依据：CURC2027ROBOCON/README.md「赛季目标」表（机械/电控/视觉/运营基线验收标准，状态随版本文件链接更新）与 2026-11 仓库提交
+  {
+    id: 'robocon-2027-baseline',
+    title: 'CURC 2027 四线 SIG 工程基线建设',
+    description:
+      '按赛季仓基线验收表推进机械（装配版本、图纸、BOM）、电控（硬件清单、固件版本、烧录说明）、视觉（依赖与最小推理 Demo）、运营（赛务清单、素材与授权索引）基线沉淀，正式竞赛目标待 27 赛季规划会议确认。',
+    image: RC2026_COVER,
+    category: 'workshop',
+    date: '2026-12-23',
+    time: '进行中 · 按基线验收表推进',
+    location: 'CURC2027ROBOCON 赛季仓 / A416',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl:
+      'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/CURC2027ROBOCON',
+  },
+  // 依据：赛季仓 2026-11-24「登记首批 Good First Issue 链接」「补齐核心入口、贡献流程与资产规范」提交及 open issues（#28–#34）
+  {
+    id: 'robocon-2027-onboarding-gfi',
+    title: '27 赛季新人 Onboarding 与入门任务认领',
+    description:
+      '新人学习区已上线学习资源汇总、学习记录模板与提交教程；仓库持续开放 good first issue（赛季文档链接修复、Quickstart 验证记录等）与文档质量 CI，欢迎新同学从第一次提交开始认领任务。',
+    image: RC2025_COVER,
+    category: 'workshop',
+    date: '2026-12-23',
+    time: '长期开放 · 学习记录计入考核',
+    location: '线上（赛季仓 Issues）/ A416',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl: 'https://github.com/necc-hub/new_energy_coder_club/issues',
+  },
+  // 依据：机构SIG/电控组 README（STM32 三阶段学习路线、电控独立仓、2026-09-04 USART 串口 Hex/文本数据包收发完成记录）
+  {
+    id: 'robocon-2027-elec-training',
+    title: '电控组：STM32 与通信基础训练推进',
+    description:
+      '新人按「STM32 基础 → 中科大 RM 电控课 → 项目与通信协议面试准备」路线学习；近期已完成串口 Hex/文本数据包收发等记录并持续更新每日工作，电控独立开发仓同步开放，后续将支撑整车嵌入式联调。',
+    image: RC2026_COVER,
+    category: 'seminar',
+    date: '2026-12-23',
+    time: '进行中 · 学习路线与每日进度记录',
+    location: '玉衡楼 A416 / 电控组仓库',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl:
+      'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/CURC2027ROBOCON',
+  },
+  // 依据：机构SIG/机械组 README（SW2025 学习路线、Day1–Day8 线下实操与装配出图记录、2026-11-14 两次 README 更新）
+  {
+    id: 'robocon-2027-mech-training',
+    title: '机械组：线下装车实操与出图训练',
+    description:
+      '机械组统一使用 SolidWorks 2025 学习出图，线下从零件分类、继电器接线焊接、木工切割、气动布线到 3D 打印机维修与 CAD 出图持续训练；新成员可直接联系组长参与打螺丝、装车与加工工具实操。',
+    image: RC2025_ICLOUD,
+    category: 'workshop',
+    date: '2026-12-23',
+    time: '进行中 · 联系组长参与装车',
+    location: '玉衡楼 A416 实验室',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl:
+      'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/CURC2027ROBOCON',
+  },
+  // 依据：视觉SIG/视觉组 README（Python/C++、OpenCV 核心操作、工业相机与 Linux 学习路线）与 CURC2027ROBOCON README 视觉基线要求
+  {
+    id: 'robocon-2027-vision-training',
+    title: '视觉组：OpenCV、工业相机与最小推理 Demo',
+    description:
+      '视觉方向学习路线开放：Python/C++ 生态、OpenCV 核心操作、工业相机曝光/增益/触发特性与 Linux 基础，配套参考 26 赛季视觉 SIG 资料；按赛季基线要求沉淀「一条命令可运行」的最小推理 Demo。',
+    image: RC2026_VENUE,
+    category: 'seminar',
+    date: '2026-12-23',
+    time: '进行中 · 学习路线开放认领',
+    location: '玉衡楼 A416 / 线上协作',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl:
+      'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/CURC2027ROBOCON',
+  },
   // 常态活动：每周二 A416 组会（原页面既有条目，保留并修正为日常节奏描述）
   {
     id: 'a416-weekly-meeting',
