@@ -29,7 +29,7 @@ graph TD
 ## 运行组成
 
 ### 1. 官网 SPA
-- 使用 React 18、TypeScript、Vite 构建
+- 使用 React 19、TypeScript、Vite 构建
 - 页面路由由 `src/App.tsx` 统一维护
 - 主要能力包括首页、项目、活动、资源、团队、加入、文档浏览
 

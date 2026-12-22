@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Zap, Mail, MapPin } from 'lucide-react'
 import { useLanguage } from '../../contexts/LanguageContext'
-import bonjourIcon from '../../bonjour.ico'
+import bonjourIcon from '../../assets/bonjour.ico'
 import necSignature from '../../assets/nec-signature.webp?url'
 const wechatImg = 'https://cdn.newenergycoder.club/images/src/assets/wechat.png'
 
