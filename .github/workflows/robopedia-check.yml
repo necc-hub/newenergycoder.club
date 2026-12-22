@@ -1,0 +1,74 @@
+name: RoboWiki Pull & Verification
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "robopedia.lock.json"
+      - "scripts/robopedia/**"
+      - "scripts/sync-robopedia.mjs"
+      - "src/lib/robopedia/**"
+      - ".github/workflows/robopedia-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-robopedia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      ROBOWIKI_WORKSPACE_DIR: ${{ runner.temp }}/robopedia-workspace
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: python -m pip install "pydantic>=2.9" "jsonschema>=4.21" "pyyaml>=6" "pytest>=8"
+
+      - run: pnpm install --frozen-lockfile
+
+      - uses: actions/cache@v4
+        with:
+          path: .robopedia/cache
+          key: ${{ runner.os }}-robopedia-release-${{ hashFiles('robopedia.lock.json') }}
+
+      - name: Pull pinned code + release data and build SQLite
+        run: pnpm robopedia:sync
+
+      - name: Upstream data gate and tests
+        working-directory: ${{ runner.temp }}/robopedia-workspace/RoboWiki
+        run: |
+          python -m pipeline validate
+          python tools/id_registry.py --check
+          python -m pytest -q
+
+      - name: Verify SQLite index and XML sample
+        run: |
+          python -m unittest discover -s scripts/robopedia -p "test_*.py" -v
+          python - <<'PY'
+          import json, os, sqlite3, xml.etree.ElementTree as ET
+          paths = json.load(open(".robopedia/paths.json", encoding="utf-8"))
+          conn = sqlite3.connect(paths["dbPath"])
+          parts = conn.execute("SELECT COUNT(*) FROM parts").fetchone()[0]
+          assert parts == 427, parts
+          assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+          print("SQLite parts:", parts)
+          PY
+
+      - name: NEC selection, modeling and real-snapshot tests
+        run: pnpm test:robopedia
+
+      - name: Validate exported MJCF XML well-formedness
+        run: python -c "import xml.etree.ElementTree as ET; ET.parse('.robopedia/sample-quadruped.xml'); print('MJCF XML OK')"
