@@ -45,7 +45,7 @@ test('member cards navigate to a shareable profile', async ({ page }) => {
   page.on('pageerror', (err) => errors.push(err.message))
   await page.goto('/team')
   await expect(page.locator('#root')).not.toBeEmpty()
-  await page.locator('.team-card').first().click()
+  await page.locator('.team-card').first().locator('.member-avatar-zoom').click()
   await expect(page).toHaveURL(/\/team\/member\/darrenpig$/)
   await expect(page.locator('body')).toContainText('DarrenPig', { timeout: 10_000 })
   expect(errors).toEqual([])
@@ -112,4 +112,38 @@ test('SPA navigation to team renders without a full reload error', async ({ page
   await expect(page.locator('#root')).not.toBeEmpty()
   await page.waitForTimeout(2000)
   expect(errors).toEqual([])
+})
+
+test('sponsor evidence and media archive keep source relationships clear', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('language')) localStorage.setItem('language', 'zh')
+  })
+  await page.goto('/sponsors')
+  await expect(page.getByRole('heading', { name: '媒体报道与案例视频' })).toBeVisible()
+  await expect(page.locator('#rt-thread')).toContainText('RT-Thread 官方项目视频')
+  await expect(page.locator('#rt-thread')).toContainText('不作为资金或实物赞助凭证')
+  await expect(page.locator('#unitree')).toContainText('接触 / 洽谈中')
+  await expect(page.locator('#benq')).toContainText('支持明细待确认')
+  await expect(page.locator('#record-benq')).toContainText('支持物品与交付状态待双方确认')
+  const anchorIds = await page.locator('main [id]').evaluateAll((elements) =>
+    elements.map((element) => element.id),
+  )
+  expect(new Set(anchorIds).size).toBe(anchorIds.length)
+
+  const archive = page.getByRole('region', { name: '媒体报道与案例视频' })
+  const videos = archive.locator('video[preload="none"][loading="lazy"][controls]')
+  await expect(videos).toHaveCount(3)
+  await expect(archive.locator('article')).toHaveCount(9)
+  await expect(archive.locator('ol > li')).toHaveCount(9)
+  await expect(page.getByRole('link', { name: 'RT-Thread 官方项目视频' })).toHaveAttribute(
+    'href',
+    'https://www.bilibili.com/video/BV13vMczoEGP/',
+  )
+  await expect(page.getByText('【一个萝卜一个坑】常州工学院，临时起意？一拍即合！一声号响，八方来援！')).toBeVisible()
+
+  await page.evaluate(() => localStorage.setItem('language', 'en'))
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Media reports & project videos' })).toBeVisible()
+  await expect(page.locator('#rt-thread')).toContainText('Official RT-Thread project video')
+  await expect(page.locator('#unitree')).toContainText('In discussion')
 })

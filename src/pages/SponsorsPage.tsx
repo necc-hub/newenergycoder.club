@@ -2,9 +2,11 @@ import { useEffect, useMemo } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, ArrowUpRight, Mail, Phone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { CHANNELS, CLIPS, PLATFORM_LABELS, PRESS_ITEMS } from '@/data/mediaCoverage'
+import { CHANNELS, CLIPS, PLATFORM_LABELS, PRESS_ITEMS, type ClipKind } from '@/data/mediaCoverage'
 import { SPONSOR_CASES } from '@/data/sponsorCases'
-import { useTranslation } from '@/contexts/LanguageContext'
+import { SPONSOR_EVIDENCE, SPONSOR_EVIDENCE_STATUS } from '@/data/sponsorEvidence'
+import videosData from '@/data/videos.json'
+import { useLanguage, useTranslation } from '@/contexts/LanguageContext'
 import { sponsorMetas } from '@/lib/i18n/constants/team'
 import HeroPhoto from '@/image/横向项目合照.jpg?url'
 import TeamPhoto from '@/image/合照1.jpg?url'
@@ -14,6 +16,22 @@ const CUT_CORNER = {
   clipPath:
     'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)',
 }
+
+const CLIP_KIND_LABELS: Record<ClipKind, { zh: string; en: string }> = {
+  'sponsor-content': { zh: '合作内容记录', en: 'PARTNERSHIP CONTENT' },
+  season: { zh: '赛季案例', en: 'SEASON CASE' },
+  project: { zh: '项目案例', en: 'PROJECT CASE' },
+}
+
+interface VenueVideo {
+  id: string
+  title: string
+  titleEn: string
+  src: string
+  poster: string
+}
+
+const venueVideos = videosData as VenueVideo[]
 
 function SectionLabel({ index, tag, title }: { index: string; tag: string; title?: string }) {
   return (
@@ -28,6 +46,8 @@ function SectionLabel({ index, tag, title }: { index: string; tag: string; title
 
 export function SponsorsPage() {
   const t = useTranslation()
+  const { language } = useLanguage()
+  const isZh = language === 'zh'
   const location = useLocation()
 
   const sponsors = useMemo(
@@ -72,13 +92,16 @@ export function SponsorsPage() {
     [sponsors],
   )
 
-  // 团队页的赞助商链接可能带 #<id> 跳转过来，需要定位到对应案例
+  // 团队页链接优先定位合作方档案，本地案例使用 record- 前缀避免重复锚点
   useEffect(() => {
     if (!location.hash) return
     const id = decodeURIComponent(location.hash.slice(1))
-    if (!sponsorMetas.some((meta) => meta.id === id) && !SPONSOR_CASES.some((item) => item.id === id)) return
+    const targetId =
+      !sponsorMetas.some((meta) => meta.id === id) && SPONSOR_CASES.some((item) => item.id === id)
+        ? `record-${id}`
+        : id
 
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [location.hash])
 
   return (
@@ -174,7 +197,9 @@ export function SponsorsPage() {
         </div>
 
         <div className="space-y-16">
-          {sponsors.map((sponsor, index) => (
+          {sponsors.map((sponsor, index) => {
+            const evidence = SPONSOR_EVIDENCE.find((item) => item.sponsorId === sponsor.id)
+            return (
             <article
               key={sponsor.id}
               id={sponsor.id}
@@ -247,6 +272,41 @@ export function SponsorsPage() {
                   </>
                 )}
 
+                {evidence && (
+                  <div className="mt-8 border-l-2 border-nec-cyan/70 pl-5">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <h4 className="font-mono text-xs uppercase tracking-[0.22em] text-nec-sub">
+                        {isZh ? '实际用途与记录口径' : 'Usage & evidence basis'}
+                      </h4>
+                      <span className="border border-nec-line px-2 py-1 font-mono text-[10px] tracking-[0.08em] text-nec-cyan">
+                        {SPONSOR_EVIDENCE_STATUS[evidence.status][language]}
+                      </span>
+                    </div>
+                    <p className="mt-3 text-base leading-relaxed text-nec-body">
+                      {evidence.usage[language]}
+                    </p>
+                    <p className="mt-2 text-sm leading-relaxed text-nec-sub">
+                      {evidence.note[language]}
+                    </p>
+                    {evidence.links && evidence.links.length > 0 && (
+                      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+                        {evidence.links.map((link) => (
+                          <a
+                            key={link.url}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 text-sm text-nec-cyan transition-colors hover:text-nec-cyan-hover"
+                          >
+                            {link.label[language]}
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {sponsor.tags.length > 0 && (
                   <div className="mt-8 flex flex-wrap gap-2">
                     {sponsor.tags.map((tag) => (
@@ -261,7 +321,8 @@ export function SponsorsPage() {
                 )}
               </div>
             </article>
-          ))}
+            )
+          })}
         </div>
       </section>
 
@@ -314,7 +375,7 @@ export function SponsorsPage() {
             return (
               <article
                 key={item.id}
-                id={item.id}
+                id={`record-${item.id}`}
                 className="flex scroll-mt-24 flex-col border border-nec-line bg-nec-ink/60 p-6 transition-colors hover:border-nec-cyan/60"
               >
                 <div className="flex items-start justify-between gap-4">
@@ -339,6 +400,9 @@ export function SponsorsPage() {
                 </p>
                 <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.18em] text-nec-mute">
                   {t.team.sponsorCases.categories[item.category]}
+                </p>
+                <p className="mt-3 inline-flex w-fit border border-nec-line px-2 py-1 font-mono text-[10px] tracking-[0.08em] text-nec-sub">
+                  {isZh ? '团队内部记录 · 公开凭证待补' : 'INTERNAL RECORD · PUBLIC EVIDENCE PENDING'}
                 </p>
 
                 <p className="mt-5 text-sm leading-relaxed text-nec-body">
@@ -394,12 +458,16 @@ export function SponsorsPage() {
       </section>
 
       {/* 媒体报道与视频 */}
-      <section className="container py-16">
+      <section id="archive" className="container scroll-mt-24 py-16" aria-labelledby="media-archive-title">
         <div className="mb-10">
           <SectionLabel index="04" tag="ARCHIVE" />
-          <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">媒体报道与视频</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-nec-body">
-            赞助与支持带来的成果，也会出现在赛场、报道和公开视频里。这一节保留外部出处，方便赞助方核对。
+          <h2 id="media-archive-title" className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+            {isZh ? '媒体报道与案例视频' : 'Media reports & project videos'}
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-nec-body">
+            {isZh
+              ? '赛季原片、项目演示与媒体采访按内容关系归档。公开案例用于核对项目，不自动绑定到某家赞助方，也不替代资金或物资交付凭证。'
+              : 'Season footage, project demos and interviews are grouped by their actual relationship. Public cases document the projects; they do not establish a sponsor relationship or prove delivery of funding or equipment.'}
           </p>
           <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
             {CHANNELS.filter((channel) => channel.url).map((channel) => (
@@ -417,64 +485,106 @@ export function SponsorsPage() {
           </div>
         </div>
 
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-7">
-            <h3 className="font-mono text-xs uppercase tracking-[0.22em] text-nec-sub">公众号报道</h3>
-            <ol className="mt-5 space-y-0">
-              {PRESS_ITEMS.map((item, index) => (
-                <li key={item.url} className="border-t border-nec-line first:border-t-0">
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group flex gap-4 py-4 transition-colors hover:bg-white/[0.03]"
-                  >
-                    <span className="mt-1 shrink-0 font-mono text-xs tabular-nums text-nec-cyan">
-                      [{String(index + 1).padStart(2, '0')}]
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-base leading-snug text-nec-body transition-colors group-hover:text-white">
-                        {item.title}
-                      </span>
-                      <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.14em] text-nec-mute">
-                        {item.source} · {item.date}
-                      </span>
-                    </span>
-                    <ArrowUpRight className="mt-1 h-3.5 w-3.5 shrink-0 text-nec-mute transition-colors group-hover:text-nec-cyan" />
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <h3 className="font-mono text-xs uppercase tracking-[0.22em] text-nec-sub">
+          {isZh ? 'ROBOCON 2026 · 赛场原片' : 'ROBOCON 2026 · Original venue footage'}
+        </h3>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-nec-sub">
+          {isZh
+            ? 'NEC 赛季自存视频，点击后播放；页面打开时不预载视频文件。'
+            : 'Original footage from the NEC season archive. Playback is on demand; video files are not preloaded.'}
+        </p>
+        <div className="mt-5 grid gap-6 md:grid-cols-3">
+          {venueVideos.map((video) => (
+            <article key={video.id} className="overflow-hidden border border-nec-line bg-nec-ink">
+              <video
+                className="aspect-video w-full bg-black object-contain"
+                src={video.src}
+                poster={video.poster}
+                controls
+                preload="none"
+                playsInline
+                width={1280}
+                height={720}
+                aria-label={isZh ? video.title : video.titleEn}
+                {...{ loading: 'lazy' }}
+              />
+              <h4 className="p-4 text-sm font-semibold leading-snug text-white">
+                {isZh ? video.title : video.titleEn}
+              </h4>
+              <p className="px-4 pb-4 font-mono text-[11px] uppercase tracking-[0.12em] text-nec-mute">
+                NEC SEASON ARCHIVE · 2026
+              </p>
+            </article>
+          ))}
+        </div>
 
-          <div className="lg:col-span-5">
-            <h3 className="font-mono text-xs uppercase tracking-[0.22em] text-nec-sub">视频片段</h3>
-            <div className="mt-5 space-y-3">
-              {CLIPS.map((clip) => (
+        <h3 className="mt-14 font-mono text-xs uppercase tracking-[0.22em] text-nec-sub">
+          {isZh ? '公开项目与合作内容' : 'Public projects & partnership content'}
+        </h3>
+        <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {CLIPS.map((clip) => (
+            <article
+              key={clip.id}
+              className="flex flex-col border border-nec-line bg-nec-ink/60 p-5 transition-colors hover:border-nec-cyan/60"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-[2px] bg-nec-cyan px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-nec-ink">
+                  {PLATFORM_LABELS[clip.platform]}
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-nec-sub">
+                  {CLIP_KIND_LABELS[clip.kind][language]}
+                </span>
+              </div>
+              <h4 className="mt-4 text-base font-semibold leading-snug text-white">
                 <a
-                  key={clip.url}
                   href={clip.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-start gap-4 border border-nec-line p-4 transition-colors hover:border-nec-cyan"
+                  className="inline-flex items-start gap-2 transition-colors hover:text-nec-cyan-hover"
                 >
-                  <span className="mt-0.5 shrink-0 rounded-[2px] bg-nec-cyan px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-nec-ink">
-                    {PLATFORM_LABELS[clip.platform]}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold leading-snug text-white">
-                      {clip.title}
-                    </span>
-                    <span className="mt-1 block text-xs leading-relaxed text-nec-sub">
-                      {clip.note}
-                    </span>
-                  </span>
-                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-nec-mute transition-colors group-hover:text-nec-cyan" />
+                  {isZh ? clip.title : clip.titleEn}
+                  <ArrowUpRight className="mt-1 h-3.5 w-3.5 shrink-0 text-nec-mute" />
                 </a>
-              ))}
-            </div>
-          </div>
+              </h4>
+              <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.1em] text-nec-mute">
+                {clip.author ?? (isZh ? '公开作者待复核' : 'Author pending verification')}
+                {clip.date ? ` · ${clip.date}` : ''}
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-nec-sub">
+                {isZh ? clip.note : clip.noteEn}
+              </p>
+            </article>
+          ))}
         </div>
+
+        <h3 className="mt-14 font-mono text-xs uppercase tracking-[0.22em] text-nec-sub">
+          {isZh ? '公众号报道与战队采访' : 'WeChat reports & team interviews'}
+        </h3>
+        <ol className="mt-5 grid gap-x-10 md:grid-cols-2">
+          {PRESS_ITEMS.map((item, index) => (
+            <li key={item.url} className="border-t border-nec-line">
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex gap-4 py-4 transition-colors hover:bg-white/[0.03]"
+              >
+                <span className="mt-1 shrink-0 font-mono text-xs tabular-nums text-nec-cyan">
+                  [{String(index + 1).padStart(2, '0')}]
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-base leading-snug text-nec-body transition-colors group-hover:text-white">
+                    {item.title}
+                  </span>
+                  <span className="mt-1 block font-mono text-[11px] uppercase tracking-[0.14em] text-nec-mute">
+                    {item.source} · {item.date}
+                  </span>
+                </span>
+                <ArrowUpRight className="mt-1 h-3.5 w-3.5 shrink-0 text-nec-mute transition-colors group-hover:text-nec-cyan" />
+              </a>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* 合作方式 */}
