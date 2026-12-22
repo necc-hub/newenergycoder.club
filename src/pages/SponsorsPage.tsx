@@ -372,6 +372,7 @@ export function SponsorsPage() {
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {SPONSOR_CASES.map((item, index) => {
             const translation = t.team.sponsorCases.items[index]
+            const evidence = SPONSOR_EVIDENCE.find((entry) => entry.sponsorId === item.id)
             return (
               <article
                 key={item.id}
@@ -428,6 +429,39 @@ export function SponsorsPage() {
                   {translation?.landing ?? item.landing}
                 </p>
 
+                <h4 className="mt-6 font-mono text-[11px] uppercase tracking-[0.22em] text-nec-sub">
+                  {t.team.sponsorCases.outcomeLabel}
+                </h4>
+                <ul className="mt-3 space-y-2">
+                  {(translation?.outcomes ?? item.outcomes).map((line) => (
+                    <li key={line} className="flex gap-2 text-sm leading-relaxed text-nec-body">
+                      <span aria-hidden className="mt-2 h-px w-4 shrink-0 bg-nec-cyan" />
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+                {evidence && (
+                  <p className="mt-3 inline-flex w-fit border border-nec-cyan/30 bg-nec-cyan/10 px-2 py-0.5 font-mono text-[10px] tracking-[0.08em] text-nec-cyan">
+                    {SPONSOR_EVIDENCE_STATUS[evidence.status][language]}
+                  </p>
+                )}
+                {item.outcomeLinks && item.outcomeLinks.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                    {item.outcomeLinks.map((link) => (
+                      <a
+                        key={link.url}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs text-nec-cyan transition-colors hover:text-nec-cyan-hover"
+                      >
+                        {isZh ? link.label.zh : link.label.en}
+                        <ArrowUpRight className="h-3 w-3" />
+                      </a>
+                    ))}
+                  </div>
+                )}
+
                 <div className="mt-auto flex flex-wrap gap-x-4 gap-y-2 pt-6">
                   <a
                     href={item.website}
@@ -438,18 +472,24 @@ export function SponsorsPage() {
                     {t.team.sponsorCases.viewWebsite}
                     <ArrowUpRight className="h-3.5 w-3.5" />
                   </a>
-                  {(translation?.links ?? []).map((link, linkIndex) => (
-                    <a
-                      key={`${item.id}-${linkIndex}`}
-                      href={item.links?.[linkIndex]?.url ?? item.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-sm text-nec-sub transition-colors hover:text-nec-cyan-hover"
-                    >
-                      {link.label}
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </a>
-                  ))}
+                  {(translation?.links ?? [])
+                    .map((link, linkIndex) => ({
+                      label: link.label,
+                      url: item.links?.[linkIndex]?.url ?? item.website,
+                    }))
+                    .filter((link) => link.url !== item.website)
+                    .map((link, linkIndex) => (
+                      <a
+                        key={`${item.id}-${linkIndex}`}
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm text-nec-sub transition-colors hover:text-nec-cyan-hover"
+                      >
+                        {link.label}
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </a>
+                    ))}
                 </div>
               </article>
             )

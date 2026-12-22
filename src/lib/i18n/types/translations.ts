@@ -199,6 +199,7 @@ export interface Translations {
       countLabel: string;
       supportLabel: string;
       landingLabel: string;
+      outcomeLabel: string;
       linksLabel: string;
       viewWebsite: string;
       categories: {
@@ -213,6 +214,7 @@ export interface Translations {
         intro: string;
         support: string[];
         landing: string;
+        outcomes: string[];
         links: Array<{ label: string }>;
       }>;
     };

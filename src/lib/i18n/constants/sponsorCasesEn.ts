@@ -12,6 +12,7 @@ const EN_CASE_TRANSLATIONS: Array<{
   intro: string;
   support: string[];
   landing: string;
+  outcomes: string[];
   links: Array<{ label: string }>;
 }> = SPONSOR_CASES.map((item, index) => ({
   name: [
@@ -86,7 +87,36 @@ const EN_CASE_TRANSLATIONS: Array<{
     'While selecting vision and host-computer solutions, we used Ebaina board documentation and field notes; community Q&A shortened driver adaptation and peripheral debugging.',
     'Specific models, quantities, delivery status and actual use will be added after confirmation by both parties.',
   ][index] ?? item.landing,
-  links: item.links?.map((link, linkIndex) => ({
+  outcomes: [
+    [
+      'Member participation in OSPP projects is verifiable through public selection reports',
+      'Completed project development and milestone closure under mentor guidance, forming documented engineering experience',
+    ],
+    [
+      'Control and driver boards prototyped with component sourcing (June 2026 invoice of RMB 840.88 is a team record)',
+      'Reusable board documentation compiled into the public ROBOCON 2026 engineering repository',
+    ],
+    [
+      'Vision and AI model training and validation tasks run on GPU compute (RMB 1,000 compute voucher is a team record)',
+      'Credit redemption details and training task list to be published once compiled',
+    ],
+    [
+      'RMD motors and drivers integrated into robot servo-system integration (RMB 10,000 purchase credit is a team record)',
+      'Motor model list and credit redemption records to be published once compiled',
+    ],
+    [
+      'XT30 / MR30 connectors used on robot power rails for rapid pre-match maintenance',
+      'Nov 2024 procurement of 971 pcs / RMB 994.28 with delivery photos on record (team record, listed separately from RMB 600 free support)',
+    ],
+    [
+      'NearLink car and controller integration validated; NearLink controller project open-sourced in a public repository',
+      'Board documentation and community Q&A distilled into driver adaptation and embedded learning references',
+    ],
+    [
+      'No confirmed case outcome yet; visual-debugging and presentation scenarios will be updated once equipment details are confirmed',
+    ],
+  ][index] ?? item.outcomes,
+  links: item.links?.map((link) => ({
     label: [
       'OSPP website',
       'OSHWHUB',
@@ -95,7 +125,7 @@ const EN_CASE_TRANSLATIONS: Array<{
       'AMASS website',
       'Ebaina Community',
       'BenQ website',
-    ][linkIndex] ?? link.label,
+    ][index] ?? link.label,
   })) ?? [],
 }));
 
@@ -107,6 +137,7 @@ export const enSponsorCasesTranslations = {
   countLabel: '{count} partners · team-page logos link to these cases',
   supportLabel: 'Support provided',
   landingLabel: 'How it was used',
+  outcomeLabel: 'Case outcomes',
   linksLabel: 'Related links',
   viewWebsite: 'Visit website',
   categories: EN_CATEGORY_LABELS,
