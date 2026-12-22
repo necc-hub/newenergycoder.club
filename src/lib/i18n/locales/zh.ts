@@ -725,6 +725,7 @@ export const zhTranslations: Translations = {
     filterSeminar: '研讨会',
     filterCompetition: '竞赛',
     filterNetworking: '网络活动',
+    filterCulture: '文化建设',
     necDailyNote: 'A416 实验室日常',
     necRecordNote: 'NEC 赛季记录',
     promo: {

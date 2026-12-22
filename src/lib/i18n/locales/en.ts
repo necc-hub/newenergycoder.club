@@ -724,6 +724,7 @@ export const enTranslations: Translations = {
     filterSeminar: 'Seminar',
     filterCompetition: 'Competition',
     filterNetworking: 'Networking',
+    filterCulture: 'Culture',
     necDailyNote: 'A416 lab routine',
     necRecordNote: 'NEC season record',
     promo: {

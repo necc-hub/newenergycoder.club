@@ -8,6 +8,7 @@ interface EventCounts {
   seminar: number
   competition: number
   networking: number
+  culture: number
 }
 
 /**
@@ -31,7 +32,8 @@ export const useEventCounts = (
       hackathon: 0,
       seminar: 0,
       competition: 0,
-      networking: 0
+      networking: 0,
+      culture: 0
     }
 
     // 统计各分类事件数量（NecEvent.category 排除 'all'，计数键与分类同名）

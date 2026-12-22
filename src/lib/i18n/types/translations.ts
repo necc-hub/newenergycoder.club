@@ -506,6 +506,7 @@ export interface Translations {
     filterSeminar: string;
     filterCompetition: string;
     filterNetworking: string;
+    filterCulture: string;
     necDailyNote: string;
     necRecordNote: string;
     promo: {

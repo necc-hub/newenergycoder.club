@@ -10,7 +10,7 @@
  * - 新增条目时把依据写进下方注释，过期活动把 status 改为 'past' 而不是删除。
  */
 
-export type EventCategory = 'all' | 'workshop' | 'hackathon' | 'seminar' | 'competition' | 'networking'
+export type EventCategory = 'all' | 'workshop' | 'hackathon' | 'seminar' | 'competition' | 'networking' | 'culture'
 export type EventStatus = 'upcoming' | 'past'
 
 export interface NecEvent {
@@ -35,6 +35,10 @@ const RC2026_VENUE =
   'https://cdn.newenergycoder.club/images/gallery/robocon/RC2026_venue/RC2026-venue-01.jpg'
 const RC2025_COVER =
   'https://cdn.newenergycoder.club/images/gallery/robocon/RC2025_official/0H1A4837-opq3795921227.jpg'
+const RC2024_COVER =
+  'https://cdn.newenergycoder.club/images/gallery/robocon/RC2024_official/2024RC%203MB%2B%20%E7%B4%A0%E6%9D%90/1004668797205145.jpg'
+const RC2025_ICLOUD =
+  'https://cdn.newenergycoder.club/images/gallery/robocon/RC2025_icloud/097a9e4cdbb1576c040f6c1ff553a68c.jpg'
 
 export const necEvents: NecEvent[] = [
   // 依据：主赛群 2026-08-06 启动会通知（27 赛季总结 + 新规则介绍 + 分组梳理）
@@ -171,6 +175,151 @@ export const necEvents: NecEvent[] = [
     participants: 0,
     status: 'past',
     detailsUrl: 'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/2024-robocon',
+  },
+  // 以下条目依据 NEC 微信大群「2026NEC仓库开发交流群」记录（2025-03 ~ 2026-12，成员约 188 人）
+  // 依据：大群 2025-04-10 东一门合照通知与 20:00 材料提交确认、2025-04-30 中期检查通过消息
+  {
+    id: 'robocon-2025-midterm-photo',
+    title: '2025 ROBOCON 中期检查冲刺与东一门全员合照',
+    description:
+      '中期检查前一周在玉衡楼 A416 连续调试与录制视频，4 月 10 日中午全员在东一门拍摄合照，当晚提交中期检测材料；4 月 30 日官方公布中期检查通过、队伍取得参赛资格。',
+    image: RC2025_COVER,
+    category: 'competition',
+    date: '2025-04-10',
+    time: '12:30 合照 · 20:00 材料提交',
+    location: '东一门 / 玉衡楼 A416',
+    participants: 0,
+    status: 'past',
+    detailsUrl: 'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/2025-robocon',
+  },
+  // 依据：大群 2025-08-13 飞书会议邀请与「仓库例会」通知
+  {
+    id: 'nec-2025-summer-meeting',
+    title: 'NEC 2025 暑期线上仓库例会',
+    description:
+      '暑假期间保持仓库开发与开源协作节奏，通过飞书线上例会同步各仓库进展、讨论下一阶段计划。',
+    image: RC2025_ICLOUD,
+    category: 'seminar',
+    date: '2025-08-13',
+    time: '10:30 左右',
+    location: '线上（飞书会议）',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2025-10-29 通知「25-26 第一次线下工作会议」
+  {
+    id: 'nec-2526-first-meeting',
+    title: '25-26 赛季第一次线下工作会议',
+    description:
+      '召开 25-26 赛季第一次线下工作会议，议题包括 26 赛季规划、招商方案、队长选拔、仓库运营情况与考核方案确认。',
+    image: RC2024_COVER,
+    category: 'seminar',
+    date: '2025-10-30',
+    time: '21:00 - 21:30',
+    location: '玉衡楼 A416',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2025-12-31「NEC年度唠嗑开始啦」「恢复NEC传统」及红包接力消息
+  {
+    id: 'nec-2025-nye-chat',
+    title: 'NEC 年度唠嗑与跨年红包传统',
+    description:
+      '跨年夜开启「NEC 年度唠嗑」，大家线上回顾一年的趣事；按老传统在群里发红包，手气最佳者接力发红包，成为每年保留节目。',
+    image: RC2025_COVER,
+    category: 'culture',
+    date: '2025-12-31',
+    time: '19:55 - 23:59',
+    location: '线上（NEC 大群）',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2026-01-01「NEC新年A416活动--元旦特辑」「梅花林1.0」
+  {
+    id: 'nec-2026-ny-a416',
+    title: 'NEC 新年 A416 活动 · 元旦特辑',
+    description:
+      '元旦当天在玉衡楼 A416 搭场地开展新年活动，成员一起拆装 R1、布置场地并发布「梅花林 1.0」，用动手实践开启新的一年。',
+    image: RC2026_COVER,
+    category: 'culture',
+    date: '2026-01-01',
+    time: '18:56 - 21:00',
+    location: '玉衡楼 A416',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2026-01-14 宣传小分队招募、2026-02-07 宣传账号投票、2026-02-09 备战 vlog
+  {
+    id: 'nec-promo-team-launch',
+    title: 'NEC 宣传小分队与宣传矩阵启动',
+    description:
+      '开放招募 NEC 宣传小分队并组织线上技术分享；启动 B 站、小红书、公众号、Bonjour 等宣传账号建设投票，发布《机队日常——常州工 NEC 战队备战 vlog》。',
+    image: RC2025_COVER,
+    category: 'culture',
+    date: '2026-02-07',
+    time: '12:14',
+    location: '线上（NEC 大群）',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2026-02-16 除夕「RC干饭群跨年闲聊」「RC干饭群-干饭年会」
+  {
+    id: 'nec-2026-rc-food-party',
+    title: 'RC 干饭群 · 干饭年会',
+    description:
+      '除夕当晚 RC 干饭群开启「干饭年会」跨年闲聊，大家晒年夜饭、抢红包、互道新年祝福，延续 NEC 的干饭与唠嗑文化。',
+    image: RC2025_ICLOUD,
+    category: 'culture',
+    date: '2026-02-16',
+    time: '18:00 - 23:00',
+    location: '线上（RC 干饭群）',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2026-05-21 中期检查结果链接、2026-05-22「A416国赛备赛版」
+  {
+    id: 'nec-2026-finals-prep',
+    title: '2026 ROBOCON 中期结果公布与国赛备赛启动',
+    description:
+      '5 月 21 日全国大学生机器人大赛 ROBOCON 中期检查结果公布，次日团队在群内同步开启 A416 国赛备赛版，进入国赛冲刺阶段。',
+    image: RC2026_COVER,
+    category: 'competition',
+    date: '2026-05-22',
+    time: '20:03',
+    location: '玉衡楼 A416',
+    participants: 0,
+    status: 'past',
+    detailsUrl: '/docs/events/robocon-2026',
+  },
+  // 依据：大群 2026-05-22 开启招募、2026-06-11 NEC 公众号招新推文
+  {
+    id: 'nec-2627-recruitment',
+    title: 'NEC 26-27 赛季战队招新',
+    description:
+      '5 月 22 日启动 26-27 赛季招募，6 月 11 日 NEC 公众号发布《常州工 NEC | RC 26-27 赛季战队招新》推文，面向全校招募机械、电控、视觉与运营新成员。',
+    image: RC2025_ICLOUD,
+    category: 'networking',
+    date: '2026-06-11',
+    time: '10:00 推文发布',
+    location: '线上（NEC 公众号）',
+    participants: 0,
+    status: 'past',
+    detailsUrl: '/join',
+  },
+  // 依据：大群 2026-07-07 文档站开源链接、2026-07-10 开源之夏 2026 启动
+  {
+    id: 'nec-docs-opensource-2026',
+    title: 'NEC 文档站开源与开源之夏 2026',
+    description:
+      '7 月 7 日 NEC 文档站 docs.newenergycoder.club 开源，7 月 10 日团队关注开源之夏 2026 启动，持续把仓库资料与开发经验回馈开源社区。',
+    image: RC2024_COVER,
+    category: 'workshop',
+    date: '2026-07-10',
+    time: '16:56',
+    location: '线上（docs.newenergycoder.club）',
+    participants: 0,
+    status: 'past',
+    detailsUrl: 'https://docs.newenergycoder.club/',
   },
   // 常态活动：每周二 A416 组会（原页面既有条目，保留并修正为日常节奏描述）
   {
