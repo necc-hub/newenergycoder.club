@@ -89,7 +89,6 @@ export const enTranslations: Translations = {
     timeline: 'Timeline',
     engineering: 'Engineering',
     projects: 'Projects',
-    innovation: 'Innovation Results',
     events: 'Events',
     resources: 'Resources',
     contact: 'Contact',

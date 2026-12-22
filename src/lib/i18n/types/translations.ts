@@ -43,7 +43,6 @@ export interface Translations {
     logout: string;
     joinClub: string;
     dashboard: string;
-    innovation: string;
     learning: string;
   };
 

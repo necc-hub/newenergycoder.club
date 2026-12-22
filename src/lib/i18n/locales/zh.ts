@@ -162,7 +162,6 @@ export const zhTranslations: Translations = {
   nav: {
     home: '首页',
     projects: '项目',
-    innovation: '创新成果',
     events: '活动',
     resources: '资源',
     contact: '合作',

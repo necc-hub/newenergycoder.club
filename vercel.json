@@ -6,6 +6,11 @@
   "framework": "vite",
   "redirects": [
     {
+      "source": "/innovation",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
       "source": "/getting-started",
       "destination": "https://docs.newenergycoder.club/start-here",
       "permanent": true

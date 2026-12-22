@@ -66,7 +66,6 @@ const PAGES = [
         <li><a href="${SITE_URL}/projects">项目展示</a> - 开源项目与工程实践</li>
         <li><a href="${SITE_URL}/events">活动中心</a> - 技术分享、工作坊、比赛动态</li>
         <li><a href="${SITE_URL}/team">团队介绍</a> - 核心成员与贡献者</li>
-        <li><a href="${SITE_URL}/innovation">创新中心</a> - 新能源×机器人交叉探索</li>
         <li><a href="${SITE_URL}/join">加入我们</a> - 新成员申请</li>
         <li><a href="${SITE_URL}/resources">资源中心</a> - 教程、文档、工具</li>
       </ul>
@@ -178,25 +177,6 @@ const PAGES = [
       <p>从 2024 ROBOCON 赛季到 2026 赛季工程，节点直接链接到赛季仓库、项目档案或公开报道。</p>
       <h2>02 // SOURCE</h2>
       <p>若你发现缺漏，欢迎提交更正，我们按证据更新。</p>
-    `,
-  },
-  {
-    path: '/innovation',
-    lastmod: '2026-08-12', changefreq: 'monthly', priority: '0.8',
-    title: '创新中心',
-    description:
-      'NEC 新能源编程俱乐部创新中心：太阳能、风能、储能、电动车、核能等新能源技术与机器人、AI、物联网的交叉探索，开源项目孵化与技术趋势洞察。',
-    keywords: '新能源,创新中心,机器人,太阳能,储能,电动车,AI,物联网,开源孵化',
-    heading: '创新中心 - NEC 新能源编程俱乐部',
-    body: `
-      <p>创新中心是 NEC 探索新能源与机器人、AI、物联网交叉领域的孵化平台，覆盖太阳能、风能、储能、电动车、核能等技术方向。</p>
-      <h2>研究方向</h2>
-      <ul>
-        <li><strong>太阳能</strong>：光伏 MPPT、智能追踪</li>
-        <li><strong>储能</strong>：BMS、超级电容、氢能</li>
-        <li><strong>电动车</strong>：电驱动、整车控制</li>
-        <li><strong>机器人×新能源</strong>：巡检机器人、光伏清扫机器人</li>
-      </ul>
     `,
   },
   {

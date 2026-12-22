@@ -21,13 +21,11 @@ const TeamPage = React.lazy(() => import("@/pages/TeamPage").then(module => ({ d
 const RecruitRosterPage = React.lazy(() => import("@/pages/RecruitRosterPage"));
 const MemberProfilePage = React.lazy(() => import("@/pages/MemberProfilePage").then(module => ({ default: module.MemberProfilePage })));
 const GalleryPage = React.lazy(() => import("@/pages/GalleryPage").then(module => ({ default: module.GalleryPage })));
-const InnovationShowcasePage = React.lazy(() => import("@/pages/InnovationShowcasePage").then(module => ({ default: module.InnovationShowcasePage })));
 const SponsorsPage = React.lazy(() => import("@/pages/SponsorsPage").then(module => ({ default: module.SponsorsPage })));
 const AlumniPage = React.lazy(() => import("@/pages/AlumniPage").then(module => ({ default: module.AlumniPage })));
 const TimelinePage = React.lazy(() => import("@/pages/TimelinePage").then(module => ({ default: module.TimelinePage })));
 const EngineeringPage = React.lazy(() => import("@/pages/EngineeringPage").then(module => ({ default: module.EngineeringPage })));
 const AdminDashboard = React.lazy(() => import("@/pages/AdminDashboard"));
-const MarkdownViewer = React.lazy(() => import("@/pages/MarkdownViewer").then(module => ({ default: module.MarkdownViewer })));
 const RobopediaLabPage = React.lazy(() => import("@/pages/RobopediaLabPage"));
 const RobopediaQuotesPage = React.lazy(() => import("@/pages/RobopediaQuotesPage"));
 const DocumentPage = React.lazy(() => import("@/components/DocumentPage").then(module => ({ default: module.DocumentPage })));
@@ -83,7 +81,6 @@ function App() {
             <Route path="/engineering" element={<PageLayout><EngineeringPage /></PageLayout>} />
             <Route path="/team/roster" element={<PageLayout><RecruitRosterPage /></PageLayout>} />
             <Route path="/gallery" element={<PageLayout><GalleryPage /></PageLayout>} />
-            <Route path="/innovation" element={<PageLayout><InnovationShowcasePage /></PageLayout>} />
             <Route path="/learning" element={<Navigate to="/learning/embedded" replace />} />
             <Route path="/learning/electronics" element={<>
               <SEO title="电控学习路径" description="NEC 电控学习路径：从电路基础、单片机最小系统到电机驱动、电源设计与机器人电控实战的完整成长路线。" />
@@ -110,9 +107,6 @@ function App() {
             <Route path="/docs/:category/:slug" element={<PageLayout><DocumentPage /></PageLayout>} />
             
             {/* Markdown Editor Routes */}
-            <Route path="/markdown" element={<PageLayout><MarkdownViewer /></PageLayout>} />
-            <Route path="/markdown/editor" element={<PageLayout><MarkdownViewer /></PageLayout>} />
-            <Route path="/markdown/viewer" element={<PageLayout><MarkdownViewer /></PageLayout>} />
             <Route path="/join" element={<JoinPage />} />
             <Route path="/join/form" element={<>
               <SEO title="加入申请表" description="通过飞书表单提交加入新能源编程俱乐部的申请。" />

@@ -80,7 +80,6 @@ export function Footer() {
             <li><Link to="/learning/electronics" className="text-sm text-muted-foreground hover:text-foreground">{t.footer.electronicsBasics}</Link></li>
             <li><Link to="/learning/electronics/quiz" className="text-sm text-muted-foreground hover:text-foreground">{t.footer.electronicsQuiz}</Link></li>
             <li><Link to="/updates/electronics-learning" className="text-sm text-muted-foreground hover:text-foreground">{t.footer.releaseNotes}</Link></li>
-            <li><Link to="/innovation" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.innovation}</Link></li>
             <li><Link to="/contact" className="text-sm text-muted-foreground hover:text-foreground">{t.nav.contact}</Link></li>
             <li><Link to="/join" className="text-sm text-muted-foreground hover:text-foreground">{t.footer.joinClub}</Link></li>
             <li><a href="https://docs.newenergycoder.club/start-here" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground">{t.footer.gettingStarted}</a></li>
