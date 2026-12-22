@@ -85,10 +85,10 @@ export const SPONSOR_CASES: SponsorCase[] = [
   },
   {
     id: 'myactuator',
-    name: '麦塔科技',
+    name: '脉塔智能',
     tier: '技术与物资支持',
     category: 'technology',
-    logo: 'https://cdn.newenergycoder.club/images/src/image/sponsor/麦塔智能.png',
+    logo: 'https://cdn.newenergycoder.club/images/src/image/sponsor/脉塔智能.png',
     website: 'https://www.myactuator.cn/',
     intro:
       '专注机器人关节与执行器方案的厂商，产品集成无刷电机、驱动器与减速器，覆盖协作机器人、四足与移动机器人等场景。',
@@ -98,8 +98,8 @@ export const SPONSOR_CASES: SponsorCase[] = [
       '控制协议对接与参数整定建议',
     ],
     landing:
-      '机器人关节对体积、扭矩与响应有硬性要求。团队在关节方案选型与联调阶段与麦塔对接，把执行器参数纳入机械结构与电控设计，缩短样机迭代周期。',
-    links: [{ label: '麦塔科技官网', url: 'https://www.myactuator.cn/' }],
+      '机器人关节对体积、扭矩与响应有硬性要求。团队在关节方案选型与联调阶段与脉塔对接，把执行器参数纳入机械结构与电控设计，缩短样机迭代周期。',
+    links: [{ label: '脉塔智能官网', url: 'https://www.myactuator.cn/' }],
   },
   {
     id: 'amass',
