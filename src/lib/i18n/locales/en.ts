@@ -173,7 +173,7 @@ export const enTranslations: Translations = {
     license: {
       title: 'Open Source License',
       description: 'Our projects are released under open source licenses to promote collaboration and innovation.',
-      openSource: 'We believe in the power of open source to drive sustainable technology forward.',
+      openSource: 'Our projects are open-sourced under the MIT License.',
       permissions: [
         'Commercial use',
         'Modification',
@@ -185,9 +185,7 @@ export const enTranslations: Translations = {
         'Warranty'
       ],
       conditions: [
-        'License and copyright notice',
-        'State changes',
-        'Disclose source'
+        'License and copyright notice'
       ]
     }
   },
@@ -1040,7 +1038,7 @@ export const enTranslations: Translations = {
       description: 'Explore our technology learning paths'
     },
     address: 'Yuheng A416 Warehouse Laboratory, Liaohai Road Campus, Changzhou Institute of Technology, No. 666, Liaohai Road, Xinbei District, Changzhou City, Jiangsu Province',
-    copyright: '© 2025 New Energy Coder Club. All rights reserved.'
+    copyright: '© 2025-2026 New Energy Coder Club. Code licensed under the MIT License.'
   },
   displayRatio: {
     title: 'Display Ratio Adjuster',

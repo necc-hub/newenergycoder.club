@@ -236,4 +236,11 @@ CI（`.github/workflows/ci.yml`）在 push 到 `main` 和 PR 时执行 `pnpm bui
 
 ## License
 
-本项目采用 MIT License。
+本仓库 **NEC 原创源代码**采用 [MIT License](./LICENSE)，完整版权与许可文本见根目录 `LICENSE`。
+
+以下资产与依赖保留各自许可，不随源码自动转为 MIT（详见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)）：
+
+- 队标/商标、成员头像与肖像（`src/image/`）、赞助商 Logo 与厂商产品图等图片资产归各自权利人；
+- 内置 Inter 与 JetBrains Mono 字体按 SIL Open Font License 1.1 授权（见 `public/fonts/OFL.txt` 与 `public/fonts/JetBrainsMono-OFL.txt`）；
+- `gsap` / `@gsap/react` 按其 Standard 'no charge' license 授权；
+- 通过 `robopedia.lock.json` 外置拉取的 RoboWiki 上游代码与整理数据按 AGPL-3.0 处理，不打包进官网仓库或构建产物。

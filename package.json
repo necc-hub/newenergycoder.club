@@ -2,6 +2,7 @@
   "name": "newenergycoder-club",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": "22.x"
@@ -12,6 +13,10 @@
     "lint": "eslint .",
     "test": "node --test build/*.test.mjs && vitest run",
     "test:e2e": "playwright test",
+    "robopedia:sync": "node scripts/sync-robopedia.mjs",
+    "robopedia:sync:code": "node scripts/sync-robopedia.mjs --code-only",
+    "robopedia:sync:data": "node scripts/sync-robopedia.mjs --data-only",
+    "test:robopedia": "vitest run src/lib/robopedia",
     "preview": "vite preview",
     "generate:avatar-thumbnails": "node scripts/generate-avatar-thumbnails.mjs",
     "generate:gallery-thumbnails": "node scripts/generate-gallery-thumbnails.mjs",
