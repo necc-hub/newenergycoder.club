@@ -197,8 +197,10 @@ export const SPONSOR_CASES: SponsorCase[] = [
     landing:
       '具体型号、数量、是否已交付及实际使用场景，待双方确认后补充。',
     outcomes: [
-      '当前尚无已确认的案例成果；视觉调试与展示场景待设备明细确认后更新',
+      '2025-06 完成明基 28 寸显示器约 2 周众测（置于实验室 Lab 调试桌），并在 CSDN 发布公开体验帖',
+      '众测场景覆盖人形机器人研发与嵌入式开发，作者反馈长时间用眼不适感较少；长期赞助明细仍待确认',
     ],
+    outcomeLinks: evidenceLinks('benq'),
     links: [{ label: '明基官网', url: 'https://www.benq.com.cn/' }],
   },
 ];
