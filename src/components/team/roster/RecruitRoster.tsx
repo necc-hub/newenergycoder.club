@@ -47,7 +47,9 @@ export function RecruitRoster({ members, activeId, onSelect }: RecruitRosterProp
           <span className="recruit-roster__eyebrow">MEET THE NEW ROSTER</span>
           <h2 id="recruit-roster-title">选择你的队友</h2>
         </div>
-        <span className="recruit-roster__hint">08 NEW FACES</span>
+        <span className="recruit-roster__hint">
+          {String(members.length).padStart(2, '0')} NEW FACES
+        </span>
       </div>
 
       <div ref={trackRef} className="recruit-roster__track" role="group" aria-label="新人名单">
