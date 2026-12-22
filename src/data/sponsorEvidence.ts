@@ -144,7 +144,7 @@ export const SPONSOR_EVIDENCE: SponsorEvidence[] = [
     }],
   },
   {
-    sponsorId: 'maita',
+    sponsorId: 'myactuator',
     status: 'team-record',
     usage: {
       zh: 'RMD 电机采购额度与驱动技术支持用于机器人伺服系统。',

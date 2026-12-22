@@ -304,7 +304,7 @@ export const sponsorCredits: SponsorCredit[] = [
     noteEn: 'Spatial-memory modules and technical support for 3D reconstruction topics.',
   },
   {
-    sponsorId: 'maita',
+    sponsorId: 'myactuator',
     projectLabel: 'RMD 电机 / 伺服系统',
     noteZh: '电机采购额度与驱动技术支持，用于机器人伺服系统。',
     noteEn: 'Motor purchase credits and driver support for robotic servo systems.',

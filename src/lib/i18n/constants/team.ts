@@ -673,10 +673,10 @@ export const sponsorMetas: SponsorMeta[] = [
     website: 'https://oshwhub.com/explore'
   },
   {
-    id: 'maita',
+    id: 'myactuator',
     name: '脉塔智能',
     level: 'silver',
-    image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/麦塔智能.png',
+    image: 'https://cdn.newenergycoder.club/images/src/image/sponsor/脉塔智能.png',
     website: '#'
   },
   {
