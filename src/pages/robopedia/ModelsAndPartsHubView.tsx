@@ -152,7 +152,7 @@ export default function ModelsAndPartsHubView({
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-1.5 text-xs">
+      <div className="flex flex-wrap gap-2 rounded-[2px] border border-[#1E285E] bg-[#0B1033]/90 p-1.5 text-xs">
         {(
           [
             ['catalog', '部件选型目录（参考 RoboWiki）'],
@@ -166,8 +166,8 @@ export default function ModelsAndPartsHubView({
           <button
             key={key}
             onClick={() => onSubChange(key)}
-            className={`rounded-md px-3 py-1.5 font-medium transition ${
-              activeSub === key ? 'bg-cyan-500/20 text-cyan-100 ring-1 ring-cyan-500/40' : 'text-zinc-400 hover:text-zinc-100'
+            className={`rounded-[2px] px-3 py-1.5 font-medium transition ${
+              activeSub === key ? 'bg-[#1FA9E8] text-[#070A1D] ring-1 ring-[#1FA9E8]' : 'text-[#94A3B8] hover:text-zinc-100'
             }`}
           >
             {label}
@@ -179,88 +179,88 @@ export default function ModelsAndPartsHubView({
       {activeSub === 'step' && stepChildren}
 
       {isLocalPartsSub && loading && (
-        <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 py-14 text-center text-sm text-zinc-400">
+        <div className="rounded-[2px] border border-[#1E285E] bg-[#0B1033]/90 py-14 text-center text-sm text-[#94A3B8]">
           正在读取本机机械零件库、装配组合与组件包索引…
         </div>
       )}
 
       {isLocalPartsSub && !loading && (error || !data) && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-6 text-sm text-red-200">
+        <div className="rounded-[2px] border border-red-500/30 bg-red-500/10 p-6 text-sm text-red-200">
           {error || '本地零件库数据为空'}
-          <pre className="mt-3 rounded bg-zinc-950 p-3 font-mono text-xs text-cyan-200">python scripts/robopedia/build_parts_library.py</pre>
+          <pre className="mt-3 rounded bg-[#070A1D] p-3 font-mono text-xs text-[#4FC3F7]">python scripts/robopedia/build_parts_library.py</pre>
         </div>
       )}
 
       {data && activeSub === 'kits' && (
         <div className="space-y-4">
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 text-xs text-zinc-400">
+          <div className="rounded-[2px] border border-[#1E285E] bg-[#0B1033]/80 p-4 text-xs text-[#94A3B8]">
             跨库组件组合：从本机 SW 标准件库、装配项目目录与 STEP 模型库按工程用途自动组合成员，支持展开查看成员并一键导出组合包 BOM CSV（含真实本地路径与直链下载地址）。
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {data.kits.map((kit) => {
               const open = kitOpenId === kit.kitId
               return (
-                <div key={kit.kitId} className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/45 p-4">
+                <div key={kit.kitId} className="flex flex-col rounded-[2px] border border-[#1E285E] bg-zinc-900/45 p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-zinc-100">
-                      <Layers3 className="h-4 w-4 text-cyan-400" /> {kit.title}
+                    <div className="flex items-center gap-2 text-sm font-semibold text-[#F1F5F9]">
+                      <Layers3 className="h-4 w-4 text-[#1FA9E8]" /> {kit.title}
                     </div>
-                    <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">{kit.bomMemberCount} 成员项</span>
+                    <span className="rounded bg-[#141B5E] px-1.5 py-0.5 font-mono text-[10px] text-[#94A3B8]">{kit.bomMemberCount} 成员项</span>
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-zinc-400">{kit.description}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-[#94A3B8]">{kit.description}</p>
                   <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
-                    <div className="rounded bg-zinc-950/80 py-2">
-                      <div className="text-[10px] text-zinc-500">零件族</div>
-                      <div className="font-mono text-base font-semibold text-zinc-100">{kit.familyCount}</div>
+                    <div className="rounded bg-[#070A1D]/85 py-2">
+                      <div className="text-[10px] text-[#7E8BA8]">零件族</div>
+                      <div className="font-mono text-base font-semibold text-[#F1F5F9]">{kit.familyCount}</div>
                     </div>
-                    <div className="rounded bg-zinc-950/80 py-2">
-                      <div className="text-[10px] text-zinc-500">装配组合</div>
-                      <div className="font-mono text-base font-semibold text-zinc-100">{kit.assemblyCount}</div>
+                    <div className="rounded bg-[#070A1D]/85 py-2">
+                      <div className="text-[10px] text-[#7E8BA8]">装配组合</div>
+                      <div className="font-mono text-base font-semibold text-[#F1F5F9]">{kit.assemblyCount}</div>
                     </div>
-                    <div className="rounded bg-zinc-950/80 py-2">
-                      <div className="text-[10px] text-zinc-500">STEP 模型</div>
-                      <div className="font-mono text-base font-semibold text-zinc-100">{kit.stepCount}</div>
+                    <div className="rounded bg-[#070A1D]/85 py-2">
+                      <div className="text-[10px] text-[#7E8BA8]">STEP 模型</div>
+                      <div className="font-mono text-base font-semibold text-[#F1F5F9]">{kit.stepCount}</div>
                     </div>
                   </div>
                   <div className="mt-2.5 flex flex-wrap gap-1 text-[10px]">
                     {kit.sampleFamilies.map((f) => (
-                      <span key={f.title} className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-300">
+                      <span key={f.title} className="rounded bg-[#141B5E] px-1.5 py-0.5 text-[#CBD5E1]">
                         {f.title} ×{f.partCount}
                       </span>
                     ))}
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-zinc-800 pt-3 text-xs">
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#1E285E] pt-3 text-xs">
                     <button
                       onClick={() => setKitOpenId(open ? null : kit.kitId)}
-                      className="rounded border border-zinc-700 px-2.5 py-1.5 text-zinc-200 hover:border-cyan-500"
+                      className="rounded border border-[#2A3880] px-2.5 py-1.5 text-[#E2E8F0] hover:border-[#1FA9E8]"
                     >
                       {open ? '收起成员预览' : '展开成员预览'}
                     </button>
                     <button
                       onClick={() => downloadKitBom(kit)}
-                      className="inline-flex items-center gap-1 rounded bg-cyan-500/20 px-2.5 py-1.5 font-medium text-cyan-100 hover:bg-cyan-500/30"
+                      className="inline-flex items-center gap-1 rounded bg-[#1FA9E8]/20 px-2.5 py-1.5 font-medium text-[#1FA9E8] hover:bg-[#1FA9E8]/30"
                     >
                       <Download className="h-3.5 w-3.5" /> 导出组合包 BOM CSV
                     </button>
                   </div>
                   {open && (
-                    <div className="mt-3 max-h-64 space-y-1.5 overflow-y-auto rounded-md border border-zinc-800 bg-zinc-950/70 p-2 text-[11px]">
+                    <div className="mt-3 max-h-64 space-y-1.5 overflow-y-auto rounded-[2px] border border-[#1E285E] bg-[#070A1D]/80 p-2 text-[11px]">
                       {kit.bomMembers.map((m, i) => (
                         <div key={i} className="flex items-center justify-between gap-2 border-b border-zinc-900 pb-1">
                           <div className="min-w-0">
-                            <span className="text-cyan-300">{m.kind}</span> · {m.name}
-                            <div className="truncate text-[10px] text-zinc-500" title={m.path}>
+                            <span className="text-[#4FC3F7]">{m.kind}</span> · {m.name}
+                            <div className="truncate text-[10px] text-[#7E8BA8]" title={m.path}>
                               {m.path}
                             </div>
                           </div>
                           {m.downloadUrl ? (
-                            <a href={m.downloadUrl} download className="shrink-0 text-cyan-300 hover:underline">
+                            <a href={m.downloadUrl} download className="shrink-0 text-[#4FC3F7] hover:underline">
                               下载
                             </a>
                           ) : (
                             <button
                               onClick={() => copyPath(m.path, `kit-${kit.kitId}-${i}`)}
-                              className="shrink-0 text-zinc-300 hover:text-cyan-200"
+                              className="shrink-0 text-[#CBD5E1] hover:text-[#4FC3F7]"
                             >
                               {copied === `kit-${kit.kitId}-${i}` ? '已复制' : '复制路径'}
                             </button>
@@ -285,14 +285,14 @@ export default function ModelsAndPartsHubView({
               ['SW 标准件库1 族数', data.summary.byLibrary['SW标准件1'] || 0],
               ['SW 标准件库2 族数', data.summary.byLibrary['SW标准件2'] || 0],
             ].map(([k, v]) => (
-              <div key={k} className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
-                <div className="text-xs text-zinc-400">{k}</div>
-                <div className="mt-1 font-mono text-lg font-semibold text-zinc-100">{v}</div>
+              <div key={k} className="rounded-[2px] border border-[#1E285E] bg-[#0B1033]/90 p-3">
+                <div className="text-xs text-[#94A3B8]">{k}</div>
+                <div className="mt-1 font-mono text-lg font-semibold text-[#F1F5F9]">{v}</div>
               </div>
             ))}
           </div>
 
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4">
+          <div className="rounded-[2px] border border-[#1E285E] bg-[#0B1033]/80 p-4">
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
               <select
                 value={famLibrary}
@@ -301,7 +301,7 @@ export default function ModelsAndPartsHubView({
                   setFamCategory('')
                   setFamPage(1)
                 }}
-                className="rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-200"
+                className="rounded border border-[#1E285E] bg-[#070A1D] px-2.5 py-1.5 text-xs text-[#E2E8F0]"
               >
                 <option value="">全部零件库</option>
                 {Object.entries(data.summary.byLibrary).map(([k, v]) => (
@@ -316,7 +316,7 @@ export default function ModelsAndPartsHubView({
                   setFamCategory(e.target.value)
                   setFamPage(1)
                 }}
-                className="rounded border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-xs text-zinc-200"
+                className="rounded border border-[#1E285E] bg-[#070A1D] px-2.5 py-1.5 text-xs text-[#E2E8F0]"
               >
                 <option value="">全部大类（轴承/螺栓/气动…）</option>
                 {famCats.map((c) => (
@@ -333,12 +333,12 @@ export default function ModelsAndPartsHubView({
                     setFamPage(1)
                   }}
                   placeholder="搜索零件族 / 型号 / 规格（如 6204、M6、气缸、脚轮、FESTO）"
-                  className="w-full rounded border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-xs text-zinc-100"
+                  className="w-full rounded border border-[#1E285E] bg-[#070A1D] px-3 py-1.5 text-xs text-[#F1F5F9]"
                 />
               </div>
             </div>
-            <div className="mt-2 text-xs text-zinc-400">
-              共筛选出 <span className="font-mono text-cyan-300">{famFiltered.length}</span> 个零件族
+            <div className="mt-2 text-xs text-[#94A3B8]">
+              共筛选出 <span className="font-mono text-[#4FC3F7]">{famFiltered.length}</span> 个零件族
             </div>
           </div>
 
@@ -346,51 +346,51 @@ export default function ModelsAndPartsHubView({
             {famPageItems.map((fam: PartFamily) => {
               const isOpen = famOpenId === fam.familyId
               return (
-                <div key={fam.familyId} className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-                  <div className="text-xs text-zinc-500">
+                <div key={fam.familyId} className="flex flex-col rounded-[2px] border border-[#1E285E] bg-[#0B1033]/80 p-4">
+                  <div className="text-xs text-[#7E8BA8]">
                     {fam.libraryName} · {fam.category}
                     {fam.parentPathLabel ? ` / ${fam.parentPathLabel}` : ''}
                   </div>
                   <div className="mt-1 flex items-center justify-between gap-2">
-                    <h4 className="text-sm font-semibold text-zinc-100">{fam.title}</h4>
-                    <span className="rounded bg-cyan-500/15 px-2 py-0.5 font-mono text-xs text-cyan-200">{fam.partCount} 个规格</span>
+                    <h4 className="text-sm font-semibold text-[#F1F5F9]">{fam.title}</h4>
+                    <span className="rounded bg-[#1FA9E8]/15 px-2 py-0.5 font-mono text-xs text-[#4FC3F7]">{fam.partCount} 个规格</span>
                   </div>
                   <div className="mt-1.5 flex flex-wrap gap-1">
                     {fam.specTokens.map((t) => (
-                      <span key={t} className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                      <span key={t} className="rounded bg-[#141B5E] px-1.5 py-0.5 font-mono text-[10px] text-[#CBD5E1]">
                         {t}
                       </span>
                     ))}
                   </div>
-                  <div className="mt-2 text-[11px] text-zinc-500">目录总占用 {formatFileSize(fam.totalSizeBytes)}</div>
+                  <div className="mt-2 text-[11px] text-[#7E8BA8]">目录总占用 {formatFileSize(fam.totalSizeBytes)}</div>
 
-                  <div className="mt-3 space-y-1.5 border-t border-zinc-800 pt-2.5 text-[11px]">
+                  <div className="mt-3 space-y-1.5 border-t border-[#1E285E] pt-2.5 text-[11px]">
                     {(isOpen ? fam.items : fam.items.slice(0, 3)).map((it) => (
-                      <div key={it.id} className="flex items-center justify-between gap-2 rounded bg-zinc-950/70 px-2 py-1">
-                        <span className="truncate text-zinc-300" title={it.fileName}>
+                      <div key={it.id} className="flex items-center justify-between gap-2 rounded bg-[#070A1D]/80 px-2 py-1">
+                        <span className="truncate text-[#CBD5E1]" title={it.fileName}>
                           {it.fileName}
                         </span>
                         <div className="flex shrink-0 items-center gap-1.5">
-                          <a href={it.downloadUrl} download className="text-cyan-300 hover:underline">
+                          <a href={it.downloadUrl} download className="text-[#4FC3F7] hover:underline">
                             下载
                           </a>
-                          <button onClick={() => copyPath(it.localPath, `p-${it.id}`)} className="text-zinc-500 hover:text-zinc-200">
+                          <button onClick={() => copyPath(it.localPath, `p-${it.id}`)} className="text-[#7E8BA8] hover:text-zinc-200">
                             {copied === `p-${it.id}` ? '已复制' : '路径'}
                           </button>
                         </div>
                       </div>
                     ))}
                     {fam.items.length > 3 && (
-                      <button onClick={() => setFamOpenId(isOpen ? null : fam.familyId)} className="text-xs text-cyan-400 hover:underline">
+                      <button onClick={() => setFamOpenId(isOpen ? null : fam.familyId)} className="text-xs text-[#1FA9E8] hover:underline">
                         {isOpen ? '收起规格列表' : `展开规格列表（本页预览 ${fam.items.length} 个，完整 ${fam.partCount} 个见源目录）`}
                       </button>
                     )}
                   </div>
 
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800 pt-2.5 text-xs">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#1E285E] pt-2.5 text-xs">
                     <button
                       onClick={() => copyPath(fam.sourceDir, `dir-${fam.familyId}`)}
-                      className="inline-flex items-center gap-1 text-zinc-300 hover:text-cyan-200"
+                      className="inline-flex items-center gap-1 text-[#CBD5E1] hover:text-[#4FC3F7]"
                       title={fam.sourceDir}
                     >
                       {copied === `dir-${fam.familyId}` ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
@@ -402,7 +402,7 @@ export default function ModelsAndPartsHubView({
             })}
           </div>
 
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+          <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>
               第 {famPageSafe}/{famTotalPages} 页
             </span>
@@ -410,14 +410,14 @@ export default function ModelsAndPartsHubView({
               <button
                 disabled={famPageSafe <= 1}
                 onClick={() => setFamPage((p) => Math.max(1, p - 1))}
-                className="rounded border border-zinc-700 px-3 py-1 disabled:opacity-40"
+                className="rounded border border-[#2A3880] px-3 py-1 disabled:opacity-40"
               >
                 上一页
               </button>
               <button
                 disabled={famPageSafe >= famTotalPages}
                 onClick={() => setFamPage((p) => Math.min(famTotalPages, p + 1))}
-                className="rounded border border-zinc-700 px-3 py-1 disabled:opacity-40"
+                className="rounded border border-[#2A3880] px-3 py-1 disabled:opacity-40"
               >
                 下一页
               </button>
@@ -428,14 +428,14 @@ export default function ModelsAndPartsHubView({
 
       {data && activeSub === 'assemblies' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-3 rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 text-xs">
+          <div className="flex flex-wrap gap-3 rounded-[2px] border border-[#1E285E] bg-[#0B1033]/80 p-4 text-xs">
             <select
               value={asmGroupFilter}
               onChange={(e) => {
                 setAsmGroupFilter(e.target.value)
                 setAsmPage(1)
               }}
-              className="rounded border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-zinc-200"
+              className="rounded border border-[#1E285E] bg-[#070A1D] px-3 py-1.5 text-[#E2E8F0]"
             >
               <option value="">全部装配类别</option>
               {Object.entries(data.assemblyGroups).map(([k, v]) => (
@@ -451,34 +451,34 @@ export default function ModelsAndPartsHubView({
                 setAsmPage(1)
               }}
               placeholder="搜索装配组合（如 舵轮、夹爪、平衡车、底盘、Duma）"
-              className="min-w-[260px] flex-1 rounded border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+              className="min-w-[260px] flex-1 rounded border border-[#1E285E] bg-[#070A1D] px-3 py-1.5 text-[#F1F5F9]"
             />
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {asmPageItems.map((a: AssemblyGroupItem) => (
-              <div key={a.assemblyId} className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-                <div className="text-xs text-zinc-500">{a.groupLabel}</div>
-                <h4 className="mt-1 line-clamp-2 text-sm font-semibold text-zinc-100" title={a.title}>
+              <div key={a.assemblyId} className="flex flex-col rounded-[2px] border border-[#1E285E] bg-[#0B1033]/80 p-4">
+                <div className="text-xs text-[#7E8BA8]">{a.groupLabel}</div>
+                <h4 className="mt-1 line-clamp-2 text-sm font-semibold text-[#F1F5F9]" title={a.title}>
                   {a.title}
                 </h4>
-                <div className="mt-2 flex flex-wrap gap-3 font-mono text-xs text-zinc-300">
+                <div className="mt-2 flex flex-wrap gap-3 font-mono text-xs text-[#CBD5E1]">
                   <span>SLDASM：{a.assemblyFileCount}</span>
                   <span>配套零件/模型：{a.companionPartCount}</span>
                 </div>
-                <div className="mt-2 space-y-1 rounded bg-zinc-950/70 p-2 text-[11px] text-zinc-400">
+                <div className="mt-2 space-y-1 rounded bg-[#070A1D]/80 p-2 text-[11px] text-[#94A3B8]">
                   {a.topAssemblies.slice(0, 4).map((t) => (
                     <div key={t.localPath} className="truncate" title={t.fileName}>
                       · {t.fileName}（{formatFileSize(t.sizeBytes)}）
                     </div>
                   ))}
                 </div>
-                <div className="mt-2 truncate text-[10px] text-zinc-500" title={a.sourceDir}>
+                <div className="mt-2 truncate text-[10px] text-[#7E8BA8]" title={a.sourceDir}>
                   {a.sourceDir}
                 </div>
-                <div className="mt-3 border-t border-zinc-800 pt-2.5 text-xs">
+                <div className="mt-3 border-t border-[#1E285E] pt-2.5 text-xs">
                   <button
                     onClick={() => copyPath(a.sourceDir, `asm-${a.assemblyId}`)}
-                    className="inline-flex items-center gap-1 text-cyan-300 hover:underline"
+                    className="inline-flex items-center gap-1 text-[#4FC3F7] hover:underline"
                   >
                     <Copy className="h-3 w-3" />
                     {copied === `asm-${a.assemblyId}` ? '已复制装配目录路径' : '复制装配目录路径（SolidWorks 直接打开）'}
@@ -487,7 +487,7 @@ export default function ModelsAndPartsHubView({
               </div>
             ))}
           </div>
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+          <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>
               共 {asmFiltered.length} 组，第 {asmPageSafe}/{asmTotalPages} 页
             </span>
@@ -495,14 +495,14 @@ export default function ModelsAndPartsHubView({
               <button
                 disabled={asmPageSafe <= 1}
                 onClick={() => setAsmPage((p) => Math.max(1, p - 1))}
-                className="rounded border border-zinc-700 px-3 py-1 disabled:opacity-40"
+                className="rounded border border-[#2A3880] px-3 py-1 disabled:opacity-40"
               >
                 上一页
               </button>
               <button
                 disabled={asmPageSafe >= asmTotalPages}
                 onClick={() => setAsmPage((p) => Math.min(asmTotalPages, p + 1))}
-                className="rounded border border-zinc-700 px-3 py-1 disabled:opacity-40"
+                className="rounded border border-[#2A3880] px-3 py-1 disabled:opacity-40"
               >
                 下一页
               </button>
@@ -513,14 +513,14 @@ export default function ModelsAndPartsHubView({
 
       {data && activeSub === 'zips' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap gap-3 rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 text-xs">
+          <div className="flex flex-wrap gap-3 rounded-[2px] border border-[#1E285E] bg-[#0B1033]/80 p-4 text-xs">
             <select
               value={zipCatFilter}
               onChange={(e) => {
                 setZipCatFilter(e.target.value)
                 setZipPage(1)
               }}
-              className="rounded border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-zinc-200"
+              className="rounded border border-[#1E285E] bg-[#070A1D] px-3 py-1.5 text-[#E2E8F0]"
             >
               <option value="">全部组件包类别</option>
               {zipCats.map((c) => (
@@ -536,37 +536,37 @@ export default function ModelsAndPartsHubView({
                 setZipPage(1)
               }}
               placeholder="搜索压缩包名称 / 内部文件（如 麦轮、底盘、RMD、舵轮）"
-              className="min-w-[260px] flex-1 rounded border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+              className="min-w-[260px] flex-1 rounded border border-[#1E285E] bg-[#070A1D] px-3 py-1.5 text-[#F1F5F9]"
             />
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
             {zipPageItems.map((z: ZipCadPack) => (
-              <div key={z.zipId} className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
-                <div className="flex items-center justify-between text-[11px] text-zinc-400">
-                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-200">{z.categoryLabel}</span>
+              <div key={z.zipId} className="flex flex-col rounded-[2px] border border-[#1E285E] bg-[#0B1033]/80 p-4">
+                <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
+                  <span className="rounded bg-[#141B5E] px-1.5 py-0.5 text-[#E2E8F0]">{z.categoryLabel}</span>
                   <span className="font-mono">{formatFileSize(z.sizeBytes)}</span>
                 </div>
-                <h4 className="mt-2 line-clamp-2 text-sm font-semibold text-zinc-100" title={z.name}>
+                <h4 className="mt-2 line-clamp-2 text-sm font-semibold text-[#F1F5F9]" title={z.name}>
                   {z.name}
                 </h4>
-                <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11px] text-cyan-200">
+                <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11px] text-[#4FC3F7]">
                   {Object.entries(z.formatBreakdown).map(([ext, n]) => (
-                    <span key={ext} className="rounded bg-cyan-500/10 px-1.5 py-0.5">
+                    <span key={ext} className="rounded bg-[#1FA9E8]/10 px-1.5 py-0.5">
                       {ext.toUpperCase().replace('.', '')} × {n}
                     </span>
                   ))}
                 </div>
-                <div className="mt-2 space-y-0.5 text-[11px] text-zinc-500">
+                <div className="mt-2 space-y-0.5 text-[11px] text-[#7E8BA8]">
                   {z.sampleFiles.slice(0, 3).map((s, i) => (
                     <div key={i} className="truncate" title={s}>
                       · {s}
                     </div>
                   ))}
                 </div>
-                <div className="mt-3 border-t border-zinc-800 pt-2.5 text-xs">
+                <div className="mt-3 border-t border-[#1E285E] pt-2.5 text-xs">
                   <button
                     onClick={() => copyPath(z.zipPath, `zip-${z.zipId}`)}
-                    className="inline-flex items-center gap-1 text-cyan-300 hover:underline"
+                    className="inline-flex items-center gap-1 text-[#4FC3F7] hover:underline"
                   >
                     <Copy className="h-3 w-3" />
                     {copied === `zip-${z.zipId}` ? '已复制压缩包路径' : '复制压缩包完整路径'}
@@ -575,7 +575,7 @@ export default function ModelsAndPartsHubView({
               </div>
             ))}
           </div>
-          <div className="flex items-center justify-between text-xs text-zinc-400">
+          <div className="flex items-center justify-between text-xs text-[#94A3B8]">
             <span>
               共 {zipFiltered.length} 个压缩零件包，第 {zipPageSafe}/{zipTotalPages} 页
             </span>
@@ -583,14 +583,14 @@ export default function ModelsAndPartsHubView({
               <button
                 disabled={zipPageSafe <= 1}
                 onClick={() => setZipPage((p) => Math.max(1, p - 1))}
-                className="rounded border border-zinc-700 px-3 py-1 disabled:opacity-40"
+                className="rounded border border-[#2A3880] px-3 py-1 disabled:opacity-40"
               >
                 上一页
               </button>
               <button
                 disabled={zipPageSafe >= zipTotalPages}
                 onClick={() => setZipPage((p) => Math.min(zipTotalPages, p + 1))}
-                className="rounded border border-zinc-700 px-3 py-1 disabled:opacity-40"
+                className="rounded border border-[#2A3880] px-3 py-1 disabled:opacity-40"
               >
                 下一页
               </button>

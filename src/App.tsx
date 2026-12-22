@@ -1,6 +1,6 @@
 import SEO from "@/components/SEO";
 import React, { Suspense } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 
 // Lazy load pages for code splitting
 const HomePage = React.lazy(() => import("@/pages/HomePage"));
@@ -28,6 +28,7 @@ const EngineeringPage = React.lazy(() => import("@/pages/EngineeringPage").then(
 const AdminDashboard = React.lazy(() => import("@/pages/AdminDashboard"));
 const RobopediaLabPage = React.lazy(() => import("@/pages/RobopediaLabPage"));
 const RobopediaQuotesPage = React.lazy(() => import("@/pages/RobopediaQuotesPage"));
+const DataHubPage = React.lazy(() => import("@/pages/DataHubPage"));
 const DocumentPage = React.lazy(() => import("@/components/DocumentPage").then(module => ({ default: module.DocumentPage })));
 const TechnicalDocsLayout = React.lazy(() => import("@/components/TechnicalDocsLayout").then(module => ({ default: module.TechnicalDocsLayout })));
 import { Toaster } from "@/components/ui/toaster";
@@ -47,6 +48,12 @@ import './styles/LinkDetection.css'
 
 
 
+function SeasonalAmbience() {
+  const { pathname } = useLocation();
+  if (pathname.startsWith('/robopedia') || pathname.startsWith('/data')) return null;
+  return isChristmasSeason() ? <Suspense fallback={null}><ChristmasAmbience /></Suspense> : null;
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -59,7 +66,7 @@ function App() {
             <RoutePreloader />
             {/* AI 助手悬浮入口已按品牌规范 v1.0 下线（角落悬浮按钮不符合入口规范）。
                 恢复方式：重新挂载 @/components/AssistantWidget，或改用可自绘样式的 Dify provider。 */}
-            {isChristmasSeason() && <Suspense fallback={null}><ChristmasAmbience /></Suspense>}
+            <SeasonalAmbience />
           <Suspense fallback={<div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600"></div></div>}>
           <Routes>
             <Route path="/" element={<HomePage />} />
@@ -120,8 +127,9 @@ function App() {
               </ProtectedRoute>
             } />
             
-            <Route path="/robopedia" element={<RobopediaLabPage />} />
-            <Route path="/robopedia-quotes" element={<RobopediaQuotesPage />} />
+            <Route path="/data" element={<PageLayout><DataHubPage /></PageLayout>} />
+            <Route path="/robopedia" element={<PageLayout><RobopediaLabPage /></PageLayout>} />
+            <Route path="/robopedia-quotes" element={<PageLayout><RobopediaQuotesPage /></PageLayout>} />
 
             {/* Admin Routes */}
             <Route path="/admin" element={

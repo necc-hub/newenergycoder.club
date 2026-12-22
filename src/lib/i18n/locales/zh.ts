@@ -170,6 +170,7 @@ export const zhTranslations: Translations = {
     alumni: '校友墙',
     timeline: '里程碑',
     engineering: '工程落地',
+    dataHub: '数据站',
     gallery: '照片墙',
     login: '登录',
     logout: '退出',

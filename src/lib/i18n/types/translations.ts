@@ -38,6 +38,7 @@ export interface Translations {
     alumni: string;
     timeline: string;
     engineering: string;
+    dataHub: string;
     gallery: string;
     login: string;
     logout: string;
