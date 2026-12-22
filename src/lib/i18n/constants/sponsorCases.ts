@@ -50,9 +50,9 @@ const ZH_CASE_TRANSLATIONS: Array<{
 
 export const zhSponsorCasesTranslations = {
   eyebrow: '03 // LOCAL CASES',
-  title: '本地案例收集',
+  title: '赞助记录与落地用途',
   description:
-    '从本地合作记录中整理出的赞助案例：保留支持内容、落地情况与外部出处，方便赞助方核对，也方便后来的人接手。',
+    '以下为团队内部合作记录，保留支持内容、落地情况与官方入口。公开入口用于了解合作方，不等同于交付证明；金额、票据和物资清单按记录口径展示，公开凭证持续补充。',
   countLabel: '共 {count} 家 · 团队页 logo 可定位到此处',
   supportLabel: '支持内容',
   landingLabel: '落地情况',

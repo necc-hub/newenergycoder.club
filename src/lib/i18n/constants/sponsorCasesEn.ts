@@ -30,7 +30,7 @@ const EN_CASE_TRANSLATIONS: Array<{
     'Technology & Materials Support',
     'Technology & Materials Support',
     'Platform & Community Support',
-    'Equipment Support',
+    'Equipment Support · Details Pending',
   ][index] ?? item.tier,
   intro: [
     'A joint open-source program by ISCAS, Huawei, and Nanjing Institute of Software Technology, offering real open-source project experience to university students.',
@@ -73,8 +73,8 @@ const EN_CASE_TRANSLATIONS: Array<{
       'Domestic SoC solution discussion channels',
     ],
     [
-      'Display equipment for debugging and presentations',
-      'Color and display calibration advice',
+      'Proposed: display equipment for debugging and presentations',
+      'Support items and delivery status to be confirmed',
     ],
   ][index] ?? item.support,
   landing: [
@@ -84,7 +84,7 @@ const EN_CASE_TRANSLATIONS: Array<{
     'Robot joints impose hard constraints on size, torque, and response. During selection and integration, we worked with MyActuator to fold actuator parameters into mechanical and electrical design, shortening prototype iterations.',
     'Robot chassis and main power rails require stable high-current connections. We adopted AMASS connectors in power distribution to reduce contact resistance and unplug failures, enabling fast maintenance before matches.',
     'While selecting vision and host-computer solutions, we used Ebaina board documentation and field notes; community Q&A shortened driver adaptation and peripheral debugging.',
-    'Visual tuning, venue presentations, and team talks all need stable display output. BenQ displays were used for image review and on-site presentation, reducing color drift between devices.',
+    'Specific models, quantities, delivery status and actual use will be added after confirmation by both parties.',
   ][index] ?? item.landing,
   links: item.links?.map((link, linkIndex) => ({
     label: [
@@ -101,9 +101,9 @@ const EN_CASE_TRANSLATIONS: Array<{
 
 export const enSponsorCasesTranslations = {
   eyebrow: '03 // LOCAL CASES',
-  title: 'Locally Collected Cases',
+  title: 'Sponsorship Records & Usage',
   description:
-    'Sponsorship cases compiled from local cooperation records: support delivered, how it was used, and external references—kept for partner verification and for the next team to pick up.',
+    'These internal team records preserve support, usage and official destinations. Official links introduce the partners and are not delivery evidence. Amounts, invoices and equipment lists follow the record basis; public evidence is being added progressively.',
   countLabel: '{count} partners · team-page logos link to these cases',
   supportLabel: 'Support provided',
   landingLabel: 'How it was used',

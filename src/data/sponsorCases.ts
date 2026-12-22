@@ -9,7 +9,7 @@ export interface SponsorLink {
 }
 
 export interface SponsorCase {
-  /** 用于 /sponsors#<id> 锚点，团队页会跳转到对应案例 */
+  /** 合作方与本地案例共用 ID；页面为本地案例的 DOM 锚点添加 record- 前缀 */
   id: string;
   name: string;
   tier: string;
@@ -140,18 +140,18 @@ export const SPONSOR_CASES: SponsorCase[] = [
   {
     id: 'benq',
     name: '明基',
-    tier: '设备支持',
+    tier: '设备支持 · 明细待确认',
     category: 'technology',
     logo: 'https://cdn.newenergycoder.club/images/src/image/sponsor/benq-logo.png',
     website: 'https://www.benq.com.cn/',
     intro:
-      '显示设备品牌，产品覆盖专业显示器、投影与交互显示方案。',
+      '显示设备品牌，产品覆盖专业显示器、投影与交互显示方案。当前仅保留公开合作方记录。',
     support: [
-      '调试与展示用显示设备',
-      '色彩与显示效果调校建议',
+      '拟对接：调试与展示用显示设备',
+      '支持物品与交付状态待双方确认',
     ],
     landing:
-      '视觉调试、赛场展示与团队宣讲都需要稳定的显示输出。明基的显示方案用于图像效果核对与现场展示，减少不同设备间的色差干扰。',
+      '具体型号、数量、是否已交付及实际使用场景，待双方确认后补充。',
     links: [{ label: '明基官网', url: 'https://www.benq.com.cn/' }],
   },
 ];

@@ -364,11 +364,11 @@ export const enTranslations: Translations = {
       },
       {
         role: 'Equipment Partner',
-        bio: 'Display brand used for visual debugging, event showcase and team presentations. Specific support items and laboratory use still need confirmation.',
-        tags: ['Displays', 'Debugging & Showcase', 'Public Partner Listing'],
+        bio: 'Display brand currently retained as a public partner listing. Display equipment for visual debugging and presentations is a proposed direction; items, delivery status and actual use require confirmation.',
+        tags: ['Displays', 'Details Pending', 'Public Partner Listing'],
         supports: [
-          { item: 'Displays for debugging and showcase' },
-          { item: 'Colour and display calibration advice' }
+          { item: 'Proposed: displays for debugging and showcase' },
+          { item: 'Support items and delivery status to be confirmed' }
         ]
       },
       {
