@@ -39,14 +39,6 @@ describe('member constants', () => {
   })
 
   it('places adjusted members at the end of their groups with intern tags', () => {
-    const tail = (group: TeamMember[], names: string[]) => {
-      const lastIndex = group.length - names.length
-      expect(group.slice(lastIndex).map(m => m.name)).toEqual(names)
-      for (const member of group.slice(lastIndex)) {
-        expect(member.tags).toContain('实习生')
-      }
-    }
-
     expect(earlyFounders.at(-1)?.name).toBe('张旺旺')
     expect(earlyFounders.at(-1)?.github).toBe('https://github.com/zhangwangwang')
     // 韩祺冉 ↔ 孙雯艳 跨组交换（2026-12-20 用户确认）：韩祺冉落到设计师组末尾，孙雯艳保留实习生标签移入贡献者组

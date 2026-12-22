@@ -13,6 +13,7 @@ This repository contains the official website of New Energy Coder Club. It is bu
 - Gitee mirror: [https://gitee.com/darrenpig/newenergycoder.club](https://gitee.com/darrenpig/newenergycoder.club)
 - AtomGit mirror: [https://atomgit.com/cnec/newenergycoder.club](https://atomgit.com/cnec/newenergycoder.club)
 - Historical archive repository (not a website mirror): [https://gitee.com/darrenpig/new_energy_coder_club](https://gitee.com/darrenpig/new_energy_coder_club)
+- 中文文档: [README.md](./README.md)
 
 ## Overview
 
@@ -20,12 +21,14 @@ This project is a Vite-based React single-page application deployed on Vercel. I
 
 Core capabilities of the site include:
 
-- Home, team, projects, events, resources, contact, and join pages
-- Markdown-based documentation browsing and technical docs navigation
+- Home, team, member profile, recruit roster, projects, events, gallery, innovation showcase, sponsors, alumni, timeline, and engineering pages
+- Embedded and electronics learning paths, an electronics basics quiz, and learning update pages
+- Markdown documentation browsing with technical docs layout and navigation
 - Chinese and English language switching, dark mode, and responsive layouts
-- A Feishu/Lark Base powered membership form submission API
-- SEO resources such as `robots.txt`, `sitemap.xml`, and `llms.txt`
-- Post-build static page generation and search indexing helper scripts
+- A Feishu/Lark Base powered membership form submission API (`/api/join`)
+- `/dashboard` and `/admin` pages behind mock authentication
+- SEO resources (`robots.txt`, `sitemap*.xml`, `llms.txt`, `llms-full.txt`) and post-build static page generation
+- Search submission (IndexNow) and project link checking helper scripts
 
 ## Tech Stack
 
@@ -37,7 +40,9 @@ Core capabilities of the site include:
 - Routing: React Router
 - State management: Zustand
 - Markdown rendering: react-markdown + remark-gfm
+- Internationalization: i18next + react-i18next
 - Monitoring and analytics: Sentry + Vercel Analytics + Vercel Speed Insights
+- Testing: node:test + Vitest + Playwright
 - Deployment platform: Vercel
 
 ## Quick Start
@@ -45,7 +50,7 @@ Core capabilities of the site include:
 ### Requirements
 
 - Node.js `22.x`
-- pnpm `9+` or a compatible version
+- pnpm `9+` (CI uses pnpm 10)
 
 ### Install Dependencies
 
@@ -70,8 +75,12 @@ pnpm dev
 pnpm build
 pnpm preview
 pnpm lint
+pnpm test
+pnpm test:e2e
+pnpm generate:avatar-thumbnails
 pnpm generate:gallery-thumbnails
 pnpm fetch:gitee-team-stats
+pnpm check:project-links
 pnpm indexnow:push
 pnpm indexnow:push:all
 pnpm indexnow:dry
@@ -80,12 +89,23 @@ pnpm indexnow:dry
 Command summary:
 
 - `pnpm dev`: start the local development server
-- `pnpm build`: run TypeScript build, bundle with Vite, and generate static pages
+- `pnpm build`: run TypeScript build, bundle with Vite, and run `scripts/generate-static-pages.mjs` to generate static pages
 - `pnpm preview`: preview the production build locally
 - `pnpm lint`: run ESLint
+- `pnpm test`: run `build/*.test.mjs` (`node:test`) and `src/**/*.test.ts` (Vitest) unit tests
+- `pnpm test:e2e`: run Playwright smoke tests (builds and starts preview automatically; covers core routes, Markdown, light/dark theme; run `pnpm exec playwright install chromium` first)
+- `pnpm generate:avatar-thumbnails`: generate member avatar thumbnails (requires `curl`)
 - `pnpm generate:gallery-thumbnails`: generate event gallery thumbnails
 - `pnpm fetch:gitee-team-stats`: fetch Gitee team statistics data
+- `pnpm check:project-links`: check project link availability
 - `pnpm indexnow:*`: submit site URLs to search engines
+
+Maintenance scripts not wired to npm scripts:
+
+- `node scripts/verify-structure-alignment.mjs`: verify architecture doc, routes, and auth implementation stay aligned
+- `node scripts/sync-feishu-members.mjs`, `python scripts/sync_feishu_team.py`: sync Feishu member data into `src/lib/i18n/constants/team.ts`
+- `python scripts/upload-to-r2.py`: upload portrait/image assets to Cloudflare R2 CDN
+- `scripts/diagnostics/`: historical diagnostic scripts (image URL check, Vercel render check), run manually when needed
 
 ## Environment Variables
 
@@ -112,46 +132,82 @@ Common variables:
 | `FEISHU_JOIN_BASE_APP_TOKEN` | Feishu Bitable app token | Required when enabling join form backend write |
 | `FEISHU_JOIN_TABLE_ID` | Feishu Bitable table ID | Required when enabling join form backend write |
 | `FEISHU_JOIN_FIELD_*` | Form field mapping | Required when enabling join form backend write |
+| `R2_ENDPOINT` | Cloudflare R2 endpoint | Required when using upload script |
+| `R2_ACCESS_KEY_ID` | Cloudflare R2 access key | Required when using upload script |
+| `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key | Required when using upload script |
+| `R2_BUCKET` | R2 bucket name (defaults to `docs`) | No |
 
 Notes:
 
 - Frontend environment variables use the `VITE_*` prefix.
 - Secrets should only be stored locally or in the deployment platform and should never be committed to Git.
 - `api/join.ts` uses the `FEISHU_*` variables to write membership applications into a Feishu Bitable.
+- `scripts/upload-to-r2.py` uses the `R2_*` variables to upload image assets to the CDN (`cdn.newenergycoder.club`).
 
 ## Project Structure
 
 ```text
 newenergycoder.club/
-|- api/                  # Vercel Serverless Functions
-|- public/               # Static assets and public docs
-|  |- docs/              # Markdown documentation content
-|- scripts/              # Build, sync, and submission scripts
-|- src/
-|  |- components/        # Business components and shared UI
-|  |- contexts/          # Context state
-|  |- data/              # Site data
-|  |- hooks/             # Custom hooks
-|  |- lib/               # Base utilities and i18n
-|  |- pages/             # Page-level components
-|  |- services/          # Document, cache, and link processing services
-|  |- store/             # Zustand store
-|  |- types/             # Type definitions
-|  |- utils/             # Shared utility functions
-|- vercel.json           # Vercel build and routing configuration
-|- .env.example          # Environment variable template
-|- pnpm-lock.yaml        # pnpm lockfile
+├─ api/                   # Vercel Serverless Functions (join.ts)
+├─ build/                 # Vite manual chunks config and node:test unit tests
+├─ docs/                  # Project docs (SEO, roadmap, plans, update notes, archive)
+│  ├─ archive/            # Historical analysis documents
+│  ├─ superpowers/        # Design and implementation plans
+│  └─ updates/            # Content update records
+├─ public/                # Static assets and public docs
+│  ├─ docs/               # Markdown docs (brand/events/getting-started/resources/technical/tutorials)
+│  ├─ images/             # Site images and galleries
+│  └─ fonts/              # Font files
+├─ scripts/               # Build, sync, and submission scripts
+│  └─ diagnostics/        # Manual diagnostic scripts
+├─ src/
+│  ├─ assets/             # Icons, logos, and images imported by source code
+│  ├─ components/         # Business components and shared UI (auth/events/forms/home/layout/markdown/team/ui, etc.)
+│  ├─ config/             # Site and feature configuration
+│  ├─ contexts/           # Context state
+│  ├─ data/               # Site data (projects, events, learning, updates, etc.)
+│  ├─ hooks/              # Custom hooks
+│  ├─ image/              # Member/sponsor/team photos grouped by role
+│  ├─ lib/                # Base utilities, constants, i18n, and team data
+│  ├─ pages/              # Page-level components
+│  ├─ services/           # Document, cache, and link processing services
+│  ├─ store/              # Zustand store
+│  ├─ styles/             # Standalone stylesheets
+│  ├─ types/              # Type definitions
+│  └─ utils/              # Shared utility functions
+├─ tests/e2e/             # Playwright smoke tests
+├─ .github/workflows/     # CI (build/test/e2e) and mirror sync workflows
+├─ vercel.json            # Vercel build, redirect, routing, and header config
+├─ .env.example           # Environment variable template
+├─ vite.config.ts         # Vite build and dev proxy config
+├─ vitest.config.ts       # Vitest config
+├─ playwright.config.ts   # Playwright config
+├─ tailwind.config.js     # Tailwind config
+├─ eslint.config.js       # ESLint config
+└─ pnpm-lock.yaml         # pnpm lockfile
 ```
+
+## Routes
+
+Main routes are defined in `src/App.tsx`:
+
+- `/` home, `/projects`, `/events`, `/resources`, `/contact`
+- `/team`, `/team/member/:memberId`, `/team/roster`
+- `/gallery`, `/innovation`, `/sponsors`, `/alumni`, `/timeline`, `/engineering`
+- `/learning/*` learning paths and electronics quiz, `/updates/electronics-learning`
+- `/docs/technical/*` and `/docs/:category/*` docs pages, `/markdown/*` Markdown viewer
+- `/join`, `/join/form` membership entry, `/dashboard`, `/admin` (mock auth)
 
 ## Deployment
 
 The project is deployed to Vercel by default. Key settings are defined in `vercel.json`:
 
-- Install command: `pnpm install --no-frozen-lockfile`
+- Install command: `pnpm install --frozen-lockfile`
 - Build command: `pnpm build`
 - Output directory: `dist`
+- Redirects: `/getting-started*` and `/docs/getting-started*` permanently redirect to `https://docs.newenergycoder.club/start-here`
 - Routing strategy: SPA routes are rewritten back to `index.html`
-- Cache strategy: long-term caching is enabled for `assets`
+- Caching and headers: long-term caching for `assets`, plus `X-Content-Type-Options`, `X-Frame-Options`, and related headers
 
 To validate the production build locally:
 
@@ -160,20 +216,24 @@ pnpm build
 pnpm preview
 ```
 
+CI (`.github/workflows/ci.yml`) runs `pnpm build`, `pnpm test`, and Playwright smoke tests on pushes to `main` and on pull requests.
+
 ## Development Notes
 
-- Documentation content is mainly maintained under `public/docs/`
-- The membership form backend logic is implemented in `api/join.ts`
+- Documentation content is mainly maintained under `public/docs/`; update records live in `docs/updates/`
+- Membership form backend logic is in `api/join.ts`
+- Team member data lives in `src/lib/i18n/constants/team.ts`, with photos under `src/image/`
 - Technical docs, learning paths, and resource pages all depend on Markdown content and frontend rendering components
-- The build pipeline additionally runs `scripts/generate-static-pages.mjs` to generate SEO-related static pages
+- The build pipeline also runs `scripts/generate-static-pages.mjs` to generate SEO static pages
+- After changing docs or member data, run `node scripts/verify-structure-alignment.mjs` and `pnpm check:project-links` for consistency and link checks
 
 ## Contribution Notes
 
 - Prefer using `pnpm`
-- Run at least `pnpm lint` before committing
+- Run at least `pnpm lint` and `pnpm test` before committing
 - When editing documentation, also verify internal links and navigation structure
 - When introducing environment variables or third-party integrations, update both `.env.example` and the related docs
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is licensed under the MIT License.
