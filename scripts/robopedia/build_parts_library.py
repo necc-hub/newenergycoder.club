@@ -26,6 +26,7 @@ PART_LIB_ROOTS: list[tuple[str, str]] = [
     ("项目与竞赛零件", "D:/06_Materials/project_files/项目与外包/图纸【机械】/SOLIDWORKS源文件"),
     ("熊工标准件", "D:/BaiduNetdiskDownload/G083  SW工具箱/熊工工具箱亲测可用 V5.7.5.34/配合熊工工具箱/熊工工具箱标准件库"),
     ("编码轮标准件库", "D:/06_Materials/print/编码轮打印版/编码轮3.0打印版/0530R2编码轮/标准件库"),
+    ("增补电机与电调", "D:/Work/Assets/NEC_Supplement_Parts"),
 ]
 
 # 重邮标准机械元件库：本机如有以下任一目录（或通过环境变量 ROBOPEDIA_CQUPT_LIB 指定）即自动入册
@@ -52,6 +53,9 @@ TEAM_MODEL_SOURCES: list[dict[str, str]] = [
     {"team": "NEC 参考资源", "title": "Joes_Drive_Final 机器人开源驱动（zip）", "path": "D:/OneDrive/xwechat_files/wxid_bmhsmkv5h72v12_e0e7/msg/file/2026-12/Joes_Drive_Final.zip"},
     {"team": "赛题参考", "title": "ROBOCON2027 场地模型（SLDPRT/STEP）", "path": "D:/OneDrive/xwechat_files/wxid_bmhsmkv5h72v12_e0e7/msg/file/2026-12/ROBOCON2027_Field.zip"},
 ]
+
+SUPPLEMENT_LIB = "增补电机与电调"
+SUPPLEMENT_EXTS = {".stp", ".step", ".stl", ".3dm", ".pdf", ".xlsx", ".txt"}
 
 TEAM_CAD_EXTS = {".step", ".stp", ".sldprt", ".sldasm", ".stl", ".igs", ".iges"}
 
@@ -385,14 +389,18 @@ def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
                 rel_group_dir = "/".join(rel_parts)
             for fn in files:
                 ext = os.path.splitext(fn.lower())[1]
-                if ext not in (".sldprt", ".sldlfp"):
+                if lib_name == SUPPLEMENT_LIB:
+                    if ext not in SUPPLEMENT_EXTS:
+                        continue
+                elif ext not in (".sldprt", ".sldlfp"):
                     continue
                 if fn.startswith("~$") or fn.startswith("."):
                     continue  # lock file or hidden
                 fp = Path(r) / fn
                 try:
                     sz = fp.stat().st_size
-                    if sz < 2048:
+                    min_size = 64 if lib_name == SUPPLEMENT_LIB else 2048
+                    if sz < min_size:
                         continue
                 except OSError:
                     continue
@@ -445,7 +453,25 @@ def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
             k in display_title for k in ("型材", "角码", "角座", "角槽", "滑块", "扣件", "二通", "三通", "口哨", "方形螺母")
         ):
             group_key = "profile_frame"
+        supplement_preview = ""
+        if lib_name == SUPPLEMENT_LIB:
+            preview_cache = Path(__file__).resolve().parents[2] / ".robopedia" / "part-previews"
+            preview_cache.mkdir(parents=True, exist_ok=True)
+            for jpg in Path(source_dir).glob("*.jpg"):
+                try:
+                    from PIL import Image
+                    im = Image.open(jpg).convert("RGB")
+                    im.thumbnail((480, 360), Image.LANCZOS)
+                    name = hashlib.sha1(f"supplement|{jpg}|{jpg.stat().st_mtime}".encode("utf-8")).hexdigest()[:16] + ".jpg"
+                    im.save(preview_cache / name, "JPEG", quality=84, optimize=True)
+                    supplement_preview = f"/__robopedia/part-preview/{name}"
+                    break
+                except Exception:
+                    continue
         for it in items:
+            if supplement_preview and not it.get("previewUrl"):
+                it["previewUrl"] = supplement_preview
+                it["previewSource"] = "supplement"
             rel = it.get("libraryRelPath") or ""
             if lib_name == "重邮标准机械元件库":
                 parts = [x for x in rel.split("/") if x and not x.startswith("CQUPT_Mechanical_Library") and not x.startswith("设计库") and x != "机械"]
@@ -462,7 +488,9 @@ def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
             "title": folder_title,
             "displayTitle": display_title,
             "previewUrl": (
-                f"/__robopedia/cqupt-preview/{cqupt_family_preview(sub_path, folder_title)}"
+                supplement_preview
+                if lib_name == SUPPLEMENT_LIB and supplement_preview
+                else f"/__robopedia/cqupt-preview/{cqupt_family_preview(sub_path, folder_title)}"
                 if lib_name == "重邮标准机械元件库"
                 else f"/__robopedia/cqupt-preview/{PART_GROUP_PREVIEW.get(group_key, 'misc.png')}"
             ),
