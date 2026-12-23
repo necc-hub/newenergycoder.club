@@ -47,7 +47,6 @@ const CORE_PATHS = [
   '/engineering',
   '/alumni',
   '/timeline',
-  '/innovation',
   '/join',
   '/resources',
   '/contact',

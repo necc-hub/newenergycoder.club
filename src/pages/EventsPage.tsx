@@ -25,7 +25,8 @@ const categoryFilters = [
   { key: 'hackathon' as EventCategory, labelKey: 'filterHackathon' },
   { key: 'seminar' as EventCategory, labelKey: 'filterSeminar' },
   { key: 'competition' as EventCategory, labelKey: 'filterCompetition' },
-  { key: 'networking' as EventCategory, labelKey: 'filterNetworking' }
+  { key: 'networking' as EventCategory, labelKey: 'filterNetworking' },
+  { key: 'culture' as EventCategory, labelKey: 'filterCulture' }
 ]
 
 const getCategoryColor = (category: EventCategory) => {
@@ -35,6 +36,7 @@ const getCategoryColor = (category: EventCategory) => {
     seminar: 'bg-green-500/10 text-green-700 border-green-200',
     competition: 'bg-red-500/10 text-red-700 border-red-200',
     networking: 'bg-orange-500/10 text-orange-700 border-orange-200',
+    culture: 'bg-pink-500/10 text-pink-700 border-pink-200',
     all: 'bg-gray-500/10 text-gray-700 border-gray-200'
   }
   return colors[category] || colors.all
@@ -84,7 +86,7 @@ export function EventsPage() {
 
   const handleFilterClick = useCallback((filter: EventCategory, labelKey: string, count: number) => {
     handleCategoryChange(filter)
-    const label = t.events[labelKey as 'filterAll' | 'filterWorkshop' | 'filterHackathon' | 'filterSeminar' | 'filterCompetition' | 'filterNetworking']
+    const label = t.events[labelKey as 'filterAll' | 'filterWorkshop' | 'filterHackathon' | 'filterSeminar' | 'filterCompetition' | 'filterNetworking' | 'filterCulture']
     announceFilterChange(typeof label === 'string' ? label : filter, count)
   }, [handleCategoryChange, announceFilterChange, t])
 
@@ -100,7 +102,7 @@ export function EventsPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
         <div className="absolute top-4 left-4">
           <Badge className={`${getCategoryColor(event.category)} border`}>
-            {t.events[`filter${event.category.charAt(0).toUpperCase() + event.category.slice(1)}` as 'filterWorkshop' | 'filterHackathon' | 'filterSeminar' | 'filterCompetition' | 'filterNetworking'] || event.category}
+            {t.events[`filter${event.category.charAt(0).toUpperCase() + event.category.slice(1)}` as 'filterWorkshop' | 'filterHackathon' | 'filterSeminar' | 'filterCompetition' | 'filterNetworking' | 'filterCulture'] || event.category}
           </Badge>
         </div>
         {event.status === 'upcoming' && (

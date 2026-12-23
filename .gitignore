@@ -39,3 +39,18 @@ src/data/team-gitee-stats.json.fallback
 # External RoboWiki snapshot / SQLite index (pulled by scripts/sync-robopedia.mjs)
 .robopedia/
 __pycache__/
+
+# Local debug scratch (archived under docs/archive/local-debug-20261222/)
+/archive
+dji_article*.html
+rm_ann.html
+open_wx*.py
+open_wx_card*.ps1
+query_wx.py
+query_biz.py
+query_target.py
+scan_keys.py
+dump_dji_xml.py
+wx_after_click*.png
+weixin_win.ps1
+all_win.ps1

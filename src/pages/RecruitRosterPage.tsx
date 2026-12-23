@@ -59,21 +59,21 @@ export default function RecruitRosterPage() {
     <div className="recruit-page" data-theme={themeId}>
       <SEO
         title="2026 新阵容"
-        description="NEC 新能源编程俱乐部 2026 新成员阵容展示，认识正在加入机器人、嵌入式与开源社区的新伙伴。"
-        keywords="NEC新成员,新能源编程俱乐部,机器人团队,ROBOCON,开源社区"
+        description="NEC 新能源编程俱乐部 2026 新成员与维护者阵容展示，认识正在加入机器人、嵌入式与开源社区的新伙伴和带队维护者。"
+        keywords="NEC新成员,NEC维护者,新能源编程俱乐部,机器人团队,ROBOCON,开源社区"
         path="/team/roster"
       />
 
       <div className="recruit-page__container">
         <header className="recruit-page__header">
           <div>
-            <p className="recruit-page__eyebrow">NEC / NEW RECRUITS · 2026</p>
+            <p className="recruit-page__eyebrow">NEC / ROSTER · 2026</p>
             <h1>
               新血
               <span>入阵</span>
             </h1>
             <p className="recruit-page__intro">
-              从 2026 新成员与阵容更新中挑选的 8 张面孔。
+              2026 新成员与维护者全员展板：认识新伙伴，也认识带队的维护者。
               先认识人，再一起把想法做成真的。
             </p>
           </div>
@@ -115,9 +115,9 @@ export default function RecruitRosterPage() {
 
         <div className="recruit-page__footnotes">
           <p>
-            <strong>预览素材：</strong>
-            当前立绘使用成员照片预览图裁切并在本地去背，正式发布前需替换高清原片、
-            逐张修整发丝边缘，并确认成员组别与简介。键盘 ← → 可切换成员。
+            <strong>素材说明：</strong>
+            01–06 与 09–10 的透明立绘来自预览拼图裁切去背，其余成员使用成员表登记的公开照片；
+            预览立绘正式发布前仍需替换高清原片并逐张修整边缘。键盘 ← → 可切换成员。
           </p>
           <p className="recruit-page__source">
             配色取自仓库归档的 ROBOCON 素材，为网页适配近似色；女娲补天为神话灵感主题。

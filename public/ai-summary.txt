@@ -19,11 +19,10 @@
 1. 项目展示：https://www.newenergycoder.club/projects
 2. 活动中心：https://www.newenergycoder.club/events
 3. 团队介绍：https://www.newenergycoder.club/team
-4. 创新中心：https://www.newenergycoder.club/innovation
-5. 加入我们：https://www.newenergycoder.club/join
-6. 学习路径：https://www.newenergycoder.club/learning/embedded
-7. 资源中心：https://www.newenergycoder.club/resources
-8. 联系我们：https://www.newenergycoder.club/contact
+4. 加入我们：https://www.newenergycoder.club/join
+5. 学习路径：https://www.newenergycoder.club/learning/embedded
+6. 资源中心：https://www.newenergycoder.club/resources
+7. 联系我们：https://www.newenergycoder.club/contact
 
 ## 常见问题速查
 - **NEC 是什么**：新能源编程俱乐部的简称，聚焦机器人与新能源的开源社区

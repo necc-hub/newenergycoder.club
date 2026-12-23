@@ -88,8 +88,8 @@ export const enTranslations: Translations = {
     alumni: 'Alumni',
     timeline: 'Timeline',
     engineering: 'Engineering',
+    dataHub: 'Data Hub',
     projects: 'Projects',
-    innovation: 'Innovation Results',
     events: 'Events',
     resources: 'Resources',
     contact: 'Contact',
@@ -724,6 +724,7 @@ export const enTranslations: Translations = {
     filterSeminar: 'Seminar',
     filterCompetition: 'Competition',
     filterNetworking: 'Networking',
+    filterCulture: 'Culture',
     necDailyNote: 'A416 lab routine',
     necRecordNote: 'NEC season record',
     promo: {
