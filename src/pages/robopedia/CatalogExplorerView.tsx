@@ -613,6 +613,7 @@ export default function CatalogExplorerView({
             const firstStep = it.local.steps[0]
             const catName = LOCAL_CAT_LABELS[p.category] || p.category
             const bestTag = it.local.educationPriceCny !== null ? '教育优惠价' : it.local.avgUnitPriceCny !== null && it.bestPriceCny === it.local.avgUnitPriceCny ? '实付均价' : '目录价'
+            const cardImage = it.local.primaryImage || p.image_url || null
 
             return (
               <div
@@ -637,9 +638,9 @@ export default function CatalogExplorerView({
                   onClick={() => setDetailId(p.id)}
                   className="relative flex h-36 cursor-pointer items-center justify-center overflow-hidden border-b border-[#1E285E] bg-[#070A1D] p-3"
                 >
-                  {it.local.primaryImage ? (
+                  {cardImage ? (
                     <ProductImage
-                      localSrc={it.local.primaryImage}
+                      localSrc={cardImage}
                       remoteSrc={it.local.primaryImageRemote}
                       alt={p.title || p.model || p.id}
                       className="h-full w-full rounded object-contain"
@@ -805,8 +806,8 @@ export default function CatalogExplorerView({
                       return (
                         <th key={p.id} className="min-w-[175px] p-2 align-top">
                           <div className="flex items-start gap-2">
-                            {it.local.primaryImage ? (
-                              <ProductImage localSrc={it.local.primaryImage} remoteSrc={it.local.primaryImageRemote} alt={p.model || p.id} className="h-11 w-11" enablePreview={false} />
+                            {it.local.primaryImage || p.image_url ? (
+                              <ProductImage localSrc={it.local.primaryImage || p.image_url} remoteSrc={it.local.primaryImageRemote} alt={p.model || p.id} className="h-11 w-11" enablePreview={false} />
                             ) : (
                               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded border border-[#1E285E] bg-[#070A1D] text-[#7E8BA8]">
                                 <Box className="h-4 w-4" />
@@ -899,6 +900,17 @@ export default function CatalogExplorerView({
                 <X className="h-5 w-5" />
               </button>
             </div>
+
+            {(detailItem.local.primaryImage || detailItem.part.image_url) && (
+              <div className="mt-3 flex h-52 items-center justify-center overflow-hidden rounded-[2px] border border-[#1E285E] bg-[#0B1033] p-2">
+                <ProductImage
+                  localSrc={detailItem.local.primaryImage || detailItem.part.image_url}
+                  remoteSrc={detailItem.local.primaryImageRemote}
+                  alt={detailItem.part.title || detailItem.part.model || detailItem.part.id}
+                  className="h-full w-full object-contain"
+                />
+              </div>
+            )}
 
             <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
               <span className="text-[#CBD5E1]">

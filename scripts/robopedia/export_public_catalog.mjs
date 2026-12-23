@@ -6,6 +6,7 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../.
 const catalogDir = path.join(rootDir, '.robopedia', 'snapshot', 'data', 'catalog')
 const lockFile = path.join(rootDir, 'robopedia.lock.json')
 const outFile = path.join(rootDir, 'public', 'robopedia', 'catalog.json')
+const imageCdnBase = process.env.ROBOPEDIA_IMAGE_CDN_BASE || 'https://cdn.newenergycoder.club/images/robopedia/parts'
 
 if (!fs.existsSync(catalogDir)) {
   console.error(`未找到本地快照目录：${catalogDir}，请先执行 pnpm robopedia:sync`)
@@ -30,6 +31,12 @@ for (const file of files.sort()) {
     if (!item || typeof item !== 'object') continue
     const specs = { ...(item.specs || {}) }
     const compact = { ...item }
+    const localImage = typeof specs.image_url === 'string' ? specs.image_url : ''
+    if (localImage.startsWith('/parts/')) {
+      compact.image_url = `${imageCdnBase}/${localImage.slice('/parts/'.length)}`
+    } else if (/^https:\/\//.test(localImage)) {
+      compact.image_url = localImage
+    }
     delete specs.image_url
     delete specs.doc_pdf
     delete compact.notes
