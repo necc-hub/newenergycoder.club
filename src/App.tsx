@@ -29,6 +29,7 @@ const AdminDashboard = React.lazy(() => import("@/pages/AdminDashboard"));
 const RobopediaLabPage = React.lazy(() => import("@/pages/RobopediaLabPage"));
 const RobopediaQuotesPage = React.lazy(() => import("@/pages/RobopediaQuotesPage"));
 const DataHubPage = React.lazy(() => import("@/pages/DataHubPage"));
+const SiteBlueprintPage = React.lazy(() => import("@/pages/SiteBlueprintPage"));
 const DocumentPage = React.lazy(() => import("@/components/DocumentPage").then(module => ({ default: module.DocumentPage })));
 const TechnicalDocsLayout = React.lazy(() => import("@/components/TechnicalDocsLayout").then(module => ({ default: module.TechnicalDocsLayout })));
 import { Toaster } from "@/components/ui/toaster";
@@ -130,6 +131,7 @@ function App() {
             <Route path="/data" element={<PageLayout><DataHubPage /></PageLayout>} />
             <Route path="/robopedia" element={<PageLayout><RobopediaLabPage /></PageLayout>} />
             <Route path="/robopedia-quotes" element={<PageLayout><RobopediaQuotesPage /></PageLayout>} />
+            <Route path="/blueprint" element={<PageLayout><SiteBlueprintPage /></PageLayout>} />
 
             {/* Admin Routes */}
             <Route path="/admin" element={
