@@ -214,6 +214,16 @@ def assembly_group_for_path(path_text: str) -> str:
     return "general_assembly"
 
 
+def load_part_previews() -> dict[str, dict[str, Any]]:
+    manifest = Path(__file__).resolve().parents[2] / ".robopedia" / "part-previews" / "manifest.json"
+    if not manifest.is_file():
+        return {}
+    try:
+        return json.loads(manifest.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
 def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
     groups: dict[tuple[str, str, str], list[dict[str, Any]]] = defaultdict(list)
     dir_info: dict[tuple[str, str, str], tuple[str, str]] = {}
@@ -260,6 +270,7 @@ def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
                     "ext": ext,
                     "sizeBytes": sz,
                     "localPath": str(fp),
+                    "libraryRelPath": os.path.relpath(fp, root).replace(os.sep, "/"),
                     "downloadUrl": f"/__robopedia/cad-file/{hashlib.sha1(str(fp).encode('utf-8')).hexdigest()[:14]}",
                     "specTokens": extract_spec_tokens(fn),
                 }
@@ -267,6 +278,7 @@ def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
                 dir_info[gkey] = (r, rel_group_dir)
 
     families: list[dict[str, Any]] = []
+    previews = load_part_previews()
     for (lib_name, category, rel_group_dir), items in groups.items():
         items.sort(key=lambda x: x["name"])
         folder_title = Path(rel_group_dir).name if rel_group_dir else category
@@ -285,10 +297,6 @@ def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
             if len(spec_tokens) >= 12:
                 break
         group_key = part_group_for_category(category, sub_path, folder_title)
-        if lib_name == "重邮标准机械元件库" and any(
-            k in display_title for k in ("型材", "角码", "角座", "角槽", "滑块", "扣件", "二通", "三通", "口哨", "方形螺母")
-        ):
-            group_key = "profile_frame"
         sldasm_count = 0  # counted in assemblies separately
         fid = hashlib.sha1(f"{lib_name}|{category}|{rel_group_dir}".encode("utf-8")).hexdigest()[:12]
         total_bytes = sum(i["sizeBytes"] for i in items)
@@ -299,6 +307,22 @@ def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
                 it["displayName"] = cqupt_item_display_name(it["fileName"])
         else:
             display_title = folder_title
+        if lib_name == "重邮标准机械元件库" and any(
+            k in display_title for k in ("型材", "角码", "角座", "角槽", "滑块", "扣件", "二通", "三通", "口哨", "方形螺母")
+        ):
+            group_key = "profile_frame"
+        for it in items:
+            rel = it.get("libraryRelPath") or ""
+            if lib_name == "重邮标准机械元件库":
+                parts = [x for x in rel.split("/") if x and not x.startswith("CQUPT_Mechanical_Library") and not x.startswith("设计库") and x != "机械"]
+                it["locationLabel"] = "/".join(parts) or it["fileName"]
+            else:
+                it["locationLabel"] = rel or it["fileName"]
+            pv = previews.get(it["localPath"].replace("\\", "/"))
+            if pv:
+                it["previewUrl"] = f"/__robopedia/part-preview/{pv['file']}"
+                it["previewWidth"] = pv.get("width")
+                it["previewHeight"] = pv.get("height")
         families.append({
             "familyId": fid,
             "title": folder_title,

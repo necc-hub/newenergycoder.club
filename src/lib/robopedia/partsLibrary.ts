@@ -28,7 +28,12 @@ export interface CadPartItem {
   ext: string
   sizeBytes: number
   localPath: string
+  libraryRelPath?: string
+  locationLabel?: string
   downloadUrl: string
+  previewUrl?: string | null
+  previewWidth?: number | null
+  previewHeight?: number | null
   specTokens: string[]
 }
 
