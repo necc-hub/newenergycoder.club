@@ -842,6 +842,13 @@ export default function ModelsAndPartsHubView({
                         className="h-16 w-24 shrink-0 rounded border border-zinc-800 bg-white object-contain"
                         loading="lazy"
                       />
+                    ) : cquptDetail.previewUrl ? (
+                      <img
+                        src={cquptDetail.previewUrl}
+                        alt={cquptDetail.displayTitle || cquptDetail.title}
+                        className="h-16 w-24 shrink-0 rounded border border-zinc-800 bg-white object-contain opacity-80"
+                        loading="lazy"
+                      />
                     ) : (
                       <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded border border-zinc-800 bg-zinc-900">
                         <Box className="h-5 w-5 text-zinc-600" />
