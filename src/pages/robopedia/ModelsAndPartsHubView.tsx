@@ -7,10 +7,11 @@ import {
   type ComponentKit,
   type PartFamily,
   type PartsLibraryData,
+  type TeamModel,
   type ZipCadPack,
 } from '@/lib/robopedia'
 
-export type HubSubTab = 'catalog' | 'kits' | 'step' | 'families' | 'assemblies' | 'zips'
+export type HubSubTab = 'catalog' | 'kits' | 'step' | 'families' | 'assemblies' | 'zips' | 'teams' | 'cqupt'
 
 export default function ModelsAndPartsHubView({
   activeSub,
@@ -40,6 +41,10 @@ export default function ModelsAndPartsHubView({
   const [zipKeyword, setZipKeyword] = useState('')
   const [zipCatFilter, setZipCatFilter] = useState('')
   const [zipPage, setZipPage] = useState(1)
+  const [teamFilter, setTeamFilter] = useState('')
+  const [teamKeyword, setTeamKeyword] = useState('')
+  const [cquptKeyword, setCquptKeyword] = useState('')
+  const [cquptCategory, setCquptCategory] = useState('')
   const [copied, setCopied] = useState<string | null>(null)
 
   useEffect(() => {
@@ -123,6 +128,48 @@ export default function ModelsAndPartsHubView({
     return [...new Set(data.zipPacks.map((z) => z.categoryLabel))].sort()
   }, [data])
 
+  const teamFiltered = useMemo(() => {
+    if (!data) return []
+    const kw = teamKeyword.trim().toLowerCase()
+    return (data.teamModels || []).filter((t) => {
+      if (teamFilter && t.team !== teamFilter) return false
+      if (kw && !`${t.team} ${t.title} ${t.sourcePath} ${t.sampleFiles.join(' ')}`.toLowerCase().includes(kw)) return false
+      return true
+    })
+  }, [data, teamFilter, teamKeyword])
+
+  const teamNames = useMemo(() => {
+    if (!data) return []
+    return Object.keys(data.summary.byTeam || {}).sort()
+  }, [data])
+
+  const cquptFamilies = useMemo(() => {
+    if (!data) return []
+    return data.families.filter((f) => f.libraryName === '重邮标准机械元件库')
+  }, [data])
+
+  const cquptFiltered = useMemo(() => {
+    const kw = cquptKeyword.trim().toLowerCase()
+    return cquptFamilies.filter((f) => {
+      if (cquptCategory && !`${f.displayTitle || f.title}`.includes(cquptCategory)) return false
+      if (!kw) return true
+      const hay = `${f.displayTitle || f.title} ${f.title} ${f.category} ${f.subPath} ${f.specTokens.join(' ')} ${f.items
+        .slice(0, 30)
+        .map((i) => i.fileName)
+        .join(' ')}`.toLowerCase()
+      return hay.includes(kw)
+    })
+  }, [cquptFamilies, cquptCategory, cquptKeyword])
+
+  const cquptCategories = useMemo(() => {
+    const roots = new Set<string>()
+    for (const f of cquptFamilies) {
+      const first = (f.displayTitle || f.title).split(' / ')[0]
+      roots.add(first)
+    }
+    return [...roots].sort()
+  }, [cquptFamilies])
+
   const downloadKitBom = (kit: ComponentKit) => {
     const csv = '﻿' + buildKitBomCsv(kit)
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
@@ -161,6 +208,8 @@ export default function ModelsAndPartsHubView({
             ['families', '本地标准零件库（按族管理）'],
             ['assemblies', '装配组合（SLDASM 项目）'],
             ['zips', '零件包压缩资源'],
+            ['teams', '队伍模型与开源图纸'],
+            ['cqupt', '重邮标准机械元件库展板'],
           ] as const
         ).map(([key, label]) => (
           <button
@@ -596,6 +645,191 @@ export default function ModelsAndPartsHubView({
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {data && activeSub === 'cqupt' && (
+        <div className="space-y-4">
+          <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 text-xs text-zinc-400">
+            重庆邮电大学 HXC 战队开源模型库（CQUPT_Mechanical_Library_V4）。预览图取自 HXC 原帖分类展示与本地说明图，仅作识别参考；模型与实物可能存在差异，请以官方二维图/实物为准。
+          </div>
+          <div className="flex flex-wrap gap-3 rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 text-xs">
+            <select
+              value={cquptCategory}
+              onChange={(e) => setCquptCategory(e.target.value)}
+              className="rounded border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-zinc-200"
+            >
+              <option value="">全部类别</option>
+              {cquptCategories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <input
+              value={cquptKeyword}
+              onChange={(e) => setCquptKeyword(e.target.value)}
+              placeholder="搜索名称 / 型号 / 规格（如 角码、HGH、M3508、气动接头）"
+              className="min-w-[260px] flex-1 rounded border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+            />
+            <span className="self-center text-zinc-400">
+              共 <span className="font-mono text-cyan-300">{cquptFiltered.length}</span> 个族 /{' '}
+              <span className="font-mono text-cyan-300">{cquptFiltered.reduce((s, f) => s + f.partCount, 0)}</span> 个模型
+            </span>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {cquptFiltered.map((fam: PartFamily) => (
+              <div key={fam.familyId} className="flex flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/40">
+                <div className="relative flex h-44 items-center justify-center bg-white">
+                  {fam.previewUrl ? (
+                    <img
+                      src={fam.previewUrl}
+                      alt={fam.previewAlt || fam.displayTitle || fam.title}
+                      className="h-full w-full object-contain"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="text-xs text-zinc-500">无预览图</span>
+                  )}
+                  <span className="absolute bottom-1 right-2 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white">分类预览</span>
+                </div>
+                <div className="flex flex-1 flex-col p-4">
+                  <div className="text-[11px] text-zinc-500">{fam.partGroupLabel}</div>
+                  <h4 className="mt-1 text-sm font-semibold leading-snug text-zinc-100" title={fam.displayTitle || fam.title}>
+                    {fam.displayTitle || fam.title}
+                  </h4>
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    {fam.specTokens.slice(0, 4).map((t) => (
+                      <span key={t} className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="mt-2 text-[11px] text-zinc-400">
+                    {fam.partCount} 个规格 · {formatFileSize(fam.totalSizeBytes)}
+                  </div>
+                  <div className="mt-2 space-y-1 border-t border-zinc-800 pt-2 text-[11px]">
+                    {fam.items.slice(0, 4).map((it) => (
+                      <div key={it.id} className="flex items-center justify-between gap-2 rounded bg-zinc-950/70 px-2 py-1">
+                        <span className="truncate text-zinc-300" title={it.fileName}>
+                          {it.displayName || it.name}
+                        </span>
+                        <a href={it.downloadUrl} download className="shrink-0 text-cyan-300 hover:underline">
+                          下载
+                        </a>
+                      </div>
+                    ))}
+                    {fam.items.length > 4 && <div className="text-[10px] text-zinc-500">完整规格见源目录（{fam.partCount} 个）</div>}
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-2 border-t border-zinc-800 pt-2.5 text-xs">
+                    <button
+                      onClick={() => copyPath(fam.sourceDir, `cq-${fam.familyId}`)}
+                      className="inline-flex items-center gap-1 text-zinc-300 hover:text-cyan-200"
+                      title={fam.sourceDir}
+                    >
+                      {copied === `cq-${fam.familyId}` ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                      {copied === `cq-${fam.familyId}` ? '已复制源目录' : '复制源目录'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          {cquptFiltered.length === 0 && (
+            <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-6 text-center text-xs text-zinc-400">
+              没有匹配的重邮零件族
+            </div>
+          )}
+        </div>
+      )}
+
+      {data && activeSub === 'teams' && (
+        <div className="space-y-4">
+          <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 text-xs text-zinc-400">
+            各战队开源机械图纸与参考模型（电子科大、四川大学、河北科技大学、南京理工、FRC 等），按队伍分组统计 CAD 文件数量；本机路径可直接复制后用 SolidWorks 打开。
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              ['队伍/来源数', teamNames.length],
+              ['模型条目数', data.summary.teamModelCount ?? (data.teamModels || []).length],
+              ['可索引 CAD 文件', (data.summary.teamModelCadFileCount ?? 0).toLocaleString()],
+              ['标准件库数量', Object.keys(data.summary.byLibrary || {}).length],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
+                <div className="text-xs text-zinc-400">{k}</div>
+                <div className="mt-1 font-mono text-lg font-semibold text-zinc-100">{v}</div>
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-3 rounded-lg border border-zinc-800 bg-zinc-900/40 p-4 text-xs">
+            <select
+              value={teamFilter}
+              onChange={(e) => setTeamFilter(e.target.value)}
+              className="rounded border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-zinc-200"
+            >
+              <option value="">全部队伍/来源</option>
+              {teamNames.map((t) => (
+                <option key={t} value={t}>
+                  {t}（{data.summary.byTeam?.[t] || 0}）
+                </option>
+              ))}
+            </select>
+            <input
+              value={teamKeyword}
+              onChange={(e) => setTeamKeyword(e.target.value)}
+              placeholder="搜索队伍 / 图纸名 / 样例文件（如 电子科大、大象、FRC、舵轮）"
+              className="min-w-[260px] flex-1 rounded border border-zinc-800 bg-zinc-950 px-3 py-1.5 text-zinc-100"
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {teamFiltered.map((t: TeamModel) => (
+              <div key={t.sourcePath} className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/40 p-4">
+                <div className="flex items-center justify-between text-[11px] text-zinc-400">
+                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-zinc-200">{t.team}</span>
+                  <span className="font-mono">
+                    {t.kind === 'dir' ? '目录' : t.kind.toUpperCase()} · {formatFileSize(t.totalBytes)}
+                  </span>
+                </div>
+                <h4 className="mt-2 line-clamp-2 text-sm font-semibold text-zinc-100" title={t.title}>
+                  {t.title}
+                </h4>
+                <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11px] text-cyan-200">
+                  {Object.entries(t.formatBreakdown).map(([ext, n]) => (
+                    <span key={ext} className="rounded bg-cyan-500/10 px-1.5 py-0.5">
+                      {ext.toUpperCase().replace('.', '')} × {n}
+                    </span>
+                  ))}
+                  {t.packCount > 0 && (
+                    <span className="rounded bg-cyan-500/10 px-1.5 py-0.5">压缩包 × {t.packCount}</span>
+                  )}
+                </div>
+                <div className="mt-2 space-y-0.5 text-[11px] text-zinc-500">
+                  {t.sampleFiles.slice(0, 4).map((s, i) => (
+                    <div key={i} className="truncate" title={s}>
+                      · {s}
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-2 truncate text-[10px] text-zinc-600" title={t.sourcePath}>
+                  {t.sourcePath}
+                </div>
+                <div className="mt-3 border-t border-zinc-800 pt-2.5 text-xs">
+                  <button
+                    onClick={() => copyPath(t.sourcePath, `team-${t.sourcePath}`)}
+                    className="inline-flex items-center gap-1 text-cyan-300 hover:underline"
+                  >
+                    <Copy className="h-3 w-3" />
+                    {copied === `team-${t.sourcePath}` ? '已复制模型路径' : '复制模型路径（SolidWorks 直接打开）'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+          {teamFiltered.length === 0 && (
+            <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-6 text-center text-xs text-zinc-400">
+              没有匹配的队伍模型条目
+            </div>
+          )}
         </div>
       )}
     </div>

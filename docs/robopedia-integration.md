@@ -312,3 +312,12 @@ SELECT id, title, source_tier, origin FROM entities WHERE kind IN ('content_entr
 - **统计口径**：只把备注/商品说明中明确写出机器人型号或硬件关键词的支出计入「已确认」（10 笔净支出 ¥9,886.07），个人昵称含“机械”不自动判确认；无备注大额转账（39 笔 ¥36,220.04）列「待确认」；全额退款（15 笔，原额 ¥8,689）、红包/提现充值/AI 订阅/生活消费剔除。支持 T1初号机 ¥1,540 关联本地报价表 10 项明细展开、收款方购买/复购汇总、品类与关键词筛选、月度柱图。
 - **教育优惠四方来源**：NEC 旧教育清单、RoboWiki `offers`（edu/event）与灵足 9 折通用规则、微信《硬件电控 bom.xlsx》教育优惠列、本地 SQLite `price_quotes`（只读连接）微信报价教育行合并为 32 个比价维度，交叉实付单价给出结论（如 C620 发票 ¥161 = 2026 官方教育价 vs 旧清单 ¥239、M3508 实付 ¥249 ≤ ¥299、DM-J4310 24V 赛事价 ¥539 附 24V/48V 规格提醒防误比）。可直接展开匹配部件的目录参数卡与 MJCF 参数来源。
 - **隐私红线**：PDF 仅用 `pdfplumber` `extract_tables()` 提取表格，绝不读取含身份证号的页眉正文；输出 JSON 做 18 位身份证号正则自检（0 命中），银行卡尾号统一掩码为 `(****)`；数据只留在本地 `.robopedia/`，不进 Git 与公共 R2。
+
+## 13. 扩展标准件库与队伍开源模型（本地索引）
+
+`build_parts_library.py` 在原有 SW 标准件 1/2 与 SW 设计库之外新增以下本地来源（仍只写入 `.robopedia/parts_library.json`，不进 git / dist）：
+
+- **熊工工具箱标准件库**：`D:/BaiduNetdiskDownload/G083  SW工具箱/熊工工具箱亲测可用 V5.7.5.34/配合熊工工具箱/熊工工具箱标准件库`（13 个大类：紧固件、电机、气缸、齿轮、钣金、电气等）。
+- **编码轮标准件库**：`D:/06_Materials/print/编码轮打印版/编码轮3.0打印版/0530R2编码轮/标准件库`（含 M3508/M2006/C610/C620、欧标 20 型材、螺钉螺母等）。
+- **重邮标准机械元件库（CQUPT_Mechanical_Library_V4）**：来自重庆邮电大学 HXC 战队开源（rcbbs.top/t/topic/956），已下载并解压到 `D:/Work/Assets/重邮标准机械元件库/CQUPT_Mechanical_Library_V4/`（约 1.3 GB，60 个零件族、871 个 `.sldprt`/焊件型材）。脚本优先探测该目录，也支持环境变量 `ROBOPEDIA_CQUPT_LIB` 指定其他路径，以「重邮标准机械元件库」作为 `libraryName` 入册。
+- **队伍模型 `teamModels`**：按队伍/来源聚合 `.step/.stp/.sldprt/.sldasm/.stl` 计数与样例文件，涵盖电子科大 RC2023（大象 + 国际/国内赛 zip）、2024 UESTC R1/R2 STEP、河北科技大学 2025 赛季、四川大学马术（8 自由度）、南京理工大学 RM2022、`82 FRC` 开源队伍包、NEC-Archive 机构群参考 STEP、舵轮文件汇总 zip、Joes_Drive_Final zip 与 ROBOCON2027 场地模型。工作台「模型与零件管理 → 队伍模型与开源图纸」支持按队伍筛选与关键字搜索。

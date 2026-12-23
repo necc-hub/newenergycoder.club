@@ -6,6 +6,7 @@ from build_parts_library import (
     build_component_kits,
     extract_spec_tokens,
     part_group_for_category,
+    scan_team_models,
 )
 
 
@@ -44,6 +45,37 @@ class PartsLibraryPureTest(unittest.TestCase):
         self.assertEqual(joint["assemblyCount"], 1)
         self.assertEqual(joint["stepCount"], 1)
         self.assertTrue(any(m["kind"] == "STEP模型" and m["name"] == "DM-J4310-2EC" for m in joint["bomMembers"]))
+
+    def test_scan_team_models_dir_and_zip(self) -> None:
+        import tempfile
+        import zipfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            d = root / "teamA"
+            d.mkdir()
+            (d / "底盘.STEP").write_bytes(b"ISO-10303-21")
+            (d / "车架.SLDPRT").write_bytes(b"x" * 10)
+            zpath = root / "teamB.zip"
+            with zipfile.ZipFile(zpath, "w") as z:
+                z.writestr("总装/整车.step", "data")
+                z.writestr("零件/板.sldprt", "data")
+                z.writestr("说明.txt", "x")
+            sources = [
+                {"team": "A队", "title": "A 目录模型", "path": str(d)},
+                {"team": "B队", "title": "B 压缩包模型", "path": str(zpath)},
+                {"team": "C队", "title": "不存在的路径", "path": str(root / "missing")},
+            ]
+            out = scan_team_models(sources)
+            self.assertEqual(len(out), 2)
+            a = next(x for x in out if x["team"] == "A队")
+            self.assertEqual(a["kind"], "dir")
+            self.assertEqual(a["cadFileCount"], 2)
+            self.assertEqual(a["formatBreakdown"][".step"], 1)
+            b = next(x for x in out if x["team"] == "B队")
+            self.assertEqual(b["kind"], "zip")
+            self.assertEqual(b["cadFileCount"], 2)
 
 
 if __name__ == "__main__":
