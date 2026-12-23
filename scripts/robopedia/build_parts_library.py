@@ -24,7 +24,36 @@ PART_LIB_ROOTS: list[tuple[str, str]] = [
     ("SW设计库", "C:/ProgramData/SOLIDWORKS/SOLIDWORKS 2025/design library"),
     ("CircuitWorks电子库", "C:/ProgramData/SOLIDWORKS/CircuitWorks/components"),
     ("项目与竞赛零件", "D:/06_Materials/project_files/项目与外包/图纸【机械】/SOLIDWORKS源文件"),
+    ("熊工标准件", "D:/BaiduNetdiskDownload/G083  SW工具箱/熊工工具箱亲测可用 V5.7.5.34/配合熊工工具箱/熊工工具箱标准件库"),
+    ("编码轮标准件库", "D:/06_Materials/print/编码轮打印版/编码轮3.0打印版/0530R2编码轮/标准件库"),
 ]
+
+# 重邮标准机械元件库：本机如有以下任一目录（或通过环境变量 ROBOPEDIA_CQUPT_LIB 指定）即自动入册
+CQUPT_LIB_CANDIDATES: list[str] = [
+    "D:/Work/Assets/重邮标准机械元件库",
+    "D:/06_Materials/重邮标准机械元件库",
+    "D:/Downloads/重邮标准机械元件库",
+    "D:/BaiduNetdiskDownload/重邮标准机械元件库",
+    "D:/BaiduNetdiskDownload/重邮标准机械元件库.zip",
+]
+
+TEAM_MODEL_SOURCES: list[dict[str, str]] = [
+    {"team": "电子科大", "title": "电子科大 RC2023 大象（SW 装配/零件）", "path": "D:/BaiduNetdiskDownload/电子科大Robocon2023机械图纸分享/大象"},
+    {"team": "电子科大", "title": "电子科大 RC2023 国际赛 RR 图纸", "path": "D:/BaiduNetdiskDownload/电子科大Robocon2023机械图纸分享/电子科大RC2023-国际赛RR图纸"},
+    {"team": "电子科大", "title": "电子科大 RC2023 国内赛 ER 图纸（zip）", "path": "D:/BaiduNetdiskDownload/电子科大Robocon2023机械图纸分享/电子科大RC2023-国内赛ER图纸.zip"},
+    {"team": "电子科大", "title": "电子科大 RC2023 国内赛 RR 图纸（zip）", "path": "D:/BaiduNetdiskDownload/电子科大Robocon2023机械图纸分享/电子科大RC2023-国内赛RR图纸.zip"},
+    {"team": "电子科大", "title": "2024 UESTC R1 总装 / R2 日驭金乌 STEP", "path": "D:/BaiduNetdiskDownload/2024UESTC图纸分享"},
+    {"team": "河北科技大学", "title": "河北科技大学 2025 赛季图纸（STEP）", "path": "D:/Project_env/NEC-Archive/_根目录文档/河北科技大学2025赛季图纸.zip"},
+    {"team": "四川大学", "title": "四川大学 马术（8 自由度）", "path": "D:/Project_env/NEC-Archive/chats_resources/NEC2027-SummerCamp/四川大学马术（8自由度）.zip"},
+    {"team": "南京理工大学", "title": "RM2022 南京理工大学 Alliance 步兵机器人机械开源", "path": "D:/BaiduNetdiskDownload/RM2022-南京理工大学-Alliance-机械结构开源-步兵机器人.rar"},
+    {"team": "FRC 队伍", "title": "FRC 开源队伍 CAD 包（205 个队伍包）", "path": "D:/06_Materials/project_files/项目与外包/图纸【机械】/82 FRC"},
+    {"team": "NEC 参考资源", "title": "NEC-Archive 机构群 STEP 参考模型", "path": "D:/Project_env/NEC-Archive/chats_resources/机构群"},
+    {"team": "NEC 参考资源", "title": "NEC 舵轮文件汇总（zip）", "path": "D:/OneDrive/xwechat_files/wxid_bmhsmkv5h72v12_e0e7/msg/file/2026-10/舵轮文件汇总.zip"},
+    {"team": "NEC 参考资源", "title": "Joes_Drive_Final 机器人开源驱动（zip）", "path": "D:/OneDrive/xwechat_files/wxid_bmhsmkv5h72v12_e0e7/msg/file/2026-12/Joes_Drive_Final.zip"},
+    {"team": "赛题参考", "title": "ROBOCON2027 场地模型（SLDPRT/STEP）", "path": "D:/OneDrive/xwechat_files/wxid_bmhsmkv5h72v12_e0e7/msg/file/2026-12/ROBOCON2027_Field.zip"},
+]
+
+TEAM_CAD_EXTS = {".step", ".stp", ".sldprt", ".sldasm", ".stl", ".igs", ".iges"}
 
 ASSEMBLY_SCAN_ROOTS: list[str] = [
     "D:/Work/Assets/SolidWorks标准件",
@@ -48,6 +77,7 @@ PART_GROUP_LABELS: dict[str, str] = {
     "pipe_fitting": "管件与阀泵",
     "seal": "密封件",
     "elec_mechanic": "电子与电气",
+    "profile_frame": "型材与角码配件",
     "other_mech": "其他机械件",
 }
 
@@ -61,6 +91,67 @@ ASSEMBLY_GROUP_LABELS: dict[str, str] = {
     "board_elec_mod": "控制板与电子组件",
     "general_assembly": "其他机械装配",
 }
+
+
+def cqupt_family_display(sub_path: str, title: str) -> str:
+    parts = [p for p in sub_path.split("/") if p and not p.startswith("CQUPT_Mechanical_Library") and not p.startswith("设计库")]
+    clean = [re.sub(r"^\d+\.", "", p) for p in parts if p != "机械"]
+    if clean and clean[-1] == title:
+        clean = clean[:-1]
+    label = " / ".join(clean + [title]) if clean else title
+    return label
+
+
+def cqupt_family_preview(sub_path: str, title: str) -> str:
+    t = f"{sub_path} {title}".lower()
+    if "线性导向" in t:
+        key = title.lower()
+        if key in ("hgh", "hgw", "egh", "egw"):
+            return f"{key}.jpg"
+        if key == "mgn":
+            return "mgn-local.jpg"
+        if key == "mgw":
+            return "mgw-local.jpg"
+        if "轴套" in t:
+            return "fasteners.png"
+        return "mgn.png" if key == "mgn" else "mgw.png"
+    if "气动接头" in t:
+        return "airtac.jpg"
+    if "继电器" in t:
+        return "board.jpg"
+    if "电控" in t:
+        return "board.jpg"
+    if "裁判系统" in t:
+        return "referee.jpg"
+    if "全向轮" in t or "麦克纳姆" in t:
+        return "wheels.png"
+    if "大疆电池" in t:
+        return "dji-battery.png"
+    if "快速草图" in t or "特征库" in t:
+        return "features.png"
+    if "乱七八糟" in t:
+        return "misc.png"
+    if "传感器" in t:
+        return "sensors.png"
+    if "电机" in t or "舵机" in t or "马达" in t:
+        return "motors.png"
+    if any(k in t for k in ("气路", "气缸", "气瓶", "电磁阀", "消声器", "气源", "气动")):
+        return "pneumatics.png"
+    if "方形螺母" in t:
+        return "square-nut.png"
+    if any(k in t for k in ("角码", "角座", "角槽", "二通", "三通", "滑块", "口哨", "扣件")):
+        return "frame.jpg"
+    if any(k in t for k in ("标准件", "紧固", "螺母")):
+        return "fasteners.png"
+    return "frame.jpg"
+
+
+def cqupt_item_display_name(file_name: str) -> str:
+    name = os.path.splitext(file_name)[0]
+    name = re.sub(r"(?i)(?:s?Muelsyse)+", "", name)
+    name = re.sub(r"[_\-](?:标件|外购件)(?:_\d+)?$", "", name)
+    name = re.sub(r"标件_\d+$", "", name)
+    return name.strip(" _-") or os.path.splitext(file_name)[0]
 
 
 def extract_spec_tokens(filename: str) -> list[str]:
@@ -194,13 +285,26 @@ def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
             if len(spec_tokens) >= 12:
                 break
         group_key = part_group_for_category(category, sub_path, folder_title)
+        if lib_name == "重邮标准机械元件库" and any(
+            k in display_title for k in ("型材", "角码", "角座", "角槽", "滑块", "扣件", "二通", "三通", "口哨", "方形螺母")
+        ):
+            group_key = "profile_frame"
         sldasm_count = 0  # counted in assemblies separately
         fid = hashlib.sha1(f"{lib_name}|{category}|{rel_group_dir}".encode("utf-8")).hexdigest()[:12]
         total_bytes = sum(i["sizeBytes"] for i in items)
         source_dir = dir_info[(lib_name, category, rel_group_dir)][0]
+        if lib_name == "重邮标准机械元件库":
+            display_title = cqupt_family_display(sub_path, folder_title)
+            for it in items:
+                it["displayName"] = cqupt_item_display_name(it["fileName"])
+        else:
+            display_title = folder_title
         families.append({
             "familyId": fid,
             "title": folder_title,
+            "displayTitle": display_title,
+            "previewUrl": f"/__robopedia/cqupt-preview/{cqupt_family_preview(sub_path, folder_title)}" if lib_name == "重邮标准机械元件库" else None,
+            "previewAlt": f"{display_title}（HXC 分类预览图）" if lib_name == "重邮标准机械元件库" else None,
             "category": category,
             "parentPathLabel": parent_chain,
             "subPath": sub_path,
@@ -467,9 +571,104 @@ def build_component_kits(families: list[dict[str, Any]], assemblies: list[dict[s
     return kits
 
 
+def resolve_part_lib_roots() -> list[tuple[str, str]]:
+    roots = list(PART_LIB_ROOTS)
+    env_path = os.environ.get("ROBOPEDIA_CQUPT_LIB", "").strip()
+    candidates = ([env_path] if env_path else []) + CQUPT_LIB_CANDIDATES
+    for cand in candidates:
+        if os.path.isdir(cand):
+            roots.append(("重邮标准机械元件库", cand))
+            break
+    return roots
+
+
+def scan_team_models(sources: list[dict[str, str]] | None = None) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for src in sources if sources is not None else TEAM_MODEL_SOURCES:
+        p = Path(src["path"])
+        if not p.exists():
+            continue
+        team = src["team"]
+        title = src["title"]
+        ext_counts: Counter[str] = Counter()
+        samples: list[str] = []
+        total_bytes = 0
+        if p.is_dir():
+            kind = "dir"
+            pack_count = 0
+            for r, dirs, files in os.walk(p):
+                dirs[:] = [d for d in dirs if d not in PRUNE_DIRS and not d.startswith(".")]
+                for fn in files:
+                    if fn.startswith("~$") or fn.startswith("._"):
+                        continue
+                    ext = os.path.splitext(fn.lower())[1]
+                    if ext in TEAM_CAD_EXTS:
+                        ext_counts[ext] += 1
+                        try:
+                            total_bytes += os.path.getsize(os.path.join(r, fn))
+                        except OSError:
+                            pass
+                        if len(samples) < 6:
+                            samples.append(fn)
+                    elif ext in (".zip", ".rar", ".7z"):
+                        pack_count += 1
+                        if len(samples) < 6:
+                            samples.append(fn)
+            if pack_count:
+                ext_counts[".zip"] = pack_count
+            cad_total = sum(v for k, v in ext_counts.items() if k in TEAM_CAD_EXTS)
+            if cad_total == 0 and pack_count == 0:
+                continue
+        elif p.suffix.lower() == ".zip":
+            kind = "zip"
+            try:
+                with zipfile.ZipFile(p) as z:
+                    for info in z.infolist():
+                        name = info.filename
+                        if not info.flag_bits & 0x800:
+                            try:
+                                name = name.encode("cp437").decode("gbk")
+                            except Exception:
+                                pass
+                        ext = os.path.splitext(name.lower())[1]
+                        if ext in TEAM_CAD_EXTS:
+                            ext_counts[ext] += 1
+                            if len(samples) < 6:
+                                samples.append(os.path.basename(name))
+                total_bytes = p.stat().st_size
+            except Exception:
+                continue
+            cad_total = sum(ext_counts.values())
+            pack_count = 0
+            if cad_total == 0:
+                continue
+        else:
+            kind = p.suffix.lower().lstrip(".")
+            cad_total = 0
+            pack_count = 1
+            try:
+                total_bytes = p.stat().st_size
+            except OSError:
+                continue
+            samples.append(p.name)
+        out.append({
+            "team": team,
+            "title": title,
+            "kind": kind,
+            "sourcePath": str(p),
+            "cadFileCount": cad_total,
+            "packCount": pack_count,
+            "formatBreakdown": dict(ext_counts),
+            "sampleFiles": samples,
+            "totalBytes": total_bytes,
+        })
+    out.sort(key=lambda x: (-x["cadFileCount"], x["team"], x["title"]))
+    return out
+
+
 def build_parts_library(repo_root: Path) -> dict[str, Any]:
     rb = repo_root / ".robopedia"
-    families = scan_part_libraries(PART_LIB_ROOTS)
+    families = scan_part_libraries(resolve_part_lib_roots())
     assemblies = scan_assembly_groups(ASSEMBLY_SCAN_ROOTS)
     extra_zips = [
         "D:/Work/P03_NEC竞赛/NEC_ROBOCON/02_Asset_CarFrame/舵轮文件汇总.zip",
@@ -483,8 +682,10 @@ def build_parts_library(repo_root: Path) -> dict[str, Any]:
     if step_file.exists():
         steps = json.loads(step_file.read_text(encoding="utf-8")).get("items", [])
     kits = build_component_kits(families, assemblies, steps)
+    team_models = scan_team_models()
 
     lib_names = Counter(f["libraryName"] for f in families)
+    by_team: dict[str, int] = Counter(t["team"] for t in team_models)
     summary = {
         "familyCount": len(families),
         "totalPartFilesIndexed": sum(f["partCount"] for f in families) + sum(f.get("truncatedItems", 0) for f in families),
@@ -493,6 +694,9 @@ def build_parts_library(repo_root: Path) -> dict[str, Any]:
         "assemblyGroupCount": len(assemblies),
         "zipPackCount": len(zip_packs),
         "kitCount": len(kits),
+        "teamModelCount": len(team_models),
+        "teamModelCadFileCount": sum(t["cadFileCount"] for t in team_models),
+        "byTeam": dict(by_team),
         "byLibrary": dict(lib_names),
         "byPartGroup": {
             g: sum(f["partCount"] for f in families if f["partGroup"] == g) for g in PART_GROUP_LABELS
@@ -507,6 +711,7 @@ def build_parts_library(repo_root: Path) -> dict[str, Any]:
         "families": families,
         "assemblies": assemblies,
         "zipPacks": zip_packs,
+        "teamModels": team_models,
     }
     out_path = rb / "parts_library.json"
     tmp_path = rb / "parts_library.json.tmp"

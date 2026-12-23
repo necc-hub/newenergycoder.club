@@ -23,6 +23,7 @@ export interface ComponentKit {
 export interface CadPartItem {
   id: string
   name: string
+  displayName?: string
   fileName: string
   ext: string
   sizeBytes: number
@@ -34,6 +35,9 @@ export interface CadPartItem {
 export interface PartFamily {
   familyId: string
   title: string
+  displayTitle?: string
+  previewUrl?: string | null
+  previewAlt?: string | null
   category: string
   parentPathLabel: string
   subPath: string
@@ -74,6 +78,18 @@ export interface ZipCadPack {
   sampleFiles: string[]
 }
 
+export interface TeamModel {
+  team: string
+  title: string
+  kind: string
+  sourcePath: string
+  cadFileCount: number
+  packCount: number
+  formatBreakdown: Record<string, number>
+  sampleFiles: string[]
+  totalBytes: number
+}
+
 export interface PartsLibraryData {
   summary: {
     familyCount: number
@@ -81,6 +97,9 @@ export interface PartsLibraryData {
     assemblyGroupCount: number
     zipPackCount: number
     kitCount: number
+    teamModelCount: number
+    teamModelCadFileCount: number
+    byTeam: Record<string, number>
     byLibrary: Record<string, number>
     byPartGroup: Record<string, number>
   }
@@ -90,6 +109,7 @@ export interface PartsLibraryData {
   families: PartFamily[]
   assemblies: AssemblyGroupItem[]
   zipPacks: ZipCadPack[]
+  teamModels: TeamModel[]
 }
 
 export function buildKitBomCsv(kit: ComponentKit): string {

@@ -324,3 +324,12 @@ SELECT id, title, source_tier, origin FROM entities WHERE kind IN ('content_entr
 - **URL 参数深链 `?tab=` 与 `?cat=`**：`/robopedia` 通过纯函数 `src/lib/robopedia/workbenchTabs.ts` 解析页签（支持 `catalog`、`suppliers`、`wechat`、`assets`、`purchases`、`steps`、`registry`、`selection` 以及 `model/mjcf` 别名）；URL 变化与点击内部页签双向同步，且保留已有查询参数。品类筛选参数 `?cat=`（如 `/robopedia?cat=open_hw` 直达开源硬件目录）同样双向同步。
 - **公网自动回退公开部件目录**：`pnpm robopedia:export-public`（`scripts/robopedia/export_public_catalog.mjs`）从本地已校验快照导出 `public/robopedia/catalog.json`（427 条目录条目的参数数据，去除 `image_url`、`doc_pdf`、`notes`、`search`、`origin`，附带 `dataVersion`、`semanticsVersion` 和 `license: AGPL-3.0` 来源元数据）。`/robopedia` 加载时优先读取本机开发接口（`/robopedia/status`、`/robopedia/parts`）；本机接口不可用时自动回退读取 `/robopedia/catalog.json` 进入公开 `catalog` 目录浏览模式。纯本地/私有页签（淘宝采购看板、STEP 模型、AI 组件库、MJCF 本地建模）与报价页在本地接口不可用时显示 `LocalDataNotice` 友好提示（提供公开部件库链接与可折叠的本机拉取命令），不再显示报错弹框。
 - **许可与隐私边界**：`public/robopedia/catalog.json` 属于上游整理数据的公开参数子集，遵循上游数据整理层的 AGPL-3.0 标注要求（保留数据版本、semantics 版本、AGPL-3.0 许可标识与引用格式），上游产品图未打包；个人淘宝订单、微信与飞书报价明细绝不进入 `public/` 或生产构建。更新上游 `robopedia.lock.json` 版本后需重新执行 `pnpm robopedia:export-public` 同步公开目录。
+
+## 14. 扩展标准件库与队伍开源模型（本地索引）
+
+`build_parts_library.py` 在原有 SW 标准件 1/2 与 SW 设计库之外新增以下本地来源（仍只写入 `.robopedia/parts_library.json`，不进 git / dist）：
+
+- **熊工工具箱标准件库**：`D:/BaiduNetdiskDownload/G083  SW工具箱/熊工工具箱亲测可用 V5.7.5.34/配合熊工工具箱/熊工工具箱标准件库`（13 个大类：紧固件、电机、气缸、齿轮、钣金、电气等）。
+- **编码轮标准件库**：`D:/06_Materials/print/编码轮打印版/编码轮3.0打印版/0530R2编码轮/标准件库`（含 M3508/M2006/C610/C620、欧标 20 型材、螺钉螺母等）。
+- **重邮标准机械元件库（CQUPT_Mechanical_Library_V4）**：来自重庆邮电大学 HXC 战队开源（rcbbs.top/t/topic/956），已下载并解压到 `D:/Work/Assets/重邮标准机械元件库/CQUPT_Mechanical_Library_V4/`（约 1.3 GB，60 个零件族、871 个 `.sldprt`/焊件型材）。脚本优先探测该目录，也支持环境变量 `ROBOPEDIA_CQUPT_LIB` 指定其他路径，以「重邮标准机械元件库」作为 `libraryName` 入册。
+- **队伍模型 `teamModels`**：按队伍/来源聚合 `.step/.stp/.sldprt/.sldasm/.stl` 计数与样例文件，涵盖电子科大 RC2023（大象 + 国际/国内赛 zip）、2024 UESTC R1/R2 STEP、河北科技大学 2025 赛季、四川大学马术（8 自由度）、南京理工大学 RM2022、`82 FRC` 开源队伍包、NEC-Archive 机构群参考 STEP、舵轮文件汇总 zip、Joes_Drive_Final zip 与 ROBOCON2027 场地模型。工作台「模型与零件管理 → 队伍模型与开源图纸」支持按队伍筛选与关键字搜索。
