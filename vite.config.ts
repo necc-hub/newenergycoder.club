@@ -369,6 +369,22 @@ function robopediaDevDataPlugin(): Plugin {
             streamFileWithRange(req, res, entry.localPath, entry.fileName, true)
             return
           }
+          if (url.startsWith("/__robopedia/part-preview/")) {
+            const name = decodeURIComponent(url.slice("/__robopedia/part-preview/".length))
+            if (!/^[a-f0-9]+\.jpg$/i.test(name)) {
+              res.statusCode = 400
+              res.end("bad part preview name")
+              return
+            }
+            const fp = path.join(rootDir, ".robopedia", "part-previews", name)
+            if (!fs.existsSync(fp)) {
+              res.statusCode = 404
+              res.end("part preview not found")
+              return
+            }
+            streamFileWithRange(req, res, fp, name, false)
+            return
+          }
           if (url.startsWith("/__robopedia/cqupt-preview/")) {
             const name = decodeURIComponent(url.slice("/__robopedia/cqupt-preview/".length))
             if (!/^[a-z0-9-]+\.(jpg|jpeg|png|webp)$/i.test(name)) {

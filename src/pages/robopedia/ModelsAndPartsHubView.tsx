@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Check, Copy, Download, Layers3 } from 'lucide-react'
+import { Box, Check, Copy, Download, Layers3 } from 'lucide-react'
 import {
   buildKitBomCsv,
   formatFileSize,
@@ -45,6 +45,7 @@ export default function ModelsAndPartsHubView({
   const [teamKeyword, setTeamKeyword] = useState('')
   const [cquptKeyword, setCquptKeyword] = useState('')
   const [cquptCategory, setCquptCategory] = useState('')
+  const [cquptDetail, setCquptDetail] = useState<PartFamily | null>(null)
   const [copied, setCopied] = useState<string | null>(null)
 
   useEffect(() => {
@@ -415,10 +416,34 @@ export default function ModelsAndPartsHubView({
 
                   <div className="mt-3 space-y-1.5 border-t border-[#1E285E] pt-2.5 text-[11px]">
                     {(isOpen ? fam.items : fam.items.slice(0, 3)).map((it) => (
-                      <div key={it.id} className="flex items-center justify-between gap-2 rounded bg-[#070A1D]/80 px-2 py-1">
-                        <span className="truncate text-[#CBD5E1]" title={it.fileName}>
-                          {it.fileName}
-                        </span>
+                      <div key={it.id} className="flex items-center gap-2 rounded bg-[#070A1D]/80 px-2 py-1">
+                        {it.previewUrl ? (
+                          <img
+                            src={it.previewUrl}
+                            alt={it.displayName || it.name}
+                            className="h-8 w-11 shrink-0 rounded border border-[#1E285E] bg-white object-contain"
+                            loading="lazy"
+                          />
+                        ) : fam.previewUrl ? (
+                          <img
+                            src={fam.previewUrl}
+                            alt={fam.displayTitle || fam.title}
+                            className="h-8 w-11 shrink-0 rounded border border-[#1E285E] bg-white object-contain opacity-80"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="flex h-8 w-11 shrink-0 items-center justify-center rounded border border-[#1E285E] bg-[#0B1033]">
+                            <Box className="h-3.5 w-3.5 text-[#5A6472]" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-[#CBD5E1]" title={it.fileName}>
+                            {it.displayName || it.fileName}
+                          </div>
+                          <div className="truncate text-[10px] text-[#7E8BA8]" title={it.libraryRelPath || it.localPath}>
+                            {it.locationLabel || it.libraryRelPath || it.fileName}
+                          </div>
+                        </div>
                         <div className="flex shrink-0 items-center gap-1.5">
                           <a href={it.downloadUrl} download className="text-[#4FC3F7] hover:underline">
                             下载
@@ -710,16 +735,49 @@ export default function ModelsAndPartsHubView({
                   </div>
                   <div className="mt-2 space-y-1 border-t border-zinc-800 pt-2 text-[11px]">
                     {fam.items.slice(0, 4).map((it) => (
-                      <div key={it.id} className="flex items-center justify-between gap-2 rounded bg-zinc-950/70 px-2 py-1">
-                        <span className="truncate text-zinc-300" title={it.fileName}>
-                          {it.displayName || it.name}
-                        </span>
+                      <div key={it.id} className="flex items-center gap-2 rounded bg-zinc-950/70 px-2 py-1">
+                        {it.previewUrl ? (
+                          <img
+                            src={it.previewUrl}
+                            alt={it.displayName || it.name}
+                            className="h-8 w-11 shrink-0 rounded border border-zinc-800 bg-white object-contain"
+                            loading="lazy"
+                          />
+                        ) : fam.previewUrl ? (
+                          <img
+                            src={fam.previewUrl}
+                            alt={fam.displayTitle || fam.title}
+                            className="h-8 w-11 shrink-0 rounded border border-zinc-800 bg-white object-contain opacity-80"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="flex h-8 w-11 shrink-0 items-center justify-center rounded border border-zinc-800 bg-zinc-900">
+                            <Box className="h-3.5 w-3.5 text-zinc-600" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-zinc-300" title={it.fileName}>
+                            {it.displayName || it.name}
+                          </div>
+                          {it.libraryRelPath && (
+                            <div className="truncate text-[10px] text-zinc-500" title={it.libraryRelPath}>
+                              {it.locationLabel || it.libraryRelPath}
+                            </div>
+                          )}
+                        </div>
                         <a href={it.downloadUrl} download className="shrink-0 text-cyan-300 hover:underline">
                           下载
                         </a>
                       </div>
                     ))}
-                    {fam.items.length > 4 && <div className="text-[10px] text-zinc-500">完整规格见源目录（{fam.partCount} 个）</div>}
+                    {(fam.items.length > 4 || fam.partCount > fam.items.length) && (
+                      <button
+                        onClick={() => setCquptDetail(fam)}
+                        className="mt-1 text-[10px] text-cyan-300 hover:underline"
+                      >
+                        查看全部 {fam.partCount} 个规格与位置 →
+                      </button>
+                    )}
                   </div>
                   <div className="mt-3 flex items-center justify-between gap-2 border-t border-zinc-800 pt-2.5 text-xs">
                     <button
@@ -740,6 +798,77 @@ export default function ModelsAndPartsHubView({
               没有匹配的重邮零件族
             </div>
           )}
+        </div>
+      )}
+
+      {cquptDetail && (
+        <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm" onClick={() => setCquptDetail(null)}>
+          <div
+            className="flex max-h-[90vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-zinc-700 bg-zinc-950"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-zinc-800 p-4">
+              <div className="min-w-0">
+                <div className="text-[11px] text-zinc-500">{cquptDetail.partGroupLabel}</div>
+                <h3 className="truncate text-base font-semibold text-zinc-100">{cquptDetail.displayTitle || cquptDetail.title}</h3>
+                <div className="mt-1 truncate font-mono text-[10px] text-zinc-500" title={cquptDetail.sourceDir}>
+                  源目录：{cquptDetail.sourceDir}
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  onClick={() => copyPath(cquptDetail.sourceDir, `cqd-${cquptDetail.familyId}`)}
+                  className="inline-flex items-center gap-1 rounded border border-zinc-700 px-2 py-1 text-[11px] text-zinc-300 hover:border-cyan-500/60"
+                >
+                  {copied === `cqd-${cquptDetail.familyId}` ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                  复制目录
+                </button>
+                <button onClick={() => setCquptDetail(null)} className="rounded border border-zinc-700 px-2 py-1 text-[11px] text-zinc-300 hover:border-cyan-500/60">
+                  关闭
+                </button>
+              </div>
+            </div>
+            <div className="overflow-y-auto p-4">
+              <div className="mb-3 text-[11px] text-zinc-400">
+                共 {cquptDetail.partCount} 个规格，以下展示索引内 {cquptDetail.items.length} 个；缩略图来自 SolidWorks 内嵌预览，位置为库内相对路径。
+              </div>
+              <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                {cquptDetail.items.map((it) => (
+                  <div key={it.id} className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900/40 p-2">
+                    {it.previewUrl ? (
+                      <img
+                        src={it.previewUrl}
+                        alt={it.displayName || it.name}
+                        className="h-16 w-24 shrink-0 rounded border border-zinc-800 bg-white object-contain"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded border border-zinc-800 bg-zinc-900">
+                        <Box className="h-5 w-5 text-zinc-600" />
+                      </div>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-xs font-medium text-zinc-200" title={it.fileName}>
+                        {it.displayName || it.name}
+                      </div>
+                      <div className="mt-0.5 truncate font-mono text-[10px] text-zinc-500" title={it.libraryRelPath || it.localPath}>
+                        {it.locationLabel || it.libraryRelPath || it.fileName}
+                      </div>
+                      <div className="mt-1 flex items-center gap-3 text-[10px] text-zinc-500">
+                        <span>{formatFileSize(it.sizeBytes)}</span>
+                        <button onClick={() => copyPath(it.localPath, `cqi-${it.id}`)} className="text-zinc-400 hover:text-cyan-300">
+                          {copied === `cqi-${it.id}` ? '已复制路径' : '复制路径'}
+                        </button>
+                        <a href={it.downloadUrl} download className="text-cyan-300 hover:underline">
+                          下载
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
