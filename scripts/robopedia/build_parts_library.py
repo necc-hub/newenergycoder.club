@@ -68,6 +68,19 @@ ASSEMBLY_SCAN_ROOTS: list[str] = [
 
 PRUNE_DIRS = {"node_modules", ".git", "worktrees", "__pycache__", ".robopedia", "__MACOSX", "dist"}
 
+PART_GROUP_PREVIEW: dict[str, str] = {
+    "fastener": "fasteners.png",
+    "motor_reducer": "motors.png",
+    "pneumatic_hydraulic": "pneumatics.png",
+    "wheel_hardware": "wheels.png",
+    "pipe_fitting": "pneumatics.png",
+    "seal": "pneumatics.png",
+    "elec_mechanic": "board.jpg",
+    "profile_frame": "frame.jpg",
+    "bearing_transmission": "fasteners.png",
+    "other_mech": "misc.png",
+}
+
 PART_GROUP_LABELS: dict[str, str] = {
     "fastener": "紧固与连接",
     "pneumatic_hydraulic": "气动与液压",
@@ -214,6 +227,127 @@ def assembly_group_for_path(path_text: str) -> str:
     return "general_assembly"
 
 
+CATALOG_IMAGE_RULES: list[tuple[str, str]] = [
+    (r"2006", "M2006 P36"),
+    (r"3508", "M3508 P19"),
+    (r"C610", "C610"),
+    (r"C615", "C610"),
+    (r"C620", "C620"),
+    (r"MG995", "MG995"),
+    (r"SG90", "MG90S"),
+    (r"GO-?M8010", "GO-M8010-6"),
+    (r"A1电机", "A1 Motor"),
+    (r"DM[_\- ]?4310", "DM-J4310-2EC V1.1"),
+    (r"DM[_\- ]?4340", "DM-J4340-2EC"),
+    (r"DM[_\- ]?8006", "DM-J8006-2EC V1.1"),
+    (r"DM[_\- ]?8009", "DM-J8009-2EC"),
+    (r"HTDW[-_]?4438", "HTDW-4438-30-NE-JC"),
+    (r"M0601C", "M0601C_111"),
+    (r"M0602C", "M0602C_112"),
+    (r"M0603A", "M0603A_111"),
+    (r"P1010B", "P1010B"),
+    (r"P1010A", "P1010A"),
+    (r"TB48", "TB47S"),
+    (r"TB47", "TB47"),
+    (r"DT35", "DT35-B15251"),
+    (r"MID-?360", "Mid-360"),
+    (r"微动开关|欧姆龙", "限位开关"),
+    (r"全向轮", "6 寸全向轮"),
+    (r"麦克纳姆轮", "100 mm 麦轮"),
+    (r"Dji-?A板", "RoboMaster 开发板 A 型"),
+    (r"Dji-?C板", "RoboMaster 开发板 C 型"),
+    (r"DM-?MC-?02|DM-?MC-?Board02", "DM-MC-Board02"),
+    (r"8318|5065|无刷电机", "MAD 5012 IPE V3.0"),
+    (r"达妙.*驱动|DM100|DM43|DM60|DM80", "DM-MC-Board02"),
+    (r"塞打", "塞打螺丝（轴肩螺钉）"),
+    (r"防松螺母|方形螺母|螺母", "防松螺母"),
+    (r"挡圈|铜柱|螺栓|螺钉|螺丝|内六角", "12.9 级内六角螺钉"),
+    (r"角码|角座|型材", "2020 欧标"),
+]
+
+
+def _load_catalog_image_candidates() -> list[dict[str, str]]:
+    base = Path(__file__).resolve().parents[2] / ".robopedia" / "snapshot" / "data" / "catalog"
+    out: list[dict[str, str]] = []
+    if not base.is_dir():
+        return out
+    for f in base.rglob("*.json"):
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if not isinstance(data, list):
+            continue
+        for it in data:
+            if not isinstance(it, dict):
+                continue
+            img = (it.get("specs") or {}).get("image_url")
+            if isinstance(img, str) and img.startswith("/parts/"):
+                out.append({"model": str(it.get("model") or ""), "title": str(it.get("title") or ""), "image": img})
+    return out
+
+
+def _prepare_fallback_preview(image: str, cache_dir: Path) -> str | None:
+    src = Path(__file__).resolve().parents[2] / ".robopedia" / "snapshot" / "assets" / image.lstrip("/").replace("parts/", "parts/", 1)
+    if not src.is_file():
+        return None
+    name = hashlib.sha1(f"catalog-fallback|{image}".encode("utf-8")).hexdigest()[:16] + ".jpg"
+    dst = cache_dir / name
+    if not dst.exists():
+        try:
+            from PIL import Image
+            im = Image.open(src).convert("RGBA")
+            bg = Image.new("RGB", im.size, "white")
+            bg.paste(im, mask=im.split()[-1])
+            bg.thumbnail((480, 360), Image.LANCZOS)
+            bg.save(dst, "JPEG", quality=82, optimize=True)
+        except Exception:
+            return None
+    return name
+
+
+def assign_catalog_fallbacks(families: list[dict[str, Any]]) -> int:
+    cache_dir = Path(__file__).resolve().parents[2] / ".robopedia" / "part-previews"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    candidates = _load_catalog_image_candidates()
+    by_model = {}
+    for c in candidates:
+        by_model.setdefault(c["model"].lower(), c)
+        by_model.setdefault(c["title"].lower(), c)
+    prepared: dict[str, str | None] = {}
+
+    def find_image(term: str) -> str | None:
+        key = term.lower()
+        hit = by_model.get(key)
+        if not hit:
+            for c in candidates:
+                if key in c["model"].lower() or key in c["title"].lower():
+                    hit = c
+                    break
+        return hit["image"] if hit else None
+
+    count = 0
+    for fam in families:
+        for it in fam["items"]:
+            if it.get("previewUrl"):
+                continue
+            label = f"{it.get('displayName') or it.get('name') or ''} {it.get('fileName') or ''} {fam.get('displayTitle') or fam.get('title') or ''}"
+            for pattern, term in CATALOG_IMAGE_RULES:
+                if re.search(pattern, label, re.I):
+                    image = find_image(term)
+                    if not image:
+                        continue
+                    if image not in prepared:
+                        prepared[image] = _prepare_fallback_preview(image, cache_dir)
+                    filename = prepared[image]
+                    if filename:
+                        it["previewUrl"] = f"/__robopedia/part-preview/{filename}"
+                        it["previewSource"] = "catalog"
+                        count += 1
+                    break
+    return count
+
+
 def load_part_previews() -> dict[str, dict[str, Any]]:
     manifest = Path(__file__).resolve().parents[2] / ".robopedia" / "part-previews" / "manifest.json"
     if not manifest.is_file():
@@ -327,8 +461,12 @@ def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
             "familyId": fid,
             "title": folder_title,
             "displayTitle": display_title,
-            "previewUrl": f"/__robopedia/cqupt-preview/{cqupt_family_preview(sub_path, folder_title)}" if lib_name == "重邮标准机械元件库" else None,
-            "previewAlt": f"{display_title}（HXC 分类预览图）" if lib_name == "重邮标准机械元件库" else None,
+            "previewUrl": (
+                f"/__robopedia/cqupt-preview/{cqupt_family_preview(sub_path, folder_title)}"
+                if lib_name == "重邮标准机械元件库"
+                else f"/__robopedia/cqupt-preview/{PART_GROUP_PREVIEW.get(group_key, 'misc.png')}"
+            ),
+            "previewAlt": f"{display_title}（分类预览图）",
             "category": category,
             "parentPathLabel": parent_chain,
             "subPath": sub_path,
@@ -344,6 +482,7 @@ def scan_part_libraries(roots: list[tuple[str, str]]) -> list[dict[str, Any]]:
         })
 
     families.sort(key=lambda f: (-f["partCount"], f["libraryName"], f["category"], f["title"]))
+    assign_catalog_fallbacks(families)
     return families
 
 
