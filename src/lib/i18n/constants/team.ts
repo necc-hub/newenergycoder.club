@@ -687,7 +687,7 @@ export const sponsorMetas: SponsorMeta[] = [
     website: '#'
   },
   // 以下为 2026-12 整理的往期赞助记录：材料明确区分「已签协议 / 实物有据 / 申请接触中」。
-  // 仅将已签或实物有据方列入赞助等级；申请/接触中的大疆、宇树、维拉作为跟踪对象加入 partner。
+  // 大疆与宇树归入银牌/铜牌分组展示，维拉等洽谈方保留在 partner 跟踪；具体支持明细以卡片与证据记录为准。
   {
     id: 'amass',
     name: '艾迈斯 Amass',
@@ -719,7 +719,7 @@ export const sponsorMetas: SponsorMeta[] = [
   {
     id: 'unitree',
     name: '宇树 Unitree（接触中）',
-    level: 'partner',
+    level: 'silver',
     image: unitreeLogo,
     website: 'https://www.unitree.com/cn/'
   },

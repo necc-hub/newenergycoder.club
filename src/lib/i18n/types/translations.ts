@@ -38,12 +38,12 @@ export interface Translations {
     alumni: string;
     timeline: string;
     engineering: string;
+    dataHub: string;
     gallery: string;
     login: string;
     logout: string;
     joinClub: string;
     dashboard: string;
-    innovation: string;
     learning: string;
   };
 
@@ -506,6 +506,7 @@ export interface Translations {
     filterSeminar: string;
     filterCompetition: string;
     filterNetworking: string;
+    filterCulture: string;
     necDailyNote: string;
     necRecordNote: string;
     promo: {

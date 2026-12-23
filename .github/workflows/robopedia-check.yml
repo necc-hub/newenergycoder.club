@@ -17,8 +17,6 @@ jobs:
   verify-robopedia:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    env:
-      ROBOWIKI_WORKSPACE_DIR: ${{ runner.temp }}/robopedia-workspace
     steps:
       - uses: actions/checkout@v4
 
@@ -45,6 +43,8 @@ jobs:
           key: ${{ runner.os }}-robopedia-release-${{ hashFiles('robopedia.lock.json') }}
 
       - name: Pull pinned code + release data and build SQLite
+        env:
+          ROBOWIKI_WORKSPACE_DIR: ${{ runner.temp }}/robopedia-workspace
         run: pnpm robopedia:sync
 
       - name: Upstream data gate and tests

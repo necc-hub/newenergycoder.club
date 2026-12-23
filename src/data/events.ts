@@ -10,7 +10,7 @@
  * - 新增条目时把依据写进下方注释，过期活动把 status 改为 'past' 而不是删除。
  */
 
-export type EventCategory = 'all' | 'workshop' | 'hackathon' | 'seminar' | 'competition' | 'networking'
+export type EventCategory = 'all' | 'workshop' | 'hackathon' | 'seminar' | 'competition' | 'networking' | 'culture'
 export type EventStatus = 'upcoming' | 'past'
 
 export interface NecEvent {
@@ -35,6 +35,10 @@ const RC2026_VENUE =
   'https://cdn.newenergycoder.club/images/gallery/robocon/RC2026_venue/RC2026-venue-01.jpg'
 const RC2025_COVER =
   'https://cdn.newenergycoder.club/images/gallery/robocon/RC2025_official/0H1A4837-opq3795921227.jpg'
+const RC2024_COVER =
+  'https://cdn.newenergycoder.club/images/gallery/robocon/RC2024_official/2024RC%203MB%2B%20%E7%B4%A0%E6%9D%90/1004668797205145.jpg'
+const RC2025_ICLOUD =
+  'https://cdn.newenergycoder.club/images/gallery/robocon/RC2025_icloud/097a9e4cdbb1576c040f6c1ff553a68c.jpg'
 
 export const necEvents: NecEvent[] = [
   // 依据：主赛群 2026-08-06 启动会通知（27 赛季总结 + 新规则介绍 + 分组梳理）
@@ -171,6 +175,245 @@ export const necEvents: NecEvent[] = [
     participants: 0,
     status: 'past',
     detailsUrl: 'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/2024-robocon',
+  },
+  // 以下条目依据 NEC 微信大群「2026NEC仓库开发交流群」记录（2025-03 ~ 2026-12，成员约 188 人）
+  // 依据：大群 2025-04-10 东一门合照通知与 20:00 材料提交确认、2025-04-30 中期检查通过消息
+  {
+    id: 'robocon-2025-midterm-photo',
+    title: '2025 ROBOCON 中期检查冲刺与东一门全员合照',
+    description:
+      '中期检查前一周在玉衡楼 A416 连续调试与录制视频，4 月 10 日中午全员在东一门拍摄合照，当晚提交中期检测材料；4 月 30 日官方公布中期检查通过、队伍取得参赛资格。',
+    image: RC2025_COVER,
+    category: 'competition',
+    date: '2025-04-10',
+    time: '12:30 合照 · 20:00 材料提交',
+    location: '东一门 / 玉衡楼 A416',
+    participants: 0,
+    status: 'past',
+    detailsUrl: 'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/2025-robocon',
+  },
+  // 依据：大群 2025-08-13 飞书会议邀请与「仓库例会」通知
+  {
+    id: 'nec-2025-summer-meeting',
+    title: 'NEC 2025 暑期线上仓库例会',
+    description:
+      '暑假期间保持仓库开发与开源协作节奏，通过飞书线上例会同步各仓库进展、讨论下一阶段计划。',
+    image: RC2025_ICLOUD,
+    category: 'seminar',
+    date: '2025-08-13',
+    time: '10:30 左右',
+    location: '线上（飞书会议）',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2025-10-29 通知「25-26 第一次线下工作会议」
+  {
+    id: 'nec-2526-first-meeting',
+    title: '25-26 赛季第一次线下工作会议',
+    description:
+      '召开 25-26 赛季第一次线下工作会议，议题包括 26 赛季规划、招商方案、队长选拔、仓库运营情况与考核方案确认。',
+    image: RC2024_COVER,
+    category: 'seminar',
+    date: '2025-10-30',
+    time: '21:00 - 21:30',
+    location: '玉衡楼 A416',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2025-12-31「NEC年度唠嗑开始啦」「恢复NEC传统」及红包接力消息
+  {
+    id: 'nec-2025-nye-chat',
+    title: 'NEC 年度唠嗑与跨年红包传统',
+    description:
+      '跨年夜开启「NEC 年度唠嗑」，大家线上回顾一年的趣事；按老传统在群里发红包，手气最佳者接力发红包，成为每年保留节目。',
+    image: RC2025_COVER,
+    category: 'culture',
+    date: '2025-12-31',
+    time: '19:55 - 23:59',
+    location: '线上（NEC 大群）',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2026-01-01「NEC新年A416活动--元旦特辑」「梅花林1.0」
+  {
+    id: 'nec-2026-ny-a416',
+    title: 'NEC 新年 A416 活动 · 元旦特辑',
+    description:
+      '元旦当天在玉衡楼 A416 搭场地开展新年活动，成员一起拆装 R1、布置场地并发布「梅花林 1.0」，用动手实践开启新的一年。',
+    image: RC2026_COVER,
+    category: 'culture',
+    date: '2026-01-01',
+    time: '18:56 - 21:00',
+    location: '玉衡楼 A416',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2026-01-14 宣传小分队招募、2026-02-07 宣传账号投票、2026-02-09 备战 vlog
+  {
+    id: 'nec-promo-team-launch',
+    title: 'NEC 宣传小分队与宣传矩阵启动',
+    description:
+      '开放招募 NEC 宣传小分队并组织线上技术分享；启动 B 站、小红书、公众号、Bonjour 等宣传账号建设投票，发布《机队日常——常州工 NEC 战队备战 vlog》。',
+    image: RC2025_COVER,
+    category: 'culture',
+    date: '2026-02-07',
+    time: '12:14',
+    location: '线上（NEC 大群）',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2026-02-16 除夕「RC干饭群跨年闲聊」「RC干饭群-干饭年会」
+  {
+    id: 'nec-2026-rc-food-party',
+    title: 'RC 干饭群 · 干饭年会',
+    description:
+      '除夕当晚 RC 干饭群开启「干饭年会」跨年闲聊，大家晒年夜饭、抢红包、互道新年祝福，延续 NEC 的干饭与唠嗑文化。',
+    image: RC2025_ICLOUD,
+    category: 'culture',
+    date: '2026-02-16',
+    time: '18:00 - 23:00',
+    location: '线上（RC 干饭群）',
+    participants: 0,
+    status: 'past',
+  },
+  // 依据：大群 2026-05-21 中期检查结果链接、2026-05-22「A416国赛备赛版」
+  {
+    id: 'nec-2026-finals-prep',
+    title: '2026 ROBOCON 中期结果公布与国赛备赛启动',
+    description:
+      '5 月 21 日全国大学生机器人大赛 ROBOCON 中期检查结果公布，次日团队在群内同步开启 A416 国赛备赛版，进入国赛冲刺阶段。',
+    image: RC2026_COVER,
+    category: 'competition',
+    date: '2026-05-22',
+    time: '20:03',
+    location: '玉衡楼 A416',
+    participants: 0,
+    status: 'past',
+    detailsUrl: '/docs/events/robocon-2026',
+  },
+  // 依据：大群 2026-05-22 开启招募、2026-06-11 NEC 公众号招新推文
+  {
+    id: 'nec-2627-recruitment',
+    title: 'NEC 26-27 赛季战队招新',
+    description:
+      '5 月 22 日启动 26-27 赛季招募，6 月 11 日 NEC 公众号发布《常州工 NEC | RC 26-27 赛季战队招新》推文，面向全校招募机械、电控、视觉与运营新成员。',
+    image: RC2025_ICLOUD,
+    category: 'networking',
+    date: '2026-06-11',
+    time: '10:00 推文发布',
+    location: '线上（NEC 公众号）',
+    participants: 0,
+    status: 'past',
+    detailsUrl: '/join',
+  },
+  // 依据：大群 2026-07-07 文档站开源链接、2026-07-10 开源之夏 2026 启动
+  {
+    id: 'nec-docs-opensource-2026',
+    title: 'NEC 文档站开源与开源之夏 2026',
+    description:
+      '7 月 7 日 NEC 文档站 docs.newenergycoder.club 开源，7 月 10 日团队关注开源之夏 2026 启动，持续把仓库资料与开发经验回馈开源社区。',
+    image: RC2024_COVER,
+    category: 'workshop',
+    date: '2026-07-10',
+    time: '16:56',
+    location: '线上（docs.newenergycoder.club）',
+    participants: 0,
+    status: 'past',
+    detailsUrl: 'https://docs.newenergycoder.club/',
+  },
+  // 依据：预备群 2026-08-23 分享《女娲补天竞技赛规则V0.docx》与 ABU 2027 规则视频；2026-09-02 官方赛务助手发布规则 V0 并征集意见
+  {
+    id: 'robocon-2027-rule-study',
+    title: '2027 赛季 ROBOCON「女娲补天」规则研读',
+    description:
+      '第 26 届全国大学生机器人大赛「女娲补天」竞技赛规则 V0 已发布并公开征集问题与修改建议。团队围绕国内赛 V0 规则与 ABU ROBOCON 2027 国际赛规则开展组内研读、方案讨论与技术预研。',
+    image: RC2026_VENUE,
+    category: 'competition',
+    date: '2026-12-23',
+    time: '规则 V0 研读 · 持续推进',
+    location: '线上 / 玉衡楼 A416',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl: 'https://www.bilibili.com/video/BV1Wk8b6wEp3/',
+  },
+  // 依据：CURC2027ROBOCON/README.md「赛季目标」表（机械/电控/视觉/运营基线验收标准，状态随版本文件链接更新）与 2026-11 仓库提交
+  {
+    id: 'robocon-2027-baseline',
+    title: 'CURC 2027 四线 SIG 工程基线建设',
+    description:
+      '按赛季仓基线验收表推进机械（装配版本、图纸、BOM）、电控（硬件清单、固件版本、烧录说明）、视觉（依赖与最小推理 Demo）、运营（赛务清单、素材与授权索引）基线沉淀，正式竞赛目标待 27 赛季规划会议确认。',
+    image: RC2026_COVER,
+    category: 'workshop',
+    date: '2026-12-23',
+    time: '进行中 · 按基线验收表推进',
+    location: 'CURC2027ROBOCON 赛季仓 / A416',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl:
+      'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/CURC2027ROBOCON',
+  },
+  // 依据：赛季仓 2026-11-24「登记首批 Good First Issue 链接」「补齐核心入口、贡献流程与资产规范」提交及 open issues（#28–#34）
+  {
+    id: 'robocon-2027-onboarding-gfi',
+    title: '27 赛季新人 Onboarding 与入门任务认领',
+    description:
+      '新人学习区已上线学习资源汇总、学习记录模板与提交教程；仓库持续开放 good first issue（赛季文档链接修复、Quickstart 验证记录等）与文档质量 CI，欢迎新同学从第一次提交开始认领任务。',
+    image: RC2025_COVER,
+    category: 'workshop',
+    date: '2026-12-23',
+    time: '长期开放 · 学习记录计入考核',
+    location: '线上（赛季仓 Issues）/ A416',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl: 'https://github.com/necc-hub/new_energy_coder_club/issues',
+  },
+  // 依据：机构SIG/电控组 README（STM32 三阶段学习路线、电控独立仓、2026-09-04 USART 串口 Hex/文本数据包收发完成记录）
+  {
+    id: 'robocon-2027-elec-training',
+    title: '电控组：STM32 与通信基础训练推进',
+    description:
+      '新人按「STM32 基础 → 中科大 RM 电控课 → 项目与通信协议面试准备」路线学习；近期已完成串口 Hex/文本数据包收发等记录并持续更新每日工作，电控独立开发仓同步开放，后续将支撑整车嵌入式联调。',
+    image: RC2026_COVER,
+    category: 'seminar',
+    date: '2026-12-23',
+    time: '进行中 · 学习路线与每日进度记录',
+    location: '玉衡楼 A416 / 电控组仓库',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl:
+      'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/CURC2027ROBOCON',
+  },
+  // 依据：机构SIG/机械组 README（SW2025 学习路线、Day1–Day8 线下实操与装配出图记录、2026-11-14 两次 README 更新）
+  {
+    id: 'robocon-2027-mech-training',
+    title: '机械组：线下装车实操与出图训练',
+    description:
+      '机械组统一使用 SolidWorks 2025 学习出图，线下从零件分类、继电器接线焊接、木工切割、气动布线到 3D 打印机维修与 CAD 出图持续训练；新成员可直接联系组长参与打螺丝、装车与加工工具实操。',
+    image: RC2025_ICLOUD,
+    category: 'workshop',
+    date: '2026-12-23',
+    time: '进行中 · 联系组长参与装车',
+    location: '玉衡楼 A416 实验室',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl:
+      'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/CURC2027ROBOCON',
+  },
+  // 依据：视觉SIG/视觉组 README（Python/C++、OpenCV 核心操作、工业相机与 Linux 学习路线）与 CURC2027ROBOCON README 视觉基线要求
+  {
+    id: 'robocon-2027-vision-training',
+    title: '视觉组：OpenCV、工业相机与最小推理 Demo',
+    description:
+      '视觉方向学习路线开放：Python/C++ 生态、OpenCV 核心操作、工业相机曝光/增益/触发特性与 Linux 基础，配套参考 26 赛季视觉 SIG 资料；按赛季基线要求沉淀「一条命令可运行」的最小推理 Demo。',
+    image: RC2026_VENUE,
+    category: 'seminar',
+    date: '2026-12-23',
+    time: '进行中 · 学习路线开放认领',
+    location: '玉衡楼 A416 / 线上协作',
+    participants: 0,
+    status: 'upcoming',
+    detailsUrl:
+      'https://github.com/necc-hub/new_energy_coder_club/tree/master/competitions/CURC2027ROBOCON',
   },
   // 常态活动：每周二 A416 组会（原页面既有条目，保留并修正为日常节奏描述）
   {

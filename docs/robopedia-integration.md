@@ -313,7 +313,19 @@ SELECT id, title, source_tier, origin FROM entities WHERE kind IN ('content_entr
 - **教育优惠四方来源**：NEC 旧教育清单、RoboWiki `offers`（edu/event）与灵足 9 折通用规则、微信《硬件电控 bom.xlsx》教育优惠列、本地 SQLite `price_quotes`（只读连接）微信报价教育行合并为 32 个比价维度，交叉实付单价给出结论（如 C620 发票 ¥161 = 2026 官方教育价 vs 旧清单 ¥239、M3508 实付 ¥249 ≤ ¥299、DM-J4310 24V 赛事价 ¥539 附 24V/48V 规格提醒防误比）。可直接展开匹配部件的目录参数卡与 MJCF 参数来源。
 - **隐私红线**：PDF 仅用 `pdfplumber` `extract_tables()` 提取表格，绝不读取含身份证号的页眉正文；输出 JSON 做 18 位身份证号正则自检（0 命中），银行卡尾号统一掩码为 `(****)`；数据只留在本地 `.robopedia/`，不进 Git 与公共 R2。
 
-## 13. 扩展标准件库与队伍开源模型（本地索引）
+
+## 13. 主站与数据站页面整合（RoboPedia 公开目录 + 本地工作台双层模式）
+
+官网公网与本地工程数据采用双层兼容模式，主站与数据站共用一套页面外壳和导航：
+
+- **统一外壳与主站入口**：`/data`、`/robopedia`、`/robopedia-quotes` 均包裹在主站 `PageLayout`（Header、Footer 与浮动控件）中，顶栏加入双语 `nav.dataHub`（“数据站 / Data Hub”，在三个数据页面上高亮）并配合页脚导航入口；工具页（`/data`、`/robopedia*`）关闭圣诞飘雪层，避免遮挡吸顶筛选搜索。
+- **公开数据站概览页 `/data`**（`src/pages/DataHubPage.tsx`）：串联选型方法口径、公开数据源（RoboWiki 公开站、站内 `/vendors` 厂商手册索引）与本地工作台入口；自动探测本地快照接口，本机就绪时显示数据版本与条目统计。
+- **共享二级导航 `DataSiteNav`**：数据站概览、工程选型与部件库（RoboPedia）、报价库与学习参考三页互跳，并带厂商手册与 RoboWiki 公开站快捷链接。
+- **URL 参数深链 `?tab=` 与 `?cat=`**：`/robopedia` 通过纯函数 `src/lib/robopedia/workbenchTabs.ts` 解析页签（支持 `catalog`、`suppliers`、`wechat`、`assets`、`purchases`、`steps`、`registry`、`selection` 以及 `model/mjcf` 别名）；URL 变化与点击内部页签双向同步，且保留已有查询参数。品类筛选参数 `?cat=`（如 `/robopedia?cat=open_hw` 直达开源硬件目录）同样双向同步。
+- **公网自动回退公开部件目录**：`pnpm robopedia:export-public`（`scripts/robopedia/export_public_catalog.mjs`）从本地已校验快照导出 `public/robopedia/catalog.json`（427 条目录条目的参数数据，去除 `image_url`、`doc_pdf`、`notes`、`search`、`origin`，附带 `dataVersion`、`semanticsVersion` 和 `license: AGPL-3.0` 来源元数据）。`/robopedia` 加载时优先读取本机开发接口（`/robopedia/status`、`/robopedia/parts`）；本机接口不可用时自动回退读取 `/robopedia/catalog.json` 进入公开 `catalog` 目录浏览模式。纯本地/私有页签（淘宝采购看板、STEP 模型、AI 组件库、MJCF 本地建模）与报价页在本地接口不可用时显示 `LocalDataNotice` 友好提示（提供公开部件库链接与可折叠的本机拉取命令），不再显示报错弹框。
+- **许可与隐私边界**：`public/robopedia/catalog.json` 属于上游整理数据的公开参数子集，遵循上游数据整理层的 AGPL-3.0 标注要求（保留数据版本、semantics 版本、AGPL-3.0 许可标识与引用格式），上游产品图未打包；个人淘宝订单、微信与飞书报价明细绝不进入 `public/` 或生产构建。更新上游 `robopedia.lock.json` 版本后需重新执行 `pnpm robopedia:export-public` 同步公开目录。
+
+## 14. 扩展标准件库与队伍开源模型（本地索引）
 
 `build_parts_library.py` 在原有 SW 标准件 1/2 与 SW 设计库之外新增以下本地来源（仍只写入 `.robopedia/parts_library.json`，不进 git / dist）：
 
@@ -321,4 +333,5 @@ SELECT id, title, source_tier, origin FROM entities WHERE kind IN ('content_entr
 - **编码轮标准件库**：`D:/06_Materials/print/编码轮打印版/编码轮3.0打印版/0530R2编码轮/标准件库`（含 M3508/M2006/C610/C620、欧标 20 型材、螺钉螺母等）。
 - **重邮标准机械元件库（CQUPT_Mechanical_Library_V4）**：来自重庆邮电大学 HXC 战队开源（rcbbs.top/t/topic/956），已下载并解压到 `D:/Work/Assets/重邮标准机械元件库/CQUPT_Mechanical_Library_V4/`（约 1.3 GB，60 个零件族、871 个 `.sldprt`/焊件型材）。脚本优先探测该目录，也支持环境变量 `ROBOPEDIA_CQUPT_LIB` 指定其他路径，以「重邮标准机械元件库」作为 `libraryName` 入册。
 - **零件级预览与库内位置**：`python scripts/robopedia/build_cad_previews.py`（`npm run robopedia:previews`）用 `olefile` 提取 `.sldprt/.sldasm` 内嵌的 `PreviewPNG` 预览，转成 480×360 JPEG 缓存到 `.robopedia/part-previews/`，并生成 `manifest.json`；`build_parts_library.py` 读取 manifest 给每个零件挂 `previewUrl`（`/__robopedia/part-preview/<hash>.jpg`）与 `libraryRelPath/locationLabel`。重邮库 886 个 CAD 中 591 个带内嵌预览，其余无预览流或为 `.sldlfp` 特征库。展板卡片显示每个规格的缩略图与库内相对路径，「查看全部规格与位置」弹层可逐件预览、复制文件路径与下载；「本地标准零件库」列表同步展示缩略图与位置。
+- **公网图片同步**：`python scripts/robopedia/upload_part_images.py` 将本机快照 `.robopedia/snapshot/assets/parts/` 的 721 张部件图上传到 R2 `docs` 桶 `images/robopedia/parts/`（CDN `https://cdn.newenergycoder.club/images/robopedia/parts/`）；`node scripts/robopedia/export_public_catalog.mjs` 导出 `public/robopedia/catalog.json` 时把 `specs.image_url` 转换为 R2 公网地址写入 `image_url`（427 条中 418 条有图，actuator 90 条全覆盖）。公网「开源硬件与部件目录」卡片、对比表与详情弹层会优先显示该图；本地模式仍以采购实拍图优先。
 - **队伍模型 `teamModels`**：按队伍/来源聚合 `.step/.stp/.sldprt/.sldasm/.stl` 计数与样例文件，涵盖电子科大 RC2023（大象 + 国际/国内赛 zip）、2024 UESTC R1/R2 STEP、河北科技大学 2025 赛季、四川大学马术（8 自由度）、南京理工大学 RM2022、`82 FRC` 开源队伍包、NEC-Archive 机构群参考 STEP、舵轮文件汇总 zip、Joes_Drive_Final zip 与 ROBOCON2027 场地模型。工作台「模型与零件管理 → 队伍模型与开源图纸」支持按队伍筛选与关键字搜索。

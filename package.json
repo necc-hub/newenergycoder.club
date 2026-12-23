@@ -14,6 +14,8 @@
     "test": "node --test build/*.test.mjs && vitest run",
     "test:e2e": "playwright test",
     "robopedia:sync": "node scripts/sync-robopedia.mjs",
+    "robopedia:export-public": "node scripts/robopedia/export_public_catalog.mjs",
+    "robopedia:upload-images": "python scripts/robopedia/upload_part_images.py",
     "robopedia:sync:code": "node scripts/sync-robopedia.mjs --code-only",
     "robopedia:sync:data": "node scripts/sync-robopedia.mjs --data-only",
     "robopedia:quotes": "python scripts/robopedia/import_local_quotes.py",

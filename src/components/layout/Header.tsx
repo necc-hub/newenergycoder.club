@@ -37,14 +37,18 @@ export function Header() {
     { label: t.nav.timeline, href: '/timeline' },
     // 工程落地导航项（赞助致谢 / 招新任务 / BOM 目录）
     { label: t.nav.engineering, href: '/engineering' },
+    { label: t.nav.dataHub, href: '/data' },
     // 照片墙页面导航项
     { label: t.nav.gallery, href: '/gallery' },
     // 联系我们页面导航项
     { label: t.nav.contact, href: '/contact' },
   ]
 
-  const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+  const isActive = (href: string) => {
+    if (href === '/') return pathname === '/'
+    if (href === '/data') return pathname === '/data' || pathname.startsWith('/robopedia')
+    return pathname === href || pathname.startsWith(`${href}/`)
+  }
   return (
     <header
       className={cn(
@@ -53,7 +57,9 @@ export function Header() {
         pathname.startsWith('/sponsors') ||
         pathname.startsWith('/alumni') ||
         pathname.startsWith('/timeline') ||
-        pathname.startsWith('/engineering')
+        pathname.startsWith('/engineering') ||
+        pathname.startsWith('/data') ||
+        pathname.startsWith('/robopedia')
           ? 'dark bg-background'
           : '',
       )}
@@ -66,12 +72,15 @@ export function Header() {
           </span>
         </Link>
         
-        <nav className="ml-auto hidden items-center gap-6 xl:flex">
+        <nav className="ml-auto hidden items-center gap-4 xl:flex 2xl:gap-6">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 to={item.href}
-                className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+                className={cn(
+                  'text-sm font-medium transition-colors hover:text-foreground',
+                  isActive(item.href) ? 'text-primary' : 'text-muted-foreground'
+                )}
               >
                 {item.label}
               </Link>

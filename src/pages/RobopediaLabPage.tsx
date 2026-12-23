@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   AlertTriangle,
-  ArrowLeft,
   Box,
   Bot,
   Boxes,
@@ -16,9 +15,11 @@ import {
   SlidersHorizontal,
   Store,
   Wallet,
-  XCircle,
 } from 'lucide-react'
 import SEO from '@/components/SEO'
+import DataSiteNav from '@/components/robopedia/DataSiteNav'
+import LocalDataNotice from '@/components/robopedia/LocalDataNotice'
+import { parseWorkbenchTab, type WorkbenchTabMode } from '@/lib/robopedia/workbenchTabs'
 import {
   actuatorBus,
   buildBomCsv,
@@ -41,7 +42,7 @@ import ModelsAndPartsHubView, { type HubSubTab } from './robopedia/ModelsAndPart
 import ComponentRegistryView from './robopedia/ComponentRegistryView'
 import WechatPaymentView from './robopedia/WechatPaymentView'
 
-type WorkbenchMode = 'suppliers' | 'wechat' | 'assets' | 'purchases' | 'steps' | 'registry' | 'selection'
+type WorkbenchMode = WorkbenchTabMode
 
 interface StatusInfo {
   dataVersion: string
@@ -52,9 +53,9 @@ interface StatusInfo {
 }
 
 const fieldClass =
-  'w-full rounded-md border border-zinc-800 bg-zinc-950 px-2.5 py-1.5 text-sm text-zinc-100 focus:border-cyan-500 focus:outline-none'
+  'w-full rounded-[2px] border border-[#1E285E] bg-[#070A1D] px-2.5 py-1.5 text-sm text-[#F1F5F9] focus:border-[#1FA9E8] focus:outline-none'
 
-const labelClass = 'block text-xs text-zinc-400 mb-1'
+const labelClass = 'block text-xs text-[#94A3B8] mb-1'
 
 function toNumOrUndef(s: string): number | undefined {
   if (s.trim() === '') return undefined
@@ -84,7 +85,10 @@ function verdictTag(v: CandidateEvaluation['verdict']) {
 }
 
 export default function RobopediaLabPage() {
-  const [mode, setMode] = useState<WorkbenchMode>('suppliers')
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tabParam = searchParams.get('tab')
+  const catParam = searchParams.get('cat')
+  const [mode, setMode] = useState<WorkbenchMode>(() => parseWorkbenchTab(tabParam) ?? 'catalog')
   const [taobaoDataset, setTaobaoDataset] = useState<TaobaoDataset | null>(null)
   const [taobaoLoading, setTaobaoLoading] = useState(true)
   const [taobaoError, setTaobaoError] = useState<string | null>(null)
@@ -97,6 +101,7 @@ export default function RobopediaLabPage() {
   const [stepReloadTick, setStepReloadTick] = useState(0)
 
   const [status, setStatus] = useState<StatusInfo | null>(null)
+  const [localAvailable, setLocalAvailable] = useState<boolean | null>(null)
   const [parts, setParts] = useState<CatalogPart[]>([])
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -124,21 +129,47 @@ export default function RobopediaLabPage() {
 
   useEffect(() => {
     let alive = true
+    const readJson = async (url: string) => {
+      try {
+        const r = await fetch(url)
+        if (!r.ok || !r.headers.get('content-type')?.includes('json')) return null
+        return await r.json()
+      } catch {
+        return null
+      }
+    }
     Promise.all([
-      fetch('/__robopedia/status').then(async (r) => ({ ok: r.ok, body: await r.json() })),
-      fetch('/__robopedia/parts').then(async (r) => ({ ok: r.ok, body: await r.json() })),
+      readJson('/__robopedia/status'),
+      readJson('/__robopedia/parts'),
+      readJson('/robopedia/catalog.json'),
     ])
-      .then(([s, p]) => {
+      .then(([s, p, pub]) => {
         if (!alive) return
-        if (!s.ok || !s.body.ok || !p.ok || !Array.isArray(p.body)) {
-          setError(s.body?.message || p.body?.message || '本地快照接口不可用')
+        if (s?.ok && Array.isArray(p)) {
+          setStatus(s as StatusInfo)
+          setParts(p)
+          setLocalAvailable(true)
+        } else if (pub && Array.isArray(pub.parts)) {
+          setParts(pub.parts)
+          setStatus({
+            dataVersion: pub.dataVersion || 'data-v2026.12.8',
+            semanticsVersion: pub.semanticsVersion || '1.2.0',
+            counts: { parts: pub.parts.length },
+            dbPath: '',
+            license: pub.license || 'AGPL-3.0',
+          })
+          setLocalAvailable(false)
+          setError('')
         } else {
-          setStatus(s.body)
-          setParts(p.body)
+          setError('部件目录数据加载失败')
+          setLocalAvailable(false)
         }
       })
       .catch((e) => {
-        if (alive) setError(`加载失败：${String(e)}`)
+        if (alive) {
+          setError(`加载失败：${String(e)}`)
+          setLocalAvailable(false)
+        }
       })
       .finally(() => {
         if (alive) setLoading(false)
@@ -147,6 +178,23 @@ export default function RobopediaLabPage() {
       alive = false
     }
   }, [])
+
+  useEffect(() => {
+    const fromTab = parseWorkbenchTab(tabParam)
+    if (fromTab) {
+      setMode((prev) => (prev === fromTab ? prev : fromTab))
+    } else if (catParam) {
+      setMode((prev) => (prev === 'catalog' ? prev : 'catalog'))
+    }
+  }, [tabParam, catParam])
+
+  const selectWorkbenchMode = (next: WorkbenchMode) => {
+    setMode(next)
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.set('tab', next)
+    if (next !== 'catalog') nextParams.delete('cat')
+    setSearchParams(nextParams, { replace: true })
+  }
 
   useEffect(() => {
     let alive = true
@@ -278,6 +326,7 @@ export default function RobopediaLabPage() {
     )
     if (part.category === 'actuator') setChosenId(part.id)
     setMode('selection')
+    setSearchParams({ tab: 'selection' }, { replace: true })
     setTimeout(() => {
       document.getElementById('robopedia-modeling-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 120)
@@ -307,60 +356,76 @@ export default function RobopediaLabPage() {
   const torqueIssues = parametric ? parametric.bodies.flatMap((b) => b.torqueIssues) : []
 
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <SEO title="RoboWiki 内部选型与建模工作台" description="NEC 内部 RoboWiki 选型标准、参数建模与 MJCF 本地预览。" noindex />
+    <div className="bg-[#070A1D] text-[#E2E8F0]">
+      <SEO
+        title="RoboPedia 开源硬件与工程选型"
+        description="NEC RoboPedia 开源硬件与工程选型目录：按品类、子类与参数区间筛选机器人部件，支持多参数排序与并排对比。"
+        path="/robopedia"
+      />
 
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <Link to="/" className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-cyan-300">
-              <ArrowLeft className="h-3.5 w-3.5" /> 返回 NEC 官网首页
-            </Link>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-              RoboWiki 选型建模与机器人供应商管理工作台
-            </h1>
-            <p className="mt-1 text-sm text-zinc-400">
-              NEC 内部工程工具 · 本地淘宝机器人采购与复购分析 + NEC 自有设备参数 + 选型参数建模（生产构建不打包任何个人订单数据）
+      <div className="mx-auto max-w-7xl px-4 pb-12 pt-6 sm:px-6 sm:pt-8">
+        <DataSiteNav active="lab" />
+
+        <section className="relative mb-6 overflow-hidden rounded-[2px] border border-[#1E285E] bg-[#0B1033]">
+          <div className="h-[3px] w-full bg-[#1FA9E8]" aria-hidden="true" />
+          <div className="p-5 sm:p-7">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="font-mono text-xs font-medium tracking-wider text-[#1FA9E8]">
+                01 // ROBOPEDIA · OPEN HARDWARE
+              </span>
+              <span className="rounded-[2px] border border-[#1FA9E8] bg-[#1FA9E8] px-2.5 py-1 font-mono text-xs font-semibold text-[#070A1D]">
+                {parts.length} 部件参数收录
+              </span>
+            </div>
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-white sm:text-4xl">
+                  RoboPedia <span className="text-[#1FA9E8]">开源硬件与选型库</span>
+                </h1>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#94A3B8] sm:text-base">
+                  公开部件参数目录可在线浏览、筛选与对比；本机数据就绪时自动联动 NEC 实付价、采购记录与 STEP 模型下载。
+                </p>
+              </div>
+              {status && (
+                <div className="flex flex-wrap gap-2 font-mono text-xs">
+                  <span className="rounded-[2px] border border-[#1E285E] bg-[#070A1D] px-2.5 py-1 text-[#4FC3F7]">
+                    {status.dataVersion}
+                  </span>
+                  <span className="rounded-[2px] border border-[#1E285E] bg-[#070A1D] px-2.5 py-1 text-[#94A3B8]">
+                    semantics {status.semanticsVersion}
+                  </span>
+                  <span className="rounded-[2px] border border-[#1E285E] bg-[#070A1D] px-2.5 py-1 text-[#94A3B8]">
+                    {status.license}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <details className="mb-5 rounded-[2px] border border-[#1E285E] bg-[#0B1033]/70 px-4 py-2.5 text-xs text-[#94A3B8]">
+          <summary className="flex cursor-pointer items-center gap-2 font-medium text-[#CBD5E1]">
+            <Scale className="h-3.5 w-3.5 text-[#1FA9E8]" /> 数据来源、许可与隐私边界
+          </summary>
+          <div className="mt-2 space-y-1.5 leading-relaxed">
+            <p>
+              目录参数整理口径参考 RoboWiki（AGPL-3.0），引用请注明：
+              <code className="ml-1 rounded-[2px] bg-[#070A1D] px-1.5 py-0.5 font-mono text-[#4FC3F7]">
+                RoboWiki Data, {status?.dataVersion || 'data-v2026.12.8'}, https://github.com/RoboWiki/RoboWiki
+              </code>
+            </p>
+            <p>
+              公网仅展示公开部件参数（不加载上游产品图）；淘宝订单、微信/飞书报价、个人备注与本地模型下载仅在本机数据接口就绪时显示。选型仅作工程初筛，null 一律视为“未公布”而非 0。
             </p>
           </div>
-          {status && (
-            <div className="flex flex-wrap gap-2 text-xs">
-              <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-cyan-200">
-                {status.dataVersion}
-              </span>
-              <span className="rounded-full border border-zinc-800 bg-zinc-900 px-3 py-1 text-zinc-300">
-                semantics {status.semanticsVersion}
-              </span>
-              <span className="rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-purple-200">
-                数据与整理层 {status.license}
-              </span>
-            </div>
-          )}
-        </div>
+        </details>
 
-        <div className="mb-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4 text-xs leading-relaxed text-amber-100/90">
-          <div className="flex items-start gap-2">
-            <Scale className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-            <div className="space-y-1.5">
-              <p className="font-semibold text-amber-200">许可与使用边界（内部本地预览）</p>
-              <p>
-                上游事实性参数本身不主张版权，但整理口径与集合按 AGPL-3.0 授权；本工作台不加载上游产品图——选型与比价仅用目录参数，图片一律来自您本人淘宝订单的商品缩略图（本地缓存）与 NEC 自有设备/项目图片。引用请注明：
-                <code className="ml-1 rounded bg-zinc-900 px-1.5 py-0.5 text-amber-100">
-                  RoboWiki Data, {status?.dataVersion || 'data-v2026.12.8'}, https://github.com/RoboWiki/RoboWiki
-                </code>
-              </p>
-              <p className="text-amber-200/80">
-                所有淘宝订单、供应商备注与评分接口均为 Vite 开发态专用（仅本机 localStorage 保存备注/标签/评分）；选型仅作工程初筛，null 一律视为“未公布”而非 0。
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <div className="mb-6 flex flex-wrap gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-1.5">
+        <div className="mb-6 flex flex-wrap gap-2 rounded-[2px] border border-[#1E285E] bg-[#0B1033] p-2">
           {(
             [
+              ['catalog', Database, '开源硬件与部件目录'],
               ['suppliers', Store, '供应商看板与管理'],
-              ['wechat', Wallet, '微信与教育优惠'],
+              ['wechat', Wallet, '支付与教育优惠'],
               ['assets', Cpu, 'NEC 自有设备与参数'],
               ['purchases', Boxes, '带图采购明细'],
               ['steps', Box, '模型与零件管理'],
@@ -370,11 +435,11 @@ export default function RobopediaLabPage() {
           ).map(([key, Icon, label]) => (
             <button
               key={key}
-              onClick={() => setMode(key)}
-              className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition ${
+              onClick={() => selectWorkbenchMode(key)}
+              className={`inline-flex items-center gap-2 rounded-[2px] border px-3.5 py-2 text-sm font-medium transition ${
                 mode === key
-                  ? 'bg-cyan-500/20 text-cyan-100 ring-1 ring-cyan-500/40'
-                  : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100'
+                  ? 'border-[#1FA9E8] bg-[#1FA9E8] text-[#070A1D] font-semibold'
+                  : 'border-transparent text-[#94A3B8] hover:bg-[#141B5E] hover:text-white'
               }`}
             >
               <Icon className="h-4 w-4" /> {label}
@@ -382,10 +447,60 @@ export default function RobopediaLabPage() {
           ))}
         </div>
 
-        {mode === 'registry' && <ComponentRegistryView />}
-        {mode === 'wechat' && <WechatPaymentView />}
+        {loading && (
+          <div className="rounded-[2px] border border-[#1E285E] bg-[#0B1033] p-12 text-center font-mono text-sm text-[#94A3B8]">
+            正在加载部件目录数据…
+          </div>
+        )}
 
-        {mode === 'steps' && (
+        {!loading && mode === 'catalog' && parts.length > 0 && (
+          <div className="space-y-4">
+            {localAvailable === false && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[2px] border border-[#1E285E] bg-[#0B1033]/80 px-4 py-2.5 text-xs text-[#94A3B8]">
+                <span>当前为公开参数目录模式：可正常筛选、排序与对比部件；本地实付价与 STEP 下载仅在本机数据模式显示。</span>
+                <Link to="/data" className="font-medium text-[#4FC3F7] hover:underline">
+                  查看数据站说明 →
+                </Link>
+              </div>
+            )}
+            <CatalogExplorerView
+              parts={parts}
+              steps={localAvailable ? stepsCatalog?.items || [] : []}
+              lines={localAvailable ? taobaoDataset?.lines || [] : []}
+              educationDiscounts={localAvailable ? taobaoDataset?.educationDiscounts || [] : []}
+              onModelPart={handleModelPart}
+              publicMode={localAvailable === false}
+            />
+          </div>
+        )}
+
+        {!loading && mode === 'catalog' && parts.length === 0 && (
+          <LocalDataNotice
+            title="部件目录暂未加载完成"
+            description={error || '目录数据暂时不可用，可稍后重试或访问 RoboWiki 公开站。'}
+            commands={['pnpm robopedia:sync', 'pnpm dev']}
+          />
+        )}
+
+        {mode === 'registry' && localAvailable !== false && <ComponentRegistryView />}
+        {mode === 'wechat' && <WechatPaymentView />}
+        {mode === 'registry' && localAvailable === false && (
+          <LocalDataNotice
+            title="AI 组件库需要本机索引数据"
+            description="组件索引与本机文件预览只在本地数据接口就绪时提供；公网可直接使用上方「开源硬件与部件目录」。"
+            commands={['pnpm robopedia:build-local', 'pnpm dev']}
+          />
+        )}
+
+        {mode === 'steps' && localAvailable === false && (
+          <LocalDataNotice
+            title="STEP 模型与本地零件管理仅在本机开放"
+            description="公网访客可直接使用「开源硬件与部件目录」浏览全部公开参数，并在线对比部件规格。"
+            commands={['pnpm robopedia:steps', 'pnpm robopedia:build-local', 'pnpm dev']}
+          />
+        )}
+
+        {mode === 'steps' && localAvailable === true && (
           <ModelsAndPartsHubView
             activeSub={modelsSubTab}
             onSubChange={setModelsSubTab}
@@ -418,18 +533,16 @@ export default function RobopediaLabPage() {
         )}
 
         {isTaobaoMode && taobaoLoading && (
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-12 text-center text-zinc-400">
+          <div className="rounded-[2px] border border-[#1E285E] bg-[#0B1033]/90 p-12 text-center text-[#94A3B8]">
             正在从本地读取淘宝机器人供应商与采购数据集…
           </div>
         )}
         {isTaobaoMode && !taobaoLoading && (taobaoError || !taobaoDataset) && (
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-6">
-            <div className="flex items-center gap-2 font-semibold text-red-200">
-              <XCircle className="h-5 w-5" /> 本地供应商数据集未就绪
-            </div>
-            <p className="mt-2 text-sm text-red-100/80">{taobaoError || '数据集为空'}</p>
-            <pre className="mt-4 overflow-x-auto rounded bg-zinc-950 p-4 font-mono text-xs text-cyan-200">python scripts/robopedia/build_taobao_dataset.py</pre>
-          </div>
+          <LocalDataNotice
+            title="本地供应商与采购数据集尚未生成"
+            description="参数快照已就绪，但淘宝供应商看板需要本地采购数据集。您也可以先切换到上方的「选型标准与 MJCF 建模」页签使用参数选型功能。"
+            commands={['pnpm robopedia:build-local', 'pnpm robopedia:sync']}
+          />
         )}
         {isTaobaoMode && !taobaoLoading && taobaoDataset && (
           <>
@@ -446,23 +559,15 @@ export default function RobopediaLabPage() {
           </>
         )}
 
-        {mode === 'selection' && loading && (
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-12 text-center text-zinc-400">
-            正在从本地开发接口读取快照数据…
-          </div>
+        {mode === 'selection' && !loading && localAvailable !== true && (
+          <LocalDataNotice
+            title="参数选型与 MJCF 建模需在本机数据模式运行"
+            description={error || '公网站点不挂载本机参数快照服务；在本机拉取数据并启动开发服务后即可使用完整选型与建模工作台。'}
+            commands={['pnpm robopedia:sync', 'pnpm dev']}
+          />
         )}
 
-        {mode === 'selection' && !loading && error && (
-          <div className="rounded-lg border border-red-500/30 bg-red-500/10 p-6">
-            <div className="flex items-center gap-2 font-semibold text-red-200">
-              <XCircle className="h-5 w-5" /> 本地快照未就绪
-            </div>
-            <p className="mt-2 text-sm text-red-100/80">{error}</p>
-            <pre className="mt-4 overflow-x-auto rounded bg-zinc-950 p-4 font-mono text-xs text-cyan-200">pnpm robopedia:sync{"\n"}pnpm dev --port 5199</pre>
-          </div>
-        )}
-
-        {mode === 'selection' && !loading && !error && status && (
+        {mode === 'selection' && !loading && localAvailable === true && status && (
           <>
             <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
               {[
@@ -472,22 +577,22 @@ export default function RobopediaLabPage() {
                 ['材料/工艺', status.counts.materials],
                 ['本地渠道', status.counts.suppliers],
               ].map(([label, value]) => (
-                <div key={String(label)} className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-3">
-                  <div className="text-xs text-zinc-400">{label}</div>
-                  <div className="mt-1 font-mono text-xl font-semibold text-zinc-100">{value}</div>
+                <div key={String(label)} className="rounded-[2px] border border-[#1E285E] bg-[#0B1033]/90 p-3">
+                  <div className="text-xs text-[#94A3B8]">{label}</div>
+                  <div className="mt-1 font-mono text-xl font-semibold text-[#F1F5F9]">{value}</div>
                 </div>
               ))}
-              <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/5 p-3">
-                <div className="flex items-center gap-1.5 text-xs text-cyan-300">
+              <div className="rounded-[2px] border border-cyan-500/20 bg-[#1FA9E8]/5 p-3">
+                <div className="flex items-center gap-1.5 text-xs text-[#4FC3F7]">
                   <Database className="h-3.5 w-3.5" /> 选型候选池
                 </div>
-                <div className="mt-1 font-mono text-xl font-semibold text-cyan-100">{result.stats.poolSize}</div>
+                <div className="mt-1 font-mono text-xl font-semibold text-[#1FA9E8]">{result.stats.poolSize}</div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-              <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 lg:col-span-4">
-                <h2 className="mb-4 text-base font-semibold text-zinc-100">选型标准参数</h2>
+              <div className="rounded-[2px] border border-[#1E285E] bg-[#0B1033]/90 p-4 lg:col-span-4">
+                <h2 className="mb-4 text-base font-semibold text-[#F1F5F9]">选型标准参数</h2>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={labelClass}>母线电压档位</label>
@@ -540,19 +645,19 @@ export default function RobopediaLabPage() {
                   </div>
                 </div>
 
-                <div className="mt-5 rounded-md border border-zinc-800 bg-zinc-950/80 p-3 text-xs leading-relaxed text-zinc-400">
-                  <div className="mb-1 font-medium text-zinc-200">硬规则说明</div>
+                <div className="mt-5 rounded-[2px] border border-[#1E285E] bg-[#070A1D]/85 p-3 text-xs leading-relaxed text-[#94A3B8]">
+                  <div className="mb-1 font-medium text-[#E2E8F0]">硬规则说明</div>
                   <p>· 严格推荐只含全部通过且无缺项的部件，缺失额定值或价格的进入「待复核」。</p>
                   <p>· C 级来源、电压档位冲突、总线冲突、扭矩不足直接进「排除」。</p>
                   <p>· CANFD 硬件可兼容 CAN 需求，反向不兼容。</p>
                 </div>
 
-                <div className="mt-4 text-xs text-zinc-500">
-                  本地 SQLite 路径：<span className="font-mono text-zinc-400 break-all">{status.dbPath}</span>
+                <div className="mt-4 text-xs text-[#7E8BA8]">
+                  本地 SQLite 路径：<span className="font-mono text-[#94A3B8] break-all">{status.dbPath}</span>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 lg:col-span-8">
+              <div className="rounded-[2px] border border-[#1E285E] bg-[#0B1033]/90 p-4 lg:col-span-8">
                 <div className="mb-4 flex flex-wrap items-center gap-2">
                   {(
                     [
@@ -564,10 +669,10 @@ export default function RobopediaLabPage() {
                     <button
                       key={key}
                       onClick={() => setTab(key)}
-                      className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
+                      className={`rounded-[2px] px-3 py-1.5 text-sm font-medium transition ${
                         tab === key
-                          ? 'bg-cyan-500/20 text-cyan-200 ring-1 ring-cyan-500/40'
-                          : 'text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200'
+                          ? 'bg-[#1FA9E8] text-[#070A1D] ring-1 ring-[#1FA9E8]'
+                          : 'text-[#94A3B8] hover:bg-[#141B5E] hover:text-zinc-200'
                       }`}
                     >
                       {label}
@@ -576,12 +681,12 @@ export default function RobopediaLabPage() {
                 </div>
 
                 {activeRows.length === 0 ? (
-                  <div className="py-12 text-center text-sm text-zinc-500">当前分类无匹配结果，可适当放宽扭矩或价格条件。</div>
+                  <div className="py-12 text-center text-sm text-[#7E8BA8]">当前分类无匹配结果，可适当放宽扭矩或价格条件。</div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-zinc-800 text-zinc-400">
+                        <tr className="border-b border-[#1E285E] text-[#94A3B8]">
                           <th className="pb-2 pr-2 font-medium">型号 / 厂商</th>
                           <th className="pb-2 pr-2 font-medium">额定 / 峰值</th>
                           <th className="pb-2 pr-2 font-medium">电压 / 总线</th>
@@ -596,17 +701,17 @@ export default function RobopediaLabPage() {
                           return [
                             <tr key={ev.part.id} className="hover:bg-zinc-800/30">
                               <td className="py-2.5 pr-2">
-                                <div className="font-medium text-zinc-100">{ev.part.model || ev.part.title || ev.part.id}</div>
-                                <div className="text-zinc-500">{ev.part.vendor || '-'}</div>
+                                <div className="font-medium text-[#F1F5F9]">{ev.part.model || ev.part.title || ev.part.id}</div>
+                                <div className="text-[#7E8BA8]">{ev.part.vendor || '-'}</div>
                               </td>
-                              <td className="py-2.5 pr-2 font-mono text-zinc-200">
+                              <td className="py-2.5 pr-2 font-mono text-[#E2E8F0]">
                                 {ev.metrics.ratedTorqueNm ?? 'null'} / {ev.metrics.peakTorqueNm ?? 'null'}
-                                <span className="ml-1 text-zinc-500">N·m</span>
+                                <span className="ml-1 text-[#7E8BA8]">N·m</span>
                               </td>
-                              <td className="py-2.5 pr-2 font-mono text-zinc-300">
+                              <td className="py-2.5 pr-2 font-mono text-[#CBD5E1]">
                                 {ev.metrics.voltageClass}V · {actuatorBus(ev.part).toUpperCase()}
                               </td>
-                              <td className="py-2.5 pr-2 font-mono text-zinc-200">
+                              <td className="py-2.5 pr-2 font-mono text-[#E2E8F0]">
                                 {ev.metrics.unitPriceCny !== null ? `¥${ev.metrics.unitPriceCny}` : '未报价'}
                               </td>
                               <td className="py-2.5 pr-2">
@@ -627,7 +732,7 @@ export default function RobopediaLabPage() {
                                 <div className="flex flex-wrap gap-1.5">
                                   <button
                                     onClick={() => setExpandedId(expanded ? null : ev.part.id)}
-                                    className="rounded border border-zinc-700 px-2 py-1 text-zinc-300 hover:border-cyan-500 hover:text-cyan-200"
+                                    className="rounded border border-[#2A3880] px-2 py-1 text-[#CBD5E1] hover:border-[#1FA9E8] hover:text-[#4FC3F7]"
                                   >
                                     {expanded ? '收起' : '依据'}
                                   </button>
@@ -638,8 +743,8 @@ export default function RobopediaLabPage() {
                                     }}
                                     className={`rounded border px-2 py-1 ${
                                       modelPart?.id === ev.part.id
-                                        ? 'border-cyan-500 bg-cyan-500/15 text-cyan-200'
-                                        : 'border-zinc-700 text-zinc-300 hover:border-cyan-500 hover:text-cyan-200'
+                                        ? 'border-[#1FA9E8] bg-[#1FA9E8]/15 text-[#4FC3F7]'
+                                        : 'border-[#2A3880] text-[#CBD5E1] hover:border-[#1FA9E8] hover:text-[#4FC3F7]'
                                     }`}
                                   >
                                     {modelPart?.id === ev.part.id ? '建模中' : '用于建模'}
@@ -648,23 +753,23 @@ export default function RobopediaLabPage() {
                               </td>
                             </tr>,
                             expanded ? (
-                              <tr key={`${ev.part.id}-detail`} className="bg-zinc-950/70">
+                              <tr key={`${ev.part.id}-detail`} className="bg-[#070A1D]/80">
                                 <td colSpan={6} className="p-3">
                                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                                     {ev.checks.map((c) => (
                                       <div key={c.code} className="flex items-start gap-2 text-xs">
                                         {statusBadge(c.status)}
                                         <div>
-                                          <span className="text-zinc-300">{c.label}：</span>
-                                          <span className="text-zinc-400">{c.detail}</span>
+                                          <span className="text-[#CBD5E1]">{c.label}：</span>
+                                          <span className="text-[#94A3B8]">{c.detail}</span>
                                         </div>
                                       </div>
                                     ))}
                                   </div>
-                                  <div className="mt-2 text-[11px] text-zinc-500">
+                                  <div className="mt-2 text-[11px] text-[#7E8BA8]">
                                     核对日期：{ev.trace.lastChecked || '未填'} ·{' '}
                                     {ev.trace.url ? (
-                                      <a href={ev.trace.url} target="_blank" rel="noreferrer" className="text-cyan-400 hover:underline">
+                                      <a href={ev.trace.url} target="_blank" rel="noreferrer" className="text-[#1FA9E8] hover:underline">
                                         上游来源链接
                                       </a>
                                     ) : (
@@ -680,7 +785,7 @@ export default function RobopediaLabPage() {
                       </tbody>
                     </table>
                     {activeRows.length > 80 && (
-                      <p className="mt-2 text-xs text-zinc-500">仅展示前 80 条，可用关键词或预算条件缩小范围。</p>
+                      <p className="mt-2 text-xs text-[#7E8BA8]">仅展示前 80 条，可用关键词或预算条件缩小范围。</p>
                     )}
                   </div>
                 )}
@@ -688,16 +793,16 @@ export default function RobopediaLabPage() {
             </div>
 
             {parametric && (
-              <div id="robopedia-modeling-section" className="mt-8 rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 sm:p-6">
+              <div id="robopedia-modeling-section" className="mt-8 rounded-[2px] border border-[#1E285E] bg-[#0B1033]/90 p-4 sm:p-6">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <Layers className="h-5 w-5 text-cyan-400" />
+                    <Layers className="h-5 w-5 text-[#1FA9E8]" />
                     <h2 className="text-lg font-semibold">模块化参数建模与 MJCF 导出</h2>
                   </div>
                   {modelPart && (
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
                       <span>
-                        当前绑定执行器：<span className="font-medium text-cyan-200">{modelPart.model}</span>（{modelPart.id}）
+                        当前绑定执行器：<span className="font-medium text-[#4FC3F7]">{modelPart.model}</span>（{modelPart.id}）
                       </span>
                       {customModelPart && (
                         <button
@@ -748,35 +853,35 @@ export default function RobopediaLabPage() {
                     </div>
 
                     <div className="grid grid-cols-3 gap-3 text-center text-xs">
-                      <div className="rounded-md border border-zinc-800 bg-zinc-950 p-3">
-                        <div className="text-zinc-400">已知总质量</div>
-                        <div className="mt-1 font-mono text-base text-zinc-100">{parametric.mass.knownTotalKg.toFixed(3)} kg</div>
+                      <div className="rounded-[2px] border border-[#1E285E] bg-[#070A1D] p-3">
+                        <div className="text-[#94A3B8]">已知总质量</div>
+                        <div className="mt-1 font-mono text-base text-[#F1F5F9]">{parametric.mass.knownTotalKg.toFixed(3)} kg</div>
                         <div className={parametric.mass.complete ? 'text-emerald-400' : 'text-amber-300'}>
                           {parametric.mass.complete ? '质量台账完整' : `缺 ${parametric.mass.unknownActuatorMassCount} 件质量`}
                         </div>
                       </div>
-                      <div className="rounded-md border border-zinc-800 bg-zinc-950 p-3">
-                        <div className="text-zinc-400">{parametric.bom.unpricedLineCount > 0 ? 'BOM 已报价部分' : 'BOM 总价'}</div>
-                        <div className="mt-1 font-mono text-base text-zinc-100">
+                      <div className="rounded-[2px] border border-[#1E285E] bg-[#070A1D] p-3">
+                        <div className="text-[#94A3B8]">{parametric.bom.unpricedLineCount > 0 ? 'BOM 已报价部分' : 'BOM 总价'}</div>
+                        <div className="mt-1 font-mono text-base text-[#F1F5F9]">
                           {parametric.bom.unpricedLineCount > 0 ? `¥${parametric.bom.knownCny}（部分）` : `¥${parametric.bom.knownCny}`}
                         </div>
-                        <div className={parametric.bom.unpricedLineCount > 0 ? 'text-amber-300' : 'text-zinc-500'}>
+                        <div className={parametric.bom.unpricedLineCount > 0 ? 'text-amber-300' : 'text-[#7E8BA8]'}>
                           {parametric.bom.unpricedLineCount > 0
                             ? `${parametric.bom.unpricedLineCount} 个型号未报价`
                             : `${parametric.bom.lines[0]?.qty || 0} 件执行器`}
                         </div>
                       </div>
-                      <div className="rounded-md border border-zinc-800 bg-zinc-950 p-3">
-                        <div className="text-zinc-400">力矩校核问题</div>
+                      <div className="rounded-[2px] border border-[#1E285E] bg-[#070A1D] p-3">
+                        <div className="text-[#94A3B8]">力矩校核问题</div>
                         <div className={`mt-1 font-mono text-base ${torqueIssues.length ? 'text-amber-300' : 'text-emerald-400'}`}>
                           {torqueIssues.length}
                         </div>
-                        <div className="text-zinc-500">按每关节需求检查</div>
+                        <div className="text-[#7E8BA8]">按每关节需求检查</div>
                       </div>
                     </div>
 
                     {(torqueIssues.length > 0 || parametric.assumptions.length > 0) && (
-                      <div className="max-h-36 overflow-y-auto rounded-md border border-zinc-800 bg-zinc-950 p-3 text-xs text-zinc-400">
+                      <div className="max-h-36 overflow-y-auto rounded-[2px] border border-[#1E285E] bg-[#070A1D] p-3 text-xs text-[#94A3B8]">
                         {[...torqueIssues, ...parametric.assumptions].map((s, i) => (
                           <div key={i} className="flex items-start gap-1.5 py-0.5">
                             <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-400" />
@@ -798,7 +903,7 @@ export default function RobopediaLabPage() {
                           a.click()
                           URL.revokeObjectURL(url)
                         }}
-                        className="rounded-md border border-zinc-700 px-3 py-1.5 text-xs text-zinc-200 hover:border-cyan-500 hover:text-cyan-200"
+                        className="rounded-[2px] border border-[#2A3880] px-3 py-1.5 text-xs text-[#E2E8F0] hover:border-[#1FA9E8] hover:text-[#4FC3F7]"
                       >
                         下载 BOM CSV
                       </button>
@@ -807,7 +912,7 @@ export default function RobopediaLabPage() {
 
                   <div className="lg:col-span-7">
                     <div className="mb-2 flex items-center justify-between">
-                      <span className="font-mono text-xs text-zinc-400">MJCF XML · {mjcfXml.length} bytes</span>
+                      <span className="font-mono text-xs text-[#94A3B8]">MJCF XML · {mjcfXml.length} bytes</span>
                       <div className="flex gap-2">
                         <button
                           onClick={async () => {
@@ -815,20 +920,20 @@ export default function RobopediaLabPage() {
                             setCopied(true)
                             setTimeout(() => setCopied(false), 1500)
                           }}
-                          className="inline-flex items-center gap-1 rounded border border-zinc-700 px-2.5 py-1 text-xs text-zinc-300 hover:border-cyan-500 hover:text-cyan-200"
+                          className="inline-flex items-center gap-1 rounded border border-[#2A3880] px-2.5 py-1 text-xs text-[#CBD5E1] hover:border-[#1FA9E8] hover:text-[#4FC3F7]"
                         >
                           {copied ? <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
                           {copied ? '已复制' : '复制 XML'}
                         </button>
                         <button
                           onClick={downloadXml}
-                          className="inline-flex items-center gap-1 rounded border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1 text-xs text-cyan-200 hover:bg-cyan-500/20"
+                          className="inline-flex items-center gap-1 rounded border border-[#1FA9E8]/60 bg-[#1FA9E8]/10 px-2.5 py-1 text-xs text-[#4FC3F7] hover:bg-cyan-500/20"
                         >
                           <Download className="h-3.5 w-3.5" /> 下载 .xml
                         </button>
                       </div>
                     </div>
-                    <pre className="max-h-[420px] overflow-auto rounded-md border border-zinc-800 bg-zinc-950 p-3 font-mono text-[11px] leading-relaxed text-zinc-300">
+                    <pre className="max-h-[420px] overflow-auto rounded-[2px] border border-[#1E285E] bg-[#070A1D] p-3 font-mono text-[11px] leading-relaxed text-[#CBD5E1]">
                       {mjcfXml}
                     </pre>
                   </div>

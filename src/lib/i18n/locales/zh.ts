@@ -162,7 +162,6 @@ export const zhTranslations: Translations = {
   nav: {
     home: '首页',
     projects: '项目',
-    innovation: '创新成果',
     events: '活动',
     resources: '资源',
     contact: '合作',
@@ -171,6 +170,7 @@ export const zhTranslations: Translations = {
     alumni: '校友墙',
     timeline: '里程碑',
     engineering: '工程落地',
+    dataHub: '数据站',
     gallery: '照片墙',
     login: '登录',
     logout: '退出',
@@ -725,6 +725,7 @@ export const zhTranslations: Translations = {
     filterSeminar: '研讨会',
     filterCompetition: '竞赛',
     filterNetworking: '网络活动',
+    filterCulture: '文化建设',
     necDailyNote: 'A416 实验室日常',
     necRecordNote: 'NEC 赛季记录',
     promo: {

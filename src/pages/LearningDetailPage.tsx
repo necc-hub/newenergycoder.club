@@ -280,12 +280,19 @@ function RichProjectsSection({ config }: { config: LearningDetailConfig }) {
               whileHover={{ scale: 1.02 }}
             >
               <Card className="h-full hover:shadow-lg transition-all duration-300">
-                <div className={`aspect-video bg-gradient-to-br ${imageGradient} rounded-t-lg`}>
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover rounded-t-lg"
-                  />
+                <div className={`aspect-video bg-gradient-to-br ${imageGradient} rounded-t-lg flex items-center justify-center`}>
+                  {project.image ? (
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      className="w-full h-full object-cover rounded-t-lg"
+                    />
+                  ) : (
+                    <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                      <Play className="h-6 w-6" />
+                      <span className="text-sm">{project.techStack[0]}</span>
+                    </div>
+                  )}
                 </div>
                 <CardHeader>
                   <div className="flex items-center justify-between mb-2">
@@ -353,7 +360,7 @@ function SimpleProjectsSection({ config }: { config: LearningDetailConfig }) {
                 <CardTitle>{proj.title}</CardTitle>
               </CardHeader>
               <CardContent>
-                <img src={proj.image} alt={proj.title} className="rounded-lg mb-3" />
+                {proj.image && <img src={proj.image} alt={proj.title} className="rounded-lg mb-3" />}
                 <p className="text-muted-foreground mb-3">{proj.description}</p>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2">
                   <Clock className="h-4 w-4" />

@@ -15,6 +15,7 @@ export interface CatalogPart {
   verified?: boolean | number | null
   last_checked?: string | null
   price_cny?: number | null
+  image_url?: string | null
   specs?: Record<string, unknown> | null
   [key: string]: unknown
 }
