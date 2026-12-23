@@ -55,7 +55,7 @@ TEAM_MODEL_SOURCES: list[dict[str, str]] = [
 ]
 
 SUPPLEMENT_LIB = "增补电机与电调"
-SUPPLEMENT_EXTS = {".stp", ".step", ".stl", ".3dm", ".pdf", ".xlsx", ".txt"}
+SUPPLEMENT_EXTS = {".stp", ".step", ".stl", ".3dm", ".pdf", ".xlsx", ".txt", ".zip"}
 
 TEAM_CAD_EXTS = {".step", ".stp", ".sldprt", ".sldasm", ".stl", ".igs", ".iges"}
 
