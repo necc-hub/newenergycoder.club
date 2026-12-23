@@ -312,3 +312,15 @@ SELECT id, title, source_tier, origin FROM entities WHERE kind IN ('content_entr
 - **统计口径**：只把备注/商品说明中明确写出机器人型号或硬件关键词的支出计入「已确认」（10 笔净支出 ¥9,886.07），个人昵称含“机械”不自动判确认；无备注大额转账（39 笔 ¥36,220.04）列「待确认」；全额退款（15 笔，原额 ¥8,689）、红包/提现充值/AI 订阅/生活消费剔除。支持 T1初号机 ¥1,540 关联本地报价表 10 项明细展开、收款方购买/复购汇总、品类与关键词筛选、月度柱图。
 - **教育优惠四方来源**：NEC 旧教育清单、RoboWiki `offers`（edu/event）与灵足 9 折通用规则、微信《硬件电控 bom.xlsx》教育优惠列、本地 SQLite `price_quotes`（只读连接）微信报价教育行合并为 32 个比价维度，交叉实付单价给出结论（如 C620 发票 ¥161 = 2026 官方教育价 vs 旧清单 ¥239、M3508 实付 ¥249 ≤ ¥299、DM-J4310 24V 赛事价 ¥539 附 24V/48V 规格提醒防误比）。可直接展开匹配部件的目录参数卡与 MJCF 参数来源。
 - **隐私红线**：PDF 仅用 `pdfplumber` `extract_tables()` 提取表格，绝不读取含身份证号的页眉正文；输出 JSON 做 18 位身份证号正则自检（0 命中），银行卡尾号统一掩码为 `(****)`；数据只留在本地 `.robopedia/`，不进 Git 与公共 R2。
+
+
+## 13. 主站与数据站页面整合（RoboPedia 公开目录 + 本地工作台双层模式）
+
+官网公网与本地工程数据采用双层兼容模式，主站与数据站共用一套页面外壳和导航：
+
+- **统一外壳与主站入口**：`/data`、`/robopedia`、`/robopedia-quotes` 均包裹在主站 `PageLayout`（Header、Footer 与浮动控件）中，顶栏加入双语 `nav.dataHub`（“数据站 / Data Hub”，在三个数据页面上高亮）并配合页脚导航入口；工具页（`/data`、`/robopedia*`）关闭圣诞飘雪层，避免遮挡吸顶筛选搜索。
+- **公开数据站概览页 `/data`**（`src/pages/DataHubPage.tsx`）：串联选型方法口径、公开数据源（RoboWiki 公开站、站内 `/vendors` 厂商手册索引）与本地工作台入口；自动探测本地快照接口，本机就绪时显示数据版本与条目统计。
+- **共享二级导航 `DataSiteNav`**：数据站概览、工程选型与部件库（RoboPedia）、报价库与学习参考三页互跳，并带厂商手册与 RoboWiki 公开站快捷链接。
+- **URL 参数深链 `?tab=` 与 `?cat=`**：`/robopedia` 通过纯函数 `src/lib/robopedia/workbenchTabs.ts` 解析页签（支持 `catalog`、`suppliers`、`wechat`、`assets`、`purchases`、`steps`、`registry`、`selection` 以及 `model/mjcf` 别名）；URL 变化与点击内部页签双向同步，且保留已有查询参数。品类筛选参数 `?cat=`（如 `/robopedia?cat=open_hw` 直达开源硬件目录）同样双向同步。
+- **公网自动回退公开部件目录**：`pnpm robopedia:export-public`（`scripts/robopedia/export_public_catalog.mjs`）从本地已校验快照导出 `public/robopedia/catalog.json`（427 条目录条目的参数数据，去除 `image_url`、`doc_pdf`、`notes`、`search`、`origin`，附带 `dataVersion`、`semanticsVersion` 和 `license: AGPL-3.0` 来源元数据）。`/robopedia` 加载时优先读取本机开发接口（`/robopedia/status`、`/robopedia/parts`）；本机接口不可用时自动回退读取 `/robopedia/catalog.json` 进入公开 `catalog` 目录浏览模式。纯本地/私有页签（淘宝采购看板、STEP 模型、AI 组件库、MJCF 本地建模）与报价页在本地接口不可用时显示 `LocalDataNotice` 友好提示（提供公开部件库链接与可折叠的本机拉取命令），不再显示报错弹框。
+- **许可与隐私边界**：`public/robopedia/catalog.json` 属于上游整理数据的公开参数子集，遵循上游数据整理层的 AGPL-3.0 标注要求（保留数据版本、semantics 版本、AGPL-3.0 许可标识与引用格式），上游产品图未打包；个人淘宝订单、微信与飞书报价明细绝不进入 `public/` 或生产构建。更新上游 `robopedia.lock.json` 版本后需重新执行 `pnpm robopedia:export-public` 同步公开目录。

@@ -60,11 +60,13 @@ test('recruit roster preview mounts', async ({ page }) => {
   expect(errors).toEqual([])
 })
 
-test('markdown viewer renders code blocks on demand', async ({ page }) => {
-  await page.goto('/markdown')
-  await expect(page.locator('#root')).not.toBeEmpty()
-  await expect(page.locator('pre').first()).toBeVisible({ timeout: 15_000 })
-  expect(await page.locator('code').count()).toBeGreaterThan(0)
+test('data hub mounts with shared navigation and links', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  await page.goto('/data')
+  await expect(page.locator('h1').first()).toContainText('数据与选型中心', { timeout: 15_000 })
+  await expect(page.getByRole('navigation', { name: '数据站导航' })).toBeVisible()
+  expect(errors).toEqual([])
 })
 
 test('technical docs load markdown and syntax highlighting', async ({ page }) => {
